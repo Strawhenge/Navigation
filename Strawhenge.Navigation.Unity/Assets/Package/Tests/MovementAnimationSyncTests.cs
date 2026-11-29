@@ -325,26 +325,63 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.IsFalse(_animator.GetBool(AnimatorParameters.Jump.Id), "A cancelled jump trigger should be reset.");
         }
 
+        // Landing says a landing is still wanted, so the controller can leave a landing state as soon as it isn't
+        // (cancelled, or the source changed), rather than play the clip to its end.
         [Test]
-        public void Land_trigger_is_reset_when_the_source_changes()
+        public void Landing_is_set_while_a_landing_is_wanted()
         {
             _first.RequestLanding(LandingId);
-            Assume(_animator.GetBool(AnimatorParameters.Land.Id), "the Land trigger should be set for the landing");
+            Assert.IsTrue(_animator.GetBool(AnimatorParameters.Landing.Id), "Landing should be set once requested.");
 
-            SwitchToSecondSource();
-
-            Assert.IsFalse(_animator.GetBool(AnimatorParameters.Land.Id), "The old source's landing trigger should be reset.");
+            StartLanding();
+            Assert.IsTrue(_animator.GetBool(AnimatorParameters.Landing.Id), "Landing should stay set while it plays.");
         }
 
         [Test]
-        public void Land_trigger_is_reset_when_cancelled()
+        public void Landing_is_cleared_when_the_landing_ends()
         {
             _first.RequestLanding(LandingId);
-            Assume(_animator.GetBool(AnimatorParameters.Land.Id), "the Land trigger should be set for the landing");
+            StartLanding();
+            Assume(_animator.GetBool(AnimatorParameters.Landing.Id), "Landing should be set while the landing plays");
+
+            EndLanding();
+
+            Assert.IsFalse(_animator.GetBool(AnimatorParameters.Landing.Id));
+        }
+
+        [Test]
+        public void Landing_is_cleared_when_the_landing_is_cancelled()
+        {
+            _first.RequestLanding(LandingId);
+            StartLanding();
+            Assume(_animator.GetBool(AnimatorParameters.Landing.Id), "Landing should be set while the landing plays");
 
             _first.CancelLanding();
 
-            Assert.IsFalse(_animator.GetBool(AnimatorParameters.Land.Id), "A cancelled landing's trigger should be reset.");
+            Assert.IsFalse(_animator.GetBool(AnimatorParameters.Landing.Id));
+        }
+
+        [Test]
+        public void Landing_is_cleared_when_cancelled_before_it_starts()
+        {
+            _first.RequestLanding(LandingId);
+            Assume(_animator.GetBool(AnimatorParameters.Landing.Id), "Landing should be set for the landing");
+
+            _first.CancelLanding();
+
+            Assert.IsFalse(_animator.GetBool(AnimatorParameters.Landing.Id));
+        }
+
+        [Test]
+        public void Landing_is_cleared_when_the_source_changes()
+        {
+            _first.RequestLanding(LandingId);
+            StartLanding();
+            Assume(_animator.GetBool(AnimatorParameters.Landing.Id), "Landing should be set while the landing plays");
+
+            SwitchToSecondSource();
+
+            Assert.IsFalse(_animator.GetBool(AnimatorParameters.Landing.Id), "The old source's landing should be dropped.");
         }
 
         static void Assume(bool condition, string failure) =>

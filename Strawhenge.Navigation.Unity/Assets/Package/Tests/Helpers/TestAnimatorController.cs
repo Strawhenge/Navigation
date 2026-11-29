@@ -36,9 +36,8 @@ namespace Strawhenge.Navigation.Unity.Tests
 
         // As Create, plus Pivot and Landing sub-state machines carrying the real behaviours, as in a consumer's
         // controller, so the Animator plays the pivot and landing itself. Each has one state, for PivotId /
-        // LandingId, which plays for ClipLength and then exits back to Idle. The pivot state is entered from Idle
-        // while Pivoting is set and on the ID, and exits as soon as Pivoting is cleared; the landing state is
-        // entered on the Land trigger and the ID.
+        // LandingId, which plays for ClipLength and then exits back to Idle. Each is entered from Idle while its
+        // bool (Pivoting / Landing) is set and on the ID, and exits as soon as the bool is cleared.
         public static RuntimeAnimatorController CreateWithPivotAndLandingStates()
         {
 #if UNITY_EDITOR
@@ -46,17 +45,11 @@ namespace Strawhenge.Navigation.Unity.Tests
             var root = controller.layers[0].stateMachine;
             var idle = root.defaultState;
 
-            var pivot = AddRequestedState<PivotStateMachineBehaviour>(
+            AddRequestedState<PivotStateMachineBehaviour>(
                 root, idle, PivotTag, AnimatorParameters.Pivoting, AnimatorParameters.PivotId, PivotId);
 
-            var stopPivot = pivot.AddExitTransition();
-            stopPivot.hasExitTime = false;
-            stopPivot.hasFixedDuration = true;
-            stopPivot.duration = 0;
-            stopPivot.AddCondition(AnimatorConditionMode.IfNot, 0, AnimatorParameters.Pivoting.Name);
-
             AddRequestedState<LandingStateMachineBehaviour>(
-                root, idle, LandingTag, AnimatorParameters.Land, AnimatorParameters.LandingId, LandingId);
+                root, idle, LandingTag, AnimatorParameters.Landing, AnimatorParameters.LandingId, LandingId);
 
             return controller;
 #else
@@ -86,7 +79,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             AddParameter(controller, AnimatorParameters.RightFootPlanted, AnimatorControllerParameterType.Bool);
             AddParameter(controller, AnimatorParameters.Pivoting, AnimatorControllerParameterType.Bool);
             AddParameter(controller, AnimatorParameters.LandingId, AnimatorControllerParameterType.Int);
-            AddParameter(controller, AnimatorParameters.Land, AnimatorControllerParameterType.Trigger);
+            AddParameter(controller, AnimatorParameters.Landing, AnimatorControllerParameterType.Bool);
 
             return controller;
         }
@@ -97,12 +90,13 @@ namespace Strawhenge.Navigation.Unity.Tests
             AnimatorControllerParameterType type) =>
             controller.AddParameter(parameter.Name, type);
 
-        // Entered from Idle when condition (a trigger, or a bool that's set) holds and on the ID.
+        // Entered from Idle while the bool is set and on the ID; exits when its clip ends, or straight away when the
+        // bool is cleared.
         static AnimatorState AddRequestedState<T>(
             AnimatorStateMachine root,
             AnimatorState idle,
             string name,
-            AnimatorParameter condition,
+            AnimatorParameter wanted,
             AnimatorParameter idParameter,
             int id)
             where T : StateMachineBehaviour
@@ -118,7 +112,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             enter.hasExitTime = false;
             enter.hasFixedDuration = true;
             enter.duration = 0;
-            enter.AddCondition(AnimatorConditionMode.If, 0, condition.Name);
+            enter.AddCondition(AnimatorConditionMode.If, 0, wanted.Name);
             enter.AddCondition(AnimatorConditionMode.Equals, id, idParameter.Name);
 
             var exit = state.AddExitTransition();
@@ -126,6 +120,12 @@ namespace Strawhenge.Navigation.Unity.Tests
             exit.exitTime = 1;
             exit.hasFixedDuration = true;
             exit.duration = 0;
+
+            var stop = state.AddExitTransition();
+            stop.hasExitTime = false;
+            stop.hasFixedDuration = true;
+            stop.duration = 0;
+            stop.AddCondition(AnimatorConditionMode.IfNot, 0, wanted.Name);
 
             root.AddStateMachineTransition(stateMachine, idle);
 
