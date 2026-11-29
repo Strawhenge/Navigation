@@ -272,6 +272,38 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.AreEqual(0.33f, _animator.GetFloat(AnimatorParameters.MoveAnimationSpeed.Id), 0.01f);
         }
 
+        // Both blend trees follow the movement whichever state is playing, so switching strafe on or off starts the
+        // other state mid-stride. Each used to sit at 0 (idle) until the switch, then blend up from there, so for a
+        // moment the character played idle (arms at its sides) in the middle of a run.
+        [UnityTest]
+        public IEnumerator Strafing_is_set_while_the_source_strafes()
+        {
+            _first.IsStrafing = true;
+            yield return null;
+
+            Assert.IsTrue(_animator.GetBool(AnimatorParameters.Strafing.Id));
+        }
+
+        [UnityTest]
+        public IEnumerator Move_speed_follows_the_movement_while_strafing()
+        {
+            _first.IsStrafing = true;
+            _first.CurrentVelocity = new Vector3(0f, 0f, 3f);
+            yield return new WaitForSeconds(0.5f);
+
+            Assert.AreEqual(3f, _animator.GetFloat(AnimatorParameters.MoveSpeed.Id), 0.05f);
+        }
+
+        [UnityTest]
+        public IEnumerator Strafe_direction_follows_the_movement_while_not_strafing()
+        {
+            _first.CurrentVelocity = new Vector3(2f, 0f, 1f);
+            yield return new WaitForSeconds(0.5f);
+
+            Assert.AreEqual(2f, _animator.GetFloat(AnimatorParameters.StrafeX.Id), 0.05f);
+            Assert.AreEqual(1f, _animator.GetFloat(AnimatorParameters.StrafeY.Id), 0.05f);
+        }
+
         [Test]
         public void Jumping_is_cleared_when_the_source_changes()
         {

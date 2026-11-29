@@ -39,7 +39,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
         public Vector3 CurrentVelocity { get; set; }
 
-        public bool IsStrafing => false;
+        public bool IsStrafing { get; set; }
 
         public bool IsActive
         {
