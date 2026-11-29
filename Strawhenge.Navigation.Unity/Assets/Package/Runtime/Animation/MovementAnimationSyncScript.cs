@@ -156,31 +156,12 @@ namespace Strawhenge.Navigation.Unity
             var velocity = _animator.transform.InverseTransformDirection(_movementSourceManager.CurrentVelocity);
             velocity.y = 0;
 
-            if (_movementSourceManager.Strafe)
-            {
-                _animator.SetBool(AnimatorParameters.Strafing, true);
-                _animator.SetFloat(AnimatorParameters.MoveSpeed, 0);
-                _animator.SetFloat(AnimatorParameters.MoveAnimationSpeed, 1f);
+            _animator.SetBool(AnimatorParameters.Strafing, _movementSourceManager.Strafe);
 
-                _animator
-                    .SetFloat(
-                        AnimatorParameters.StrafeX,
-                        velocity.x,
-                        _dampeningTime,
-                        Time.deltaTime);
-
-                _animator
-                    .SetFloat(
-                        AnimatorParameters.StrafeY,
-                        velocity.z,
-                        _dampeningTime,
-                        Time.deltaTime);
-                return;
-            }
-
-            _animator.SetBool(AnimatorParameters.Strafing, false);
-            _animator.SetFloat(AnimatorParameters.StrafeX, 0);
-            _animator.SetFloat(AnimatorParameters.StrafeY, 0);
+            // Both blend trees' parameters follow the movement whichever state is playing, so switching strafe on or
+            // off starts the other state at the character's speed and direction, mid-stride, rather than from idle.
+            _animator.SetFloat(AnimatorParameters.StrafeX, velocity.x, _dampeningTime, Time.deltaTime);
+            _animator.SetFloat(AnimatorParameters.StrafeY, velocity.z, _dampeningTime, Time.deltaTime);
 
             _animator.SetFloat(
                 AnimatorParameters.MoveSpeed,
