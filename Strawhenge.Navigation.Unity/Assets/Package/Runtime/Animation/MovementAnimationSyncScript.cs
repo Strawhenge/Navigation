@@ -259,6 +259,7 @@ namespace Strawhenge.Navigation.Unity
 
             _isLandingPlaying = false;
             _pendingLandingId = null;
+            _animator.SetBool(AnimatorParameters.Landing, false);
 
             _movementSourceManager?.CompleteLanding();
         }
@@ -370,7 +371,10 @@ namespace Strawhenge.Navigation.Unity
             }
 
             _animator.SetInteger(AnimatorParameters.LandingId, landingId);
-            _animator.SetTrigger(AnimatorParameters.Land);
+
+            // As Pivoting: the controller plays a landing while Landing is set, so once it's cleared (ended,
+            // cancelled, skipped or dropped) a landing can't start late, and one playing stops straight away.
+            _animator.SetBool(AnimatorParameters.Landing, true);
 
             _pendingLandingId = landingId;
             _pendingLandingTime = 0f;
@@ -399,8 +403,8 @@ namespace Strawhenge.Navigation.Unity
         // Another movement source took over. The old one has dropped its waits, and won't end a jump or fall
         // it was in the middle of, so drop everything set on the Animator for it, as if it had cancelled
         // them: a pivot or landing (started or not), a deferred jump's trigger, and the Jumping and Falling
-        // flags. The new source sets what it needs. A pivot playing stops (Pivoting is cleared); a landing already
-        // playing carries on, and its end completes nothing.
+        // flags. The new source sets what it needs. A pivot or landing playing stops (Pivoting / Landing is
+        // cleared).
         void OnActiveSourceChanged()
         {
             OnPivotCancelled();
@@ -460,7 +464,7 @@ namespace Strawhenge.Navigation.Unity
         void AbandonPendingLanding()
         {
             _pendingLandingId = null;
-            _animator.ResetTrigger(AnimatorParameters.Land.Id);
+            _animator.SetBool(AnimatorParameters.Landing, false);
         }
 
         void WarnNotStarted(HashSet<int> unstartedIds, int id, string kind, string behaviourName)
