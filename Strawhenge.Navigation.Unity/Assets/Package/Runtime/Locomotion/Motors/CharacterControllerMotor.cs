@@ -14,9 +14,11 @@ namespace Strawhenge.Navigation.Unity
         readonly Transform _transform;
         readonly RaycastHit[] _probeHits = new RaycastHit[32];
 
-        // Where the last move left the character. Anywhere else, something else has moved it since (a pivot's root
-        // motion), and isGrounded is out of date.
+        // Where the last move left the character, and whether it was grounded then. Anywhere else, or with
+        // isGrounded changed, something else has moved it since (a pivot's root motion), and isGrounded is out of
+        // date.
         Vector3 _positionAfterMove;
+        bool _groundedAfterMove;
         bool _hasMoved;
 
         public CharacterControllerMotor(
@@ -39,13 +41,19 @@ namespace Strawhenge.Navigation.Unity
         // looked for. A pivot's root motion moves it without pushing into the ground (through the
         // CharacterController, so isGrounded turns false even on flat ground), and locomotion needs to know when
         // that carries it off a ledge.
-        public bool IsGrounded => IsWhereTheLastMoveLeftIt
+        public bool IsGrounded => IsAsTheLastMoveLeftIt
             ? _characterController.isGrounded
             : ProbeForGround();
 
         public MotorUpdateMode UpdateMode => MotorUpdateMode.Update;
 
-        bool IsWhereTheLastMoveLeftIt => _hasMoved && _transform.position == _positionAfterMove;
+        // Root motion that doesn't move the character (the start of a turn blended from an in-place clip) still
+        // goes through CharacterController.Move, which turns isGrounded false, so a change in it counts as being
+        // moved too.
+        bool IsAsTheLastMoveLeftIt =>
+            _hasMoved &&
+            _transform.position == _positionAfterMove &&
+            _characterController.isGrounded == _groundedAfterMove;
 
         public void SetActive(bool active)
         {
@@ -73,6 +81,7 @@ namespace Strawhenge.Navigation.Unity
             var collisionFlags = _characterController.Move(velocity * deltaTime);
 
             _positionAfterMove = _transform.position;
+            _groundedAfterMove = _characterController.isGrounded;
             _hasMoved = true;
 
             return new MotorMoveResult(

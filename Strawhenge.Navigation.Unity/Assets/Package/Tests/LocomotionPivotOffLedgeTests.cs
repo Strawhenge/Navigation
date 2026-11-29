@@ -82,6 +82,23 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.IsFalse(_pivotCancelled);
         }
 
+        // Root motion that doesn't move the character, as at the start of a turn blended from an in-place clip. The
+        // Animator still applies it through the CharacterController, whose isGrounded then turns false although the
+        // character hasn't moved, so the pivot used to be cancelled as if it had gone over a ledge.
+        [UnityTest]
+        public IEnumerator Pivot_is_not_cancelled_while_its_root_motion_doesnt_move_the_character()
+        {
+            yield return StartPivotNearTheEdge();
+
+            for (var time = 0f; time < 0.3f; time += Time.deltaTime)
+            {
+                PlayRootMotion(Vector3.zero);
+                yield return null;
+            }
+
+            Assert.IsFalse(_pivotCancelled);
+        }
+
         [UnityTest]
         public IEnumerator Character_falls_straight_away_when_a_pivot_carries_it_off_a_ledge()
         {
