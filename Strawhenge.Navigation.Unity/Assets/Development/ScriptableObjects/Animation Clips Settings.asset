@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6c6640c182890a45a372b4e017b210f, type: 3}
   m_Name: Animation Clips Settings
   m_EditorClassIdentifier: 
-  _walkSpeed: 1.5
-  _runSpeed: 5
+  _walkSpeed: 1.543
+  _runSpeed: 4.054
   _sprintSpeed: 5.712
   _strafeWalkSpeed: 1.898
   _strafeRunSpeed: 3.795
