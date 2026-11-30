@@ -1,0 +1,3 @@
+[submodule "Strawhenge.Navigation.Unity/Assets/Development/ThirdParty"]
+	path = Strawhenge.Navigation.Unity/Assets/Development/ThirdParty
+	url = https://github.com/Strawhenge/Navigation-Development.git
