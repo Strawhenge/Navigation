@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Running 180
   m_EditorClassIdentifier: 
   _pivot: {fileID: 11400000, guid: 6cdf8e745b230d14a9756baa9272438b, type: 2}
+  _leftFootPlantedPivot: {fileID: 11400000, guid: 749237d135b71c74f86aa391a5edf98a, type: 2}
   _speedRange:
     _min: 2
     _max: Infinity

@@ -120,9 +120,6 @@ AnimatorStateTransition:
   - m_ConditionMode: 6
     m_ConditionEvent: Pivot ID
     m_EventTreshold: 2
-  - m_ConditionMode: 1
-    m_ConditionEvent: Right Foot Planted
-    m_EventTreshold: 0
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: -8040791530849696951}
   m_Solo: 0
@@ -263,10 +260,7 @@ AnimatorStateTransition:
     m_EventTreshold: 0
   - m_ConditionMode: 6
     m_ConditionEvent: Pivot ID
-    m_EventTreshold: 2
-  - m_ConditionMode: 2
-    m_ConditionEvent: Right Foot Planted
-    m_EventTreshold: 0
+    m_EventTreshold: 8
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: 7247250255783412468}
   m_Solo: 0
@@ -472,9 +466,6 @@ AnimatorStateTransition:
   - m_ConditionMode: 6
     m_ConditionEvent: Jump ID
     m_EventTreshold: 2
-  - m_ConditionMode: 1
-    m_ConditionEvent: Right Foot Planted
-    m_EventTreshold: 0
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: 3766690658941398515}
   m_Solo: 0
@@ -978,10 +969,7 @@ AnimatorStateTransition:
     m_EventTreshold: 0
   - m_ConditionMode: 6
     m_ConditionEvent: Jump ID
-    m_EventTreshold: 2
-  - m_ConditionMode: 2
-    m_ConditionEvent: Right Foot Planted
-    m_EventTreshold: 0
+    m_EventTreshold: 3
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: 9115956587406700033}
   m_Solo: 0
@@ -1116,12 +1104,6 @@ AnimatorController:
     m_DefaultBool: 0
     m_Controller: {fileID: 9100000}
   - m_Name: Jumping
-    m_Type: 4
-    m_DefaultFloat: 0
-    m_DefaultInt: 0
-    m_DefaultBool: 0
-    m_Controller: {fileID: 9100000}
-  - m_Name: Right Foot Planted
     m_Type: 4
     m_DefaultFloat: 0
     m_DefaultInt: 0
@@ -1329,9 +1311,6 @@ AnimatorStateTransition:
   - m_ConditionMode: 6
     m_ConditionEvent: Pivot ID
     m_EventTreshold: 1
-  - m_ConditionMode: 1
-    m_ConditionEvent: Right Foot Planted
-    m_EventTreshold: 0
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: -3583235886112539602}
   m_Solo: 0
@@ -1524,10 +1503,7 @@ AnimatorStateTransition:
     m_EventTreshold: 0
   - m_ConditionMode: 6
     m_ConditionEvent: Pivot ID
-    m_EventTreshold: 1
-  - m_ConditionMode: 2
-    m_ConditionEvent: Right Foot Planted
-    m_EventTreshold: 0
+    m_EventTreshold: 7
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: -3419251459259867745}
   m_Solo: 0
