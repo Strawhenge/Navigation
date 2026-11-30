@@ -224,9 +224,34 @@ namespace Strawhenge.Navigation.Unity
                 _dampeningTime,
                 Time.deltaTime);
 
-            // From the damped speed the blend tree uses, so the two stay in step.
+            ApplyGaits();
+        }
+
+        // The blend trees blend on gaits (GaitMapping), from the damped speeds above, so they follow the same easing.
+        void ApplyGaits()
+        {
             var moveSpeed = _animator.GetFloat(AnimatorParameters.MoveSpeed.Id);
-            _animator.SetFloat(AnimatorParameters.MoveAnimationSpeed, GetMoveAnimationSpeed(moveSpeed));
+            _animator.SetFloat(
+                AnimatorParameters.LocomotionGait, GaitMapping.LocomotionGait(moveSpeed, _cachedClipsSettings));
+            _animator.SetFloat(
+                AnimatorParameters.MoveAnimationSpeed,
+                GaitMapping.LocomotionAnimationSpeed(moveSpeed, _cachedClipsSettings));
+
+            // The same direction, with the length mapped from the strafing speed.
+            var strafe = new Vector2(
+                _animator.GetFloat(AnimatorParameters.StrafeX.Id),
+                _animator.GetFloat(AnimatorParameters.StrafeY.Id));
+
+            var strafeSpeed = strafe.magnitude;
+            var strafeGait = strafeSpeed > 0f
+                ? strafe * (GaitMapping.StrafeGait(strafeSpeed, _cachedClipsSettings) / strafeSpeed)
+                : Vector2.zero;
+
+            _animator.SetFloat(AnimatorParameters.StrafeGaitX, strafeGait.x);
+            _animator.SetFloat(AnimatorParameters.StrafeGaitY, strafeGait.y);
+            _animator.SetFloat(
+                AnimatorParameters.StrafeAnimationSpeed,
+                GaitMapping.StrafeAnimationSpeed(strafeSpeed, _cachedClipsSettings));
         }
 
         // After the Animator has posed the skeleton this frame, so a pivot or jump requested later can be played in
@@ -245,19 +270,6 @@ namespace Strawhenge.Navigation.Unity
             _animator.updateMode == AnimatorUpdateMode.UnscaledTime
                 ? Time.unscaledDeltaTime
                 : Time.deltaTime;
-
-        // Below walk speed the walk clip plays slower, in proportion, rather than blending with idle at its full step
-        // rate, which slides the feet. It doesn't go below the clips settings' minimum: slower than that, the
-        // controller blends into idle. Above walk speed the blend tree's own clips set the pace.
-        float GetMoveAnimationSpeed(float moveSpeed)
-        {
-            var walkSpeed = _cachedClipsSettings.WalkSpeed;
-
-            if (walkSpeed <= 0f || moveSpeed >= walkSpeed)
-                return 1f;
-
-            return Mathf.Max(_cachedClipsSettings.MinimumWalkPlaybackSpeed, moveSpeed / walkSpeed);
-        }
 
         // Called by PivotStateMachineBehaviour.
         internal void OnPivotStarted()

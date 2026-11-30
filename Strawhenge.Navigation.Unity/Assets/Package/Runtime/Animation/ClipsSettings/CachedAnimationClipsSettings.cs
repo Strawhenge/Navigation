@@ -6,7 +6,7 @@ namespace Strawhenge.Navigation.Unity
     // How MovementAnimationSyncScript reads its clips settings. Values are passed through, so inspector edits apply
     // at once. The pivot cycle offsets are kept by pivot ID, as they're looked up every frame a pivot plays; see
     // ProfileCacheVersion for when they're rebuilt.
-    sealed class CachedAnimationClipsSettings
+    sealed class CachedAnimationClipsSettings : IAnimationClipsSettings
     {
         readonly IAnimationClipsSettings _settings;
         readonly ILogger _logger;
@@ -21,19 +21,22 @@ namespace Strawhenge.Navigation.Unity
             _logger = logger;
         }
 
-        internal float WalkSpeed => _settings.WalkSpeed;
+        public float WalkSpeed => _settings.WalkSpeed;
 
-        internal float RunSpeed => _settings.RunSpeed;
+        public float RunSpeed => _settings.RunSpeed;
 
-        internal float SprintSpeed => _settings.SprintSpeed;
+        public float SprintSpeed => _settings.SprintSpeed;
 
-        internal float StrafeWalkSpeed => _settings.StrafeWalkSpeed;
+        public float StrafeWalkSpeed => _settings.StrafeWalkSpeed;
 
-        internal float StrafeRunSpeed => _settings.StrafeRunSpeed;
+        public float StrafeRunSpeed => _settings.StrafeRunSpeed;
 
-        internal float MinimumWalkPlaybackSpeed => _settings.MinimumWalkPlaybackSpeed;
+        public float MinimumWalkPlaybackSpeed => _settings.MinimumWalkPlaybackSpeed;
 
-        internal float? StrafePhaseShift => _settings.StrafePhaseShift;
+        public float? StrafePhaseShift => _settings.StrafePhaseShift;
+
+        // Read TryGetPivotCycleOffset instead: these are the entries as set, unfiltered.
+        public IReadOnlyList<IPivotCycleOffset> PivotCycleOffsets => _settings.PivotCycleOffsets;
 
         internal bool TryGetPivotCycleOffset(int pivotId, out float cycleOffset)
         {

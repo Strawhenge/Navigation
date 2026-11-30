@@ -7,11 +7,15 @@ namespace Strawhenge.Navigation.Unity
     {
         internal static readonly AnimatorParameter MoveSpeed = new("Move Speed");
         internal static readonly AnimatorParameter MoveAnimationSpeed = new("Move Animation Speed");
+        internal static readonly AnimatorParameter LocomotionGait = new("Locomotion Gait");
         internal static readonly AnimatorParameter LocomotionCycleOffset = new("Locomotion Cycle Offset");
         internal static readonly AnimatorParameter StrafeCycleOffset = new("Strafe Cycle Offset");
         internal static readonly AnimatorParameter Strafing = new("Strafing");
         internal static readonly AnimatorParameter StrafeX = new("Strafe X");
         internal static readonly AnimatorParameter StrafeY = new("Strafe Y");
+        internal static readonly AnimatorParameter StrafeGaitX = new("Strafe Gait X");
+        internal static readonly AnimatorParameter StrafeGaitY = new("Strafe Gait Y");
+        internal static readonly AnimatorParameter StrafeAnimationSpeed = new("Strafe Animation Speed");
         internal static readonly AnimatorParameter Falling = new("Falling");
         internal static readonly AnimatorParameter Jump = new("Jump");
         internal static readonly AnimatorParameter JumpId = new("Jump ID");
