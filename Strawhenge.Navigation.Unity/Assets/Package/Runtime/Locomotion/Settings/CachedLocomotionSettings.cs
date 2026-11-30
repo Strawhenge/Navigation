@@ -35,6 +35,10 @@ namespace Strawhenge.Navigation.Unity
 
         public float SprintSpeed => _settings.SprintSpeed;
 
+        public float StrafeWalkSpeed => _settings.StrafeWalkSpeed;
+
+        public float StrafeRunSpeed => _settings.StrafeRunSpeed;
+
         public float MinimumMoveSpeed => _settings.MinimumMoveSpeed;
 
         public float Acceleration => _settings.Acceleration;

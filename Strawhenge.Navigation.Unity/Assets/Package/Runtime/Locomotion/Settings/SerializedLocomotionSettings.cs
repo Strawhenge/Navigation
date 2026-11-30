@@ -12,6 +12,11 @@ namespace Strawhenge.Navigation.Unity
         [SerializeField] float _runSpeed = DefaultLocomotionSettings.RunSpeed;
         [SerializeField] float _sprintSpeed = DefaultLocomotionSettings.SprintSpeed;
 
+        [Tooltip("The walk and run speeds while strafing (m/s), in place of the ones above (strafing doesn't " +
+                 "sprint), so strafe animations can move at their own speed. 0 to use the walk / run speed.")]
+        [SerializeField] float _strafeWalkSpeed = DefaultLocomotionSettings.StrafeWalkSpeed;
+        [SerializeField] float _strafeRunSpeed = DefaultLocomotionSettings.StrafeRunSpeed;
+
         [Tooltip("The slowest the character moves while there's move input (m/s), however little a stick is pushed, " +
                  "so it doesn't hold speeds its walk animation can't keep pace with. Never more than the selected " +
                  "speed. 0 for none.")]
@@ -106,6 +111,10 @@ namespace Strawhenge.Navigation.Unity
         public float RunSpeed => _runSpeed;
 
         public float SprintSpeed => _sprintSpeed;
+
+        public float StrafeWalkSpeed => _strafeWalkSpeed;
+
+        public float StrafeRunSpeed => _strafeRunSpeed;
 
         public float MinimumMoveSpeed => _minimumMoveSpeed;
 

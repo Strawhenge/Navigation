@@ -7,6 +7,8 @@ namespace Strawhenge.Navigation.Unity
         internal const float WalkSpeed = 1.5f;
         internal const float RunSpeed = 5;
         internal const float SprintSpeed = 8;
+        internal const float StrafeWalkSpeed = 0;
+        internal const float StrafeRunSpeed = 0;
         internal const float MinimumMoveSpeed = 0;
         internal const float Acceleration = 10;
         internal const float Deceleration = 30;
@@ -34,6 +36,10 @@ namespace Strawhenge.Navigation.Unity
         float ILocomotionSettings.RunSpeed => RunSpeed;
 
         float ILocomotionSettings.SprintSpeed => SprintSpeed;
+
+        float ILocomotionSettings.StrafeWalkSpeed => StrafeWalkSpeed;
+
+        float ILocomotionSettings.StrafeRunSpeed => StrafeRunSpeed;
 
         float ILocomotionSettings.MinimumMoveSpeed => MinimumMoveSpeed;
 
