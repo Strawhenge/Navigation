@@ -19,8 +19,10 @@ namespace Strawhenge.Navigation.Unity
 
         [Tooltip("Added to this state's cycle (0 to 1) to get the other state's: where a foot lands in the other " +
                  "state's clips, minus where the same foot lands in this state's. The behaviour on the other state " +
-                 "takes the opposite shift.")]
+                 "takes the opposite shift. The character's clips settings can set it instead.")]
         [SerializeField, Range(-1f, 1f)] float _phaseShift;
+
+        readonly AnimatorComponentCache<MovementAnimationSyncScript> _sync = new();
 
         public override void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
         {
@@ -28,9 +30,21 @@ namespace Strawhenge.Navigation.Unity
                 return;
 
             var ownOffset = animator.GetFloat(OwnCycleOffset.Id);
-            var otherCycle = Mathf.Repeat(stateInfo.normalizedTime + ownOffset + _phaseShift, 1f);
+            var otherCycle = Mathf.Repeat(stateInfo.normalizedTime + ownOffset + GetPhaseShift(animator), 1f);
 
             animator.SetFloat(OtherCycleOffset.Id, otherCycle);
+        }
+
+        // The character's clips settings can set the strafe phase shift, as the base controller's value is shared by
+        // every AnimatorOverrideController. It's the Locomotion side's shift; the Strafing side takes the opposite.
+        float GetPhaseShift(Animator animator)
+        {
+            if (!_sync.TryGet(animator, out var sync) || sync.StrafePhaseShift is not float strafePhaseShift)
+                return _phaseShift;
+
+            return _state == CycleSyncState.Locomotion
+                ? strafePhaseShift
+                : -strafePhaseShift;
         }
 
         AnimatorParameter OwnCycleOffset =>

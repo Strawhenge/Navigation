@@ -117,6 +117,19 @@ namespace Strawhenge.Navigation.Unity
         // The ID of the pivot playing, the version the Animator was given; null while none is.
         internal int? PlayingPivotId => _isPivotPlaying ? _playingPivotId : null;
 
+        // For CycleSyncStateMachineBehaviour: the clips settings' strafe phase shift, or null to use its own.
+        internal float? StrafePhaseShift => _cachedClipsSettings?.StrafePhaseShift;
+
+        // For LocomotionCycleOffsetStateMachineBehaviour: the clips settings' cycle offset for the pivot playing.
+        internal bool TryGetPlayingPivotCycleOffset(out float cycleOffset)
+        {
+            if (PlayingPivotId is int pivotId && _cachedClipsSettings != null)
+                return _cachedClipsSettings.TryGetPivotCycleOffset(pivotId, out cycleOffset);
+
+            cycleOffset = default;
+            return false;
+        }
+
         IAnimationClipsSettings ResolveClipsSettings()
         {
             if (_clipsSettingsOverride != null)
