@@ -13,17 +13,22 @@ MonoBehaviour:
   m_Name: Locomotion Settings
   m_EditorClassIdentifier: 
   _walkSpeed: 1.5
-  _runSpeed: 5
-  _sprintSpeed: 8
-  _strafeWalkSpeed: 1.898
-  _strafeRunSpeed: 3.795
+  _runSpeed: 4
+  _sprintSpeed: 5.7
+  _strafeWalkSpeed: 1.5
+  _strafeRunSpeed: 4
   _minimumMoveSpeed: 0.5
   _acceleration: 10
   _deceleration: 30
   _turnSpeed: 360
+  _sharpTurnAngle: 40
+  _reversalAngle: 120
+  _stationaryPivotMaxSpeed: 1
+  _stationaryPivotDecisionTime: 0.15
   _stationaryPivots:
   - _serialized:
       _pivot: {fileID: 0}
+      _leftFootPlantedPivot: {fileID: 0}
       _speedRange:
         _min: 0
         _max: 0
@@ -32,6 +37,7 @@ MonoBehaviour:
     _type: 2
   - _serialized:
       _pivot: {fileID: 0}
+      _leftFootPlantedPivot: {fileID: 0}
       _speedRange:
         _min: 0
         _max: 0
@@ -40,6 +46,7 @@ MonoBehaviour:
     _type: 2
   - _serialized:
       _pivot: {fileID: 0}
+      _leftFootPlantedPivot: {fileID: 0}
       _speedRange:
         _min: 0
         _max: 0
@@ -48,15 +55,18 @@ MonoBehaviour:
     _type: 2
   - _serialized:
       _pivot: {fileID: 0}
+      _leftFootPlantedPivot: {fileID: 0}
       _speedRange:
         _min: 0
         _max: 0
       _angleRanges: []
     _scriptableObject: {fileID: 11400000, guid: f532752fcacb26e4fb10e4e4f518ee98, type: 2}
     _type: 2
+  _startPivots: []
   _movingPivots:
   - _serialized:
       _pivot: {fileID: 0}
+      _leftFootPlantedPivot: {fileID: 0}
       _speedRange:
         _min: 0
         _max: 0
@@ -65,6 +75,7 @@ MonoBehaviour:
     _type: 2
   - _serialized:
       _pivot: {fileID: 0}
+      _leftFootPlantedPivot: {fileID: 0}
       _speedRange:
         _min: 0
         _max: 0
@@ -76,6 +87,7 @@ MonoBehaviour:
   _jumps:
   - _serialized:
       _jump: {fileID: 0}
+      _leftFootPlantedJump: {fileID: 0}
       _speedRange:
         _min: 0
         _max: 0
@@ -83,6 +95,7 @@ MonoBehaviour:
     _type: 2
   - _serialized:
       _jump: {fileID: 0}
+      _leftFootPlantedJump: {fileID: 0}
       _speedRange:
         _min: 0
         _max: 0
@@ -91,6 +104,7 @@ MonoBehaviour:
   _strafeJumps:
   - _serialized:
       _jump: {fileID: 0}
+      _leftFootPlantedJump: {fileID: 0}
       _speedRange:
         _min: 0
         _max: 0
