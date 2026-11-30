@@ -8,8 +8,9 @@ using Object = UnityEngine.Object;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
-    // Turning the Animator off and on (e.g. a ragdoll), or deactivating its GameObject (e.g. pooling), makes Unity
-    // reset its parameters and state and create new instances of its StateMachineBehaviours. Pivots and landings
+    // Turning the Animator off and on (e.g. a ragdoll), deactivating its GameObject (e.g. pooling), or giving it
+    // another controller (e.g. an AnimatorOverrideController for a weapon) makes Unity reset its parameters and state
+    // and create new instances of its StateMachineBehaviours. Pivots and landings
     // must keep playing afterwards, and nothing in progress may be left waiting for an animation that will never
     // finish. Unlike MovementAnimationSyncTests, the Animator plays the pivot and landing itself here, through
     // TestAnimatorController.CreateWithPivotAndLandingStates, so Unity's own instances are used.
@@ -209,6 +210,109 @@ namespace Strawhenge.Navigation.Unity.Tests
             yield return TurnAnimatorOffAndOn();
 
             Assert.IsTrue(_animator.GetBool(AnimatorParameters.Jumping.Id), "Jumping should be set again.");
+        }
+
+        // A wind-up waiting for its OnJumpLaunch event can't get it from an Animator that's off.
+        [UnityTest]
+        public IEnumerator Waiting_jump_wind_up_triggers_when_the_Animator_is_turned_off()
+        {
+            _source.RequestJumpTrigger(1);
+            Assume(_source.TriggeredJumps == 0, "the jump shouldn't have triggered yet");
+
+            _animator.enabled = false;
+            yield return null;
+
+            Assert.AreEqual(1, _source.TriggeredJumps, "The jump should trigger once the Animator is off.");
+        }
+
+        // Baseline for the tests below: the new controller's behaviour instances play pivots.
+        [UnityTest]
+        public IEnumerator Pivot_plays_after_the_controller_is_swapped()
+        {
+            SwapToOverrideController();
+            yield return null;
+
+            yield return PlayPivot();
+        }
+
+        // The new controller starts from its default state, so a pivot that was playing never ends.
+        [UnityTest]
+        public IEnumerator Playing_pivot_completes_when_the_controller_is_swapped()
+        {
+            _source.RequestPivot(TestAnimatorController.PivotId);
+            yield return WaitUntilPlaying(TestAnimatorController.PivotTag);
+            Assume(_source.CompletedPivots == 0, "the pivot shouldn't have completed yet");
+
+            SwapToOverrideController();
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(1, _source.CompletedPivots, "The pivot should complete once the controller is swapped.");
+            Assert.IsFalse(_animator.applyRootMotion, "Root motion should be off once the pivot is dropped.");
+        }
+
+        [UnityTest]
+        public IEnumerator Playing_landing_completes_when_the_controller_is_swapped()
+        {
+            _source.RequestLanding(TestAnimatorController.LandingId);
+            yield return WaitUntilPlaying(TestAnimatorController.LandingTag);
+            Assume(_source.CompletedLandings == 0, "the landing shouldn't have completed yet");
+
+            SwapToOverrideController();
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(1, _source.CompletedLandings, "The landing should complete once the controller is swapped.");
+        }
+
+        // The new controller's parameters start reset, so the Jump trigger is lost and the wind-up never plays.
+        [UnityTest]
+        public IEnumerator Waiting_jump_wind_up_triggers_when_the_controller_is_swapped()
+        {
+            _source.RequestJumpTrigger(1);
+            Assume(_source.TriggeredJumps == 0, "the jump shouldn't have triggered yet");
+
+            SwapToOverrideController();
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(1, _source.TriggeredJumps, "The jump should trigger once the controller is swapped.");
+        }
+
+        // Finds out whether changing an override controller's clips while it plays rebuilds the Animator as
+        // swapping the controller does. Either way the pivot must still complete, on time and without warnings.
+        [UnityTest]
+        public IEnumerator Playing_pivot_completes_when_the_override_controller_clips_change()
+        {
+            var overrideController = SwapToOverrideController();
+            yield return null;
+
+            _source.RequestPivot(TestAnimatorController.PivotId);
+            yield return WaitUntilPlaying(TestAnimatorController.PivotTag);
+            Assume(_source.CompletedPivots == 0, "the pivot shouldn't have completed yet");
+
+            var clip = TestAnimatorController.CreateClip("Replacement Clip");
+            _created.Add(clip);
+            var overrides = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+            overrideController.GetOverrides(overrides);
+            for (var i = 0; i < overrides.Count; i++)
+                overrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(overrides[i].Key, clip);
+            overrideController.ApplyOverrides(overrides);
+
+            yield return WaitUntil(() => _source.CompletedPivots > 0);
+
+            Assert.AreEqual(1, _source.CompletedPivots, "The pivot should complete once.");
+            Assert.IsFalse(_animator.applyRootMotion, "Root motion should be off once the pivot ends.");
+            AssertNoWarnings();
+        }
+
+        // An override of the controller the Animator has, as a consumer would swap to.
+        AnimatorOverrideController SwapToOverrideController()
+        {
+            var overrideController = new AnimatorOverrideController(_animator.runtimeAnimatorController);
+            _created.Add(overrideController);
+            _animator.runtimeAnimatorController = overrideController;
+            return overrideController;
         }
 
         static void Assume(bool condition, string failure) =>

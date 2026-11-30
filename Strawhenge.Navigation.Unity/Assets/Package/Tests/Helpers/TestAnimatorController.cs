@@ -145,5 +145,14 @@ namespace Strawhenge.Navigation.Unity.Tests
             return _clip;
         }
 #endif
+
+        // Another clip like the controllers' (lasting ClipLength, animating nothing), e.g. to put in an
+        // AnimatorOverrideController in place of theirs. The caller destroys it.
+        public static AnimationClip CreateClip(string name)
+        {
+            var clip = new AnimationClip { name = name };
+            clip.SetCurve("Unbound", typeof(Transform), "localPosition.x", AnimationCurve.Constant(0, ClipLength, 0));
+            return clip;
+        }
     }
 }
