@@ -15,6 +15,8 @@ MonoBehaviour:
   _walkSpeed: 1.5
   _runSpeed: 5
   _sprintSpeed: 8
+  _strafeWalkSpeed: 1.898
+  _strafeRunSpeed: 3.795
   _minimumMoveSpeed: 0.5
   _acceleration: 10
   _deceleration: 30
