@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _walkSpeed: 1.5
   _runSpeed: 5
-  _sprintSpeed: 8
+  _sprintSpeed: 5.712
   _strafeWalkSpeed: 1.898
   _strafeRunSpeed: 3.795
   _minimumWalkPlaybackSpeed: 0.33
