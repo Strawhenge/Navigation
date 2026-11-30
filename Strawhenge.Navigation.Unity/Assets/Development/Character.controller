@@ -928,6 +928,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _cycleOffset: 0.51
+--- !u!114 &-1216923615735060495
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab2c668b5557be24ca1574aacdf7117e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _state: 1
+  _phaseShift: 0.27
 --- !u!1101 &-1214803751259144164
 AnimatorStateTransition:
   m_ObjectHideFlags: 1
@@ -1215,7 +1229,7 @@ BlendTree:
     m_Threshold: 4
     m_Position: {x: -0.7071, y: -0.7071}
     m_TimeScale: 1
-    m_CycleOffset: 0.5
+    m_CycleOffset: 0
     m_DirectBlendParameter: Blend
     m_Mirror: 0
   - serializedVersion: 2
@@ -1223,7 +1237,7 @@ BlendTree:
     m_Threshold: 5
     m_Position: {x: 0, y: -1}
     m_TimeScale: 1
-    m_CycleOffset: 0.5
+    m_CycleOffset: 0
     m_DirectBlendParameter: Blend
     m_Mirror: 0
   - serializedVersion: 2
@@ -1231,7 +1245,7 @@ BlendTree:
     m_Threshold: 6
     m_Position: {x: 0.7071, y: -0.7071}
     m_TimeScale: 1
-    m_CycleOffset: 0.5
+    m_CycleOffset: 0
     m_DirectBlendParameter: Blend
     m_Mirror: 0
   - serializedVersion: 2
@@ -1279,7 +1293,7 @@ BlendTree:
     m_Threshold: 12
     m_Position: {x: -1.4142, y: -1.4142}
     m_TimeScale: 1
-    m_CycleOffset: 0.5
+    m_CycleOffset: 0
     m_DirectBlendParameter: Blend
     m_Mirror: 0
   - serializedVersion: 2
@@ -1287,7 +1301,7 @@ BlendTree:
     m_Threshold: 13
     m_Position: {x: 0, y: -2}
     m_TimeScale: 1
-    m_CycleOffset: 0.5
+    m_CycleOffset: 0
     m_DirectBlendParameter: Blend
     m_Mirror: 0
   - serializedVersion: 2
@@ -1295,7 +1309,7 @@ BlendTree:
     m_Threshold: 14
     m_Position: {x: 1.4142, y: -1.4142}
     m_TimeScale: 1
-    m_CycleOffset: 0.5
+    m_CycleOffset: 0
     m_DirectBlendParameter: Blend
     m_Mirror: 0
   - serializedVersion: 2
@@ -1831,6 +1845,20 @@ AnimatorState:
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
+--- !u!114 &4274127177120461805
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab2c668b5557be24ca1574aacdf7117e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _state: 0
+  _phaseShift: -0.27
 --- !u!1107 &4383804685260640800
 AnimatorStateMachine:
   serializedVersion: 6
@@ -2002,7 +2030,7 @@ BlendTree:
     m_DirectBlendParameter: Blend
     m_Mirror: 0
   - serializedVersion: 2
-    m_Motion: {fileID: -203655887218126122, guid: 554ccab95389eb445b7c3f509e1f9acb, type: 3}
+    m_Motion: {fileID: -203655887218126122, guid: 3e2295eaf34311640940465d8df4b843, type: 3}
     m_Threshold: 3
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1
@@ -2333,31 +2361,3 @@ AnimatorStateTransition:
   m_InterruptionSource: 0
   m_OrderedInterruption: 1
   m_CanTransitionToSelf: 1
---- !u!114 &4274127177120461805
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ab2c668b5557be24ca1574aacdf7117e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _state: 0
-  _phaseShift: -0.27
---- !u!114 &-1216923615735060495
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ab2c668b5557be24ca1574aacdf7117e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _state: 1
-  _phaseShift: 0.27
