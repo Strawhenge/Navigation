@@ -137,13 +137,29 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.IsFalse(triggerRequested, "No wind-up should be requested without a matching profile.");
         }
 
+        // The controller doesn't know the feet: it passes the jump's left-foot version on, for the Animator side.
+        [Test]
+        public void Jump_trigger_request_carries_the_left_foot_version()
+        {
+            var harness = WithJumps(new FakeJumpProfile(JumpId, Standing).WithLeftFootPlanted(OtherJumpId));
+            FootVariantId? requested = null;
+            harness.Controller.JumpTriggerRequested += id => requested = id;
+
+            harness.Controller.Jump();
+            harness.Step();
+
+            Assert.IsTrue(requested.HasValue, "Setup failed: no wind-up was requested.");
+            Assert.AreEqual(JumpId, requested.Value.Id);
+            Assert.AreEqual(OtherJumpId, requested.Value.LeftFootPlantedId);
+        }
+
         [Test]
         public void Matching_jump_waits_for_its_wind_up()
         {
             var harness = WithJumps(new FakeJumpProfile(JumpId, Standing));
             int? requestedId = null;
             var jumpBegan = false;
-            harness.Controller.JumpTriggerRequested += id => requestedId = id;
+            harness.Controller.JumpTriggerRequested += id => requestedId = id.Id;
             harness.Controller.JumpBegan += () => jumpBegan = true;
 
             harness.Controller.Jump();
@@ -179,7 +195,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = WithJumps(new FakeJumpProfile(OtherJumpId, Standing), new FakeJumpProfile(JumpId, Running));
             int? requestedId = null;
-            harness.Controller.JumpTriggerRequested += id => requestedId = id;
+            harness.Controller.JumpTriggerRequested += id => requestedId = id.Id;
 
             harness.Controller.Move(Vector3.forward);
             harness.StepFor(1f);
@@ -195,7 +211,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = WithJumps(new FakeJumpProfile(JumpId, Any), new FakeJumpProfile(OtherJumpId, Any));
             int? requestedId = null;
-            harness.Controller.JumpTriggerRequested += id => requestedId = id;
+            harness.Controller.JumpTriggerRequested += id => requestedId = id.Id;
 
             harness.Controller.Jump();
 
@@ -209,7 +225,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var harness = WithJumps(
                 strafeJumps: new IStrafeJumpProfile[] { new FakeStrafeJumpProfile(JumpId, Any, AnyDirection) });
             int? requestedId = null;
-            harness.Controller.JumpTriggerRequested += id => requestedId = id;
+            harness.Controller.JumpTriggerRequested += id => requestedId = id.Id;
 
             harness.Controller.Strafe = true;
             harness.Controller.Jump();
@@ -257,7 +273,7 @@ namespace Strawhenge.Navigation.Unity.Tests
                 new FakeStrafeJumpProfile(OtherJumpId, Running, Left)
             });
             int? requestedId = null;
-            harness.Controller.JumpTriggerRequested += id => requestedId = id;
+            harness.Controller.JumpTriggerRequested += id => requestedId = id.Id;
 
             harness.Controller.Strafe = true;
             harness.Controller.Move(new Vector3(sideways, 0f, 0f)); // Facing forward the whole time.
@@ -278,7 +294,7 @@ namespace Strawhenge.Navigation.Unity.Tests
                 new FakeStrafeJumpProfile(JumpId, Standing, AnyDirection)
             });
             int? requestedId = null;
-            harness.Controller.JumpTriggerRequested += id => requestedId = id;
+            harness.Controller.JumpTriggerRequested += id => requestedId = id.Id;
 
             harness.Controller.Strafe = true;
             harness.Controller.Jump();

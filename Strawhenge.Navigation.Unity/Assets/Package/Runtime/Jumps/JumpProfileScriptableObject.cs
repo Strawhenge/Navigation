@@ -6,9 +6,13 @@ namespace Strawhenge.Navigation.Unity
     public class JumpProfileScriptableObject : ScriptableObject, IJumpProfile
     {
         [SerializeField] JumpScriptableObject _jump;
+
+        [Tooltip(JumpProfileExtensions.LeftFootPlantedTooltip)]
+        [SerializeField] JumpScriptableObject _leftFootPlantedJump;
+
         [SerializeField] ValueRange _speedRange;
 
-        public int? Id => _jump != null ? _jump.Id : null;
+        public FootVariantId? Id => FootVariantId.From(_jump, _leftFootPlantedJump);
 
         public ValueRange SpeedRange => _speedRange;
 

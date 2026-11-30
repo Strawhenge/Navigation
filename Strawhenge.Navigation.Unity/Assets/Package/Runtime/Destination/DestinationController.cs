@@ -70,7 +70,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         // A jump reached its off-mesh link and a jump profile matched: it waits there for the profile's wind-up
         // animation, until TriggerJump is called (MovementAnimationSyncScript.OnJumpLaunch does this), or the
         // AnimatorWaitTimeout passes.
-        public event Action<int> JumpTriggerRequested;
+        public event Action<FootVariantId> JumpTriggerRequested;
         public event Action JumpBegan;
         public event Action JumpEnded;
         public event Action FallBegan;
@@ -79,7 +79,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         // A pivot profile matched the turn towards the path, before setting off or on the way: the agent
         // waits until CompletePivot is called (MovementAnimationSyncScript does this), or the settings'
         // AnimatorWaitTimeout passes. Never while strafing.
-        public event Action<int> PivotRequested;
+        public event Action<FootVariantId> PivotRequested;
 
         // A jump or drop landed and a landing profile matched: the agent waits until CompleteLanding is
         // called (MovementAnimationSyncScript does this), or the settings' AnimatorWaitTimeout passes.
@@ -324,7 +324,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)
         };
 
-        void OnJumpTriggerRequested(int jumpId) => JumpTriggerRequested?.Invoke(jumpId);
+        void OnJumpTriggerRequested(FootVariantId jumpId) => JumpTriggerRequested?.Invoke(jumpId);
 
         void OnJumpBegan() => JumpBegan?.Invoke();
 
@@ -336,7 +336,7 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         void OnLandingRequested(int landingId) => LandingRequested?.Invoke(landingId);
 
-        void OnPivotRequested(int pivotId) => PivotRequested?.Invoke(pivotId);
+        void OnPivotRequested(FootVariantId pivotId) => PivotRequested?.Invoke(pivotId);
 
         void OnPivotCancelled() => PivotCancelled?.Invoke();
 

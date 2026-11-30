@@ -29,11 +29,34 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = RunAndTurnAround();
             int? pivotId = null;
-            harness.Controller.PivotRequested += id => pivotId = id;
+            harness.Controller.PivotRequested += id => pivotId = id.Id;
 
             harness.Step();
 
             Assert.AreEqual(MovingPivotId, pivotId);
+        }
+
+        // The controller doesn't know the feet: it passes the pivot's left-foot version on, for the Animator side.
+        [Test]
+        public void Pivot_request_carries_the_left_foot_version()
+        {
+            const int leftFootPlantedId = 9;
+            var movingPivot = new FakePivotProfile(
+                    MovingPivotId,
+                    speedRange: new ValueRange(3f, 10f),
+                    new ValueRange(150f, 180f),
+                    new ValueRange(-180f, -150f))
+                .WithLeftFootPlanted(leftFootPlantedId);
+
+            var harness = RunAndTurnAround(movingPivot: movingPivot);
+            FootVariantId? requested = null;
+            harness.Controller.PivotRequested += id => requested = id;
+
+            harness.Step();
+
+            Assert.IsTrue(requested.HasValue, "Setup failed: no pivot was requested.");
+            Assert.AreEqual(MovingPivotId, requested.Value.Id);
+            Assert.AreEqual(leftFootPlantedId, requested.Value.LeftFootPlantedId);
         }
 
         [Test]
@@ -236,7 +259,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = CreateWithStationaryPivot();
             int? pivotId = null;
-            harness.Controller.PivotRequested += id => pivotId = id;
+            harness.Controller.PivotRequested += id => pivotId = id.Id;
 
             harness.Controller.Move(Vector3.right);
             harness.Step();
@@ -265,11 +288,11 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.IsFalse(pivotRequested);
         }
 
-        static LocomotionControllerHarness RunAndTurnAround(bool strafe = false)
+        static LocomotionControllerHarness RunAndTurnAround(bool strafe = false, IPivotProfile movingPivot = null)
         {
             var harness = new LocomotionControllerHarness(new FakeLocomotionSettings
             {
-                MovingPivots = new[] { MovingPivot }
+                MovingPivots = new[] { movingPivot ?? MovingPivot }
             });
 
             harness.Controller.Strafe = strafe;

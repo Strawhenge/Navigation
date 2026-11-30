@@ -6,13 +6,20 @@ namespace Strawhenge.Navigation.Unity.Tests
     {
         public FakePivotProfile(int? id, ValueRange speedRange, params ValueRange[] angleRanges)
         {
-            Id = id;
+            Id = id is int value ? new FootVariantId(value) : null;
             SpeedRange = speedRange;
             AngleRanges = angleRanges;
         }
 
-        public int? Id { get; }
+        public FootVariantId? Id { get; private set; }
         public ValueRange SpeedRange { get; }
         public IReadOnlyList<ValueRange> AngleRanges { get; }
+
+        // The profile's left-foot version.
+        public FakePivotProfile WithLeftFootPlanted(int leftFootPlantedId)
+        {
+            Id = new FootVariantId(Id.Value.Id, leftFootPlantedId);
+            return this;
+        }
     }
 }

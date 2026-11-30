@@ -19,6 +19,9 @@ namespace Strawhenge.Navigation.Unity.Tests
     {
         const int PivotId = 1;
         const int LandingId = 2;
+        const int LeftFootPlantedPivotId = 7;
+        const int JumpId = 3;
+        const int LeftFootPlantedJumpId = 4;
 
         readonly List<Object> _created = new();
 
@@ -29,6 +32,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         LandingStateMachineBehaviour _landing;
         MovementSourceManagerScript _manager;
         FakeLogger _logger;
+        MovementAnimationSyncScript _sync;
         int _activeSourceChangedCount;
 
         [UnitySetUp]
@@ -57,9 +61,9 @@ namespace Strawhenge.Navigation.Unity.Tests
             _created.Add(_landing);
 
             _logger = new FakeLogger();
-            var sync = character.AddComponent<MovementAnimationSyncScript>();
-            sync.SetMovementSourceManager(_manager);
-            sync.SetLogger(_logger);
+            _sync = character.AddComponent<MovementAnimationSyncScript>();
+            _sync.SetMovementSourceManager(_manager);
+            _sync.SetLogger(_logger);
 
             character.SetActive(true);
             _manager.ActiveSourceChanged += () => _activeSourceChangedCount++;
@@ -232,16 +236,80 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.AreEqual(1, _logger.Warnings.Count, "A warning should say the pivot didn't start.");
         }
 
-        // Set every frame, for any state that picks a clip or its mirrored copy by the planted foot. The test Animator
-        // isn't humanoid, so there are no foot bones, and it stays false.
-        [UnityTest]
-        public IEnumerator Right_foot_planted_is_set_every_frame_and_false_on_a_rig_without_feet()
+        // A pivot or jump plays in its version for the planted foot, picked when it's requested.
+        [Test]
+        public void Pivot_id_is_the_left_foot_version_while_the_left_foot_is_planted()
         {
-            _animator.SetBool(AnimatorParameters.RightFootPlanted.Id, true);
+            _sync.SetRightFootPlanted(false);
 
+            _first.RequestPivot(new FootVariantId(PivotId, LeftFootPlantedPivotId));
+
+            Assert.AreEqual(LeftFootPlantedPivotId, _animator.GetInteger(AnimatorParameters.PivotId.Id));
+        }
+
+        [Test]
+        public void Pivot_id_is_the_main_version_while_the_right_foot_is_planted()
+        {
+            _sync.SetRightFootPlanted(true);
+
+            _first.RequestPivot(new FootVariantId(PivotId, LeftFootPlantedPivotId));
+
+            Assert.AreEqual(PivotId, _animator.GetInteger(AnimatorParameters.PivotId.Id));
+        }
+
+        // The test Animator isn't humanoid, so there are no foot bones and the planted foot isn't known.
+        [UnityTest]
+        public IEnumerator Pivot_id_is_the_main_version_on_a_rig_without_feet()
+        {
             yield return null;
 
-            Assert.IsFalse(_animator.GetBool(AnimatorParameters.RightFootPlanted.Id));
+            _first.RequestPivot(new FootVariantId(PivotId, LeftFootPlantedPivotId));
+
+            Assert.AreEqual(PivotId, _animator.GetInteger(AnimatorParameters.PivotId.Id));
+        }
+
+        [Test]
+        public void Pivot_without_a_left_foot_version_plays_for_the_left_foot()
+        {
+            _sync.SetRightFootPlanted(false);
+
+            _first.RequestPivot(PivotId);
+
+            Assert.AreEqual(PivotId, _animator.GetInteger(AnimatorParameters.PivotId.Id));
+        }
+
+        [Test]
+        public void Jump_id_is_the_left_foot_version_while_the_left_foot_is_planted()
+        {
+            _sync.SetRightFootPlanted(false);
+
+            _first.RequestJumpTrigger(new FootVariantId(JumpId, LeftFootPlantedJumpId));
+
+            Assert.AreEqual(LeftFootPlantedJumpId, _animator.GetInteger(AnimatorParameters.JumpId.Id));
+        }
+
+        [Test]
+        public void Jump_id_is_the_main_version_while_the_right_foot_is_planted()
+        {
+            _sync.SetRightFootPlanted(true);
+
+            _first.RequestJumpTrigger(new FootVariantId(JumpId, LeftFootPlantedJumpId));
+
+            Assert.AreEqual(JumpId, _animator.GetInteger(AnimatorParameters.JumpId.Id));
+        }
+
+        // The warning names the version that was played, as that's the transition that's missing.
+        [UnityTest]
+        public IEnumerator Pivot_that_does_not_start_is_warned_about_by_the_version_played()
+        {
+            _sync.SetRightFootPlanted(false);
+            _first.RequestPivot(new FootVariantId(PivotId, LeftFootPlantedPivotId));
+
+            // Past MovementAnimationSyncScript's start timeout.
+            yield return new WaitForSeconds(0.5f);
+
+            Assert.AreEqual(1, _logger.Warnings.Count, "A warning should say the pivot didn't start.");
+            StringAssert.Contains($"ID {LeftFootPlantedPivotId}", _logger.Warnings[0]);
         }
 
         // MovementAnimationSyncScript's defaults: the walk clip moves at 1.5 m/s, and plays no slower than 0.33 of normal.

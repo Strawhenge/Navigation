@@ -4,8 +4,9 @@ namespace Strawhenge.Navigation.Unity
     // direction to match on.
     public interface IJumpProfile
     {
-        // Null when the profile has no jump asset; such profiles are ignored by the settings caches.
-        int? Id { get; }
+        // The jump asset's ID, with the left-foot jump asset's if the profile has one. Null when the profile has no
+        // jump asset; such profiles are ignored by the settings caches.
+        FootVariantId? Id { get; }
 
         ValueRange SpeedRange { get; }
     }

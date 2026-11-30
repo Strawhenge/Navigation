@@ -8,12 +8,16 @@ namespace Strawhenge.Navigation.Unity
     public class StrafeJumpProfileScriptableObject : ScriptableObject, IStrafeJumpProfile
     {
         [SerializeField] JumpScriptableObject _jump;
+
+        [Tooltip(JumpProfileExtensions.LeftFootPlantedTooltip)]
+        [SerializeField] JumpScriptableObject _leftFootPlantedJump;
+
         [SerializeField] ValueRange _speedRange;
 
         [Tooltip(StrafeJumpProfileExtensions.DirectionRangesTooltip)]
         [SerializeField] ValueRange[] _directionRanges;
 
-        public int? Id => _jump != null ? _jump.Id : null;
+        public FootVariantId? Id => FootVariantId.From(_jump, _leftFootPlantedJump);
 
         public ValueRange SpeedRange => _speedRange;
 

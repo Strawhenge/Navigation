@@ -17,13 +17,13 @@ namespace Strawhenge.Navigation.Unity
             bool strafe,
             float speed,
             float direction,
-            out int jumpId)
+            out FootVariantId jumpId)
         {
             if (strafe)
             {
                 foreach (var jump in strafeJumps)
                 {
-                    if (jump.Matches(speed, direction) && jump.Id is int strafeJumpId)
+                    if (jump.Matches(speed, direction) && jump.Id is FootVariantId strafeJumpId)
                     {
                         jumpId = strafeJumpId;
                         return true;
@@ -34,7 +34,7 @@ namespace Strawhenge.Navigation.Unity
             {
                 foreach (var jump in jumps)
                 {
-                    if (jump.Matches(speed) && jump.Id is int id)
+                    if (jump.Matches(speed) && jump.Id is FootVariantId id)
                     {
                         jumpId = id;
                         return true;
