@@ -1603,6 +1603,9 @@ MonoBehaviour:
   _animator: {fileID: 7942664149976357455}
   _movementSourceManager: {fileID: 4096637538250244154}
   _dampeningTime: 0.1
+  _clipsSettings:
+    _scriptableObject: {fileID: 11400000, guid: 2e25be15b34601d47817802461b9dbf8, type: 2}
+    _type: 2
   _animationStartTimeout: 0.3
 --- !u!114 &4096637538250244152
 MonoBehaviour:
