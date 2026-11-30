@@ -9,9 +9,9 @@ namespace Strawhenge.Navigation.Unity.Tests
     {
         bool _isActive;
 
-        public event Action<int> PivotRequested;
+        public event Action<FootVariantId> PivotRequested;
         public event Action<int> LandingRequested;
-        public event Action<int> JumpTriggerRequested;
+        public event Action<FootVariantId> JumpTriggerRequested;
         public event Action JumpBegan;
         public event Action FallBegan;
         public event Action PivotCancelled;
@@ -54,11 +54,15 @@ namespace Strawhenge.Navigation.Unity.Tests
             }
         }
 
-        public void RequestPivot(int pivotId) => PivotRequested?.Invoke(pivotId);
+        public void RequestPivot(int pivotId) => RequestPivot(new FootVariantId(pivotId));
+
+        public void RequestPivot(FootVariantId pivotId) => PivotRequested?.Invoke(pivotId);
 
         public void RequestLanding(int landingId) => LandingRequested?.Invoke(landingId);
 
-        public void RequestJumpTrigger(int jumpId) => JumpTriggerRequested?.Invoke(jumpId);
+        public void RequestJumpTrigger(int jumpId) => RequestJumpTrigger(new FootVariantId(jumpId));
+
+        public void RequestJumpTrigger(FootVariantId jumpId) => JumpTriggerRequested?.Invoke(jumpId);
 
         public void BeginJump() => JumpBegan?.Invoke();
 

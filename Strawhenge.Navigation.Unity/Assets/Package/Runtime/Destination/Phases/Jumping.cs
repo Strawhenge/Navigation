@@ -19,7 +19,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         readonly ILogger _logger;
         readonly HashSet<int> _timedOutJumpIds = new();
 
-        internal event Action<int> JumpTriggerRequested;
+        internal event Action<FootVariantId> JumpTriggerRequested;
         internal event Action JumpBegan;
         internal event Action JumpEnded;
 
@@ -33,7 +33,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         bool _isJumpInProgress;
         bool _isAwaitingTrigger;
         float _triggerWaitTime;
-        int _jumpId;
+        FootVariantId _jumpId;
         bool _agentUnavailable;
         Vector3 _startPosition;
         Vector3 _endPosition;
@@ -139,7 +139,7 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         // Matched on the request's speed going into the link, as landings are, and while strafing on the link's
         // direction relative to the facing (a strafing character keeps it through the jump).
-        bool TryMatchJump(out int jumpId) =>
+        bool TryMatchJump(out FootVariantId jumpId) =>
             JumpMatching.TryMatch(
                 _settings.Jumps,
                 _settings.StrafeJumps,
@@ -156,7 +156,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             if (_triggerWaitTime <= _settings.AnimatorWaitTimeout)
                 return PhaseStep.Continue;
 
-            if (_timedOutJumpIds.Add(_jumpId))
+            if (_timedOutJumpIds.Add(_jumpId.Id))
             {
                 _logger.LogWarning(
                     $"Jump ID {_jumpId} wasn't launched within {_settings.AnimatorWaitTimeout} s - launching it " +

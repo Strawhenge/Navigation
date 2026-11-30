@@ -28,7 +28,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = Create(stationary: true);
             int? pivotId = null;
-            harness.Controller.PivotRequested += id => pivotId = id;
+            harness.Controller.PivotRequested += id => pivotId = id.Id;
 
             harness.Controller.Move(Vector3.right);
             harness.Controller.Move(Vector3.zero);
@@ -43,7 +43,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = Create(stationary: true);
             int? pivotId = null;
-            harness.Controller.PivotRequested += id => pivotId = id;
+            harness.Controller.PivotRequested += id => pivotId = id.Id;
 
             foreach (var stick in new[] { 0.3f, 0.7f, 1f, 1f, 0.5f, 0f })
             {
@@ -75,7 +75,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = Create(stationary: true, start: true);
             int? pivotId = null;
-            harness.Controller.PivotRequested += id => pivotId = id;
+            harness.Controller.PivotRequested += id => pivotId = id.Id;
 
             harness.Controller.Move(Vector3.right);
             harness.StepFor(DefaultLocomotionSettings.StationaryPivotDecisionTime + 0.05f);

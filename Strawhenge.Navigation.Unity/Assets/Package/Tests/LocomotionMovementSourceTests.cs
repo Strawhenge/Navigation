@@ -17,7 +17,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var harness = WithJump();
             var source = new LocomotionMovementSource(harness.Controller);
             int? requestedId = null;
-            source.JumpTriggerRequested += id => requestedId = id;
+            source.JumpTriggerRequested += id => requestedId = id.Id;
 
             harness.Controller.Jump();
 

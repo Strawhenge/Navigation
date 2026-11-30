@@ -17,13 +17,13 @@ namespace Strawhenge.Navigation.Unity.Destination
         readonly ILogger _logger;
         readonly HashSet<int> _timedOutIds = new();
 
-        internal event Action<int> PivotRequested;
+        internal event Action<FootVariantId> PivotRequested;
 
         // Stopped waiting without the Animator's reply: abandoned, or timed out.
         internal event Action PivotCancelled;
 
         bool _strafe;
-        int _pivotId;
+        FootVariantId _pivotId;
         bool _agentUnavailable;
         bool _isWaiting;
         float _waitTime;
@@ -70,7 +70,7 @@ namespace Strawhenge.Navigation.Unity.Destination
 
             foreach (var pivot in pivots)
             {
-                if (pivot.Matches(speed, turnAngle) && pivot.Id is int pivotId)
+                if (pivot.Matches(speed, turnAngle) && pivot.Id is FootVariantId pivotId)
                 {
                     _pivotId = pivotId;
                     return true;
@@ -133,7 +133,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             if (_waitTime <= _settings.AnimatorWaitTimeout)
                 return PhaseStep.Continue;
 
-            if (_timedOutIds.Add(_pivotId))
+            if (_timedOutIds.Add(_pivotId.Id))
             {
                 _logger.LogWarning(
                     $"Pivot ID {_pivotId} wasn't completed within {_settings.AnimatorWaitTimeout} s - " +

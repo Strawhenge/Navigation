@@ -8,11 +8,14 @@ namespace Strawhenge.Navigation.Unity
     public class SerializedPivotProfile : IPivotProfile
     {
         [SerializeField] PivotScriptableObject _pivot;
+
+        [Tooltip(PivotProfileExtensions.LeftFootPlantedTooltip)]
+        [SerializeField] PivotScriptableObject _leftFootPlantedPivot;
+
         [SerializeField] ValueRange _speedRange;
         [SerializeField] ValueRange[] _angleRanges;
 
-        // Not _pivot?.Id: '?.' skips Unity's null check, so a missing asset could count as assigned.
-        public int? Id => _pivot != null ? _pivot.Id : null;
+        public FootVariantId? Id => FootVariantId.From(_pivot, _leftFootPlantedPivot);
 
         public ValueRange SpeedRange => _speedRange;
 

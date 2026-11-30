@@ -12,7 +12,7 @@ namespace Strawhenge.Navigation.Unity
             _locomotion = locomotion;
         }
         
-        public event Action<int> JumpTriggerRequested
+        public event Action<FootVariantId> JumpTriggerRequested
         {
             add => _locomotion.JumpTriggerRequested += value;
             remove => _locomotion.JumpTriggerRequested -= value;
@@ -30,7 +30,7 @@ namespace Strawhenge.Navigation.Unity
             remove => _locomotion.JumpEnded -= value;
         }
 
-        public event Action<int> PivotRequested
+        public event Action<FootVariantId> PivotRequested
         {
             add => _locomotion.PivotRequested += value;
             remove => _locomotion.PivotRequested -= value;

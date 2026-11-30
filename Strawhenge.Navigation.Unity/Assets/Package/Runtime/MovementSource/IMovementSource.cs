@@ -5,10 +5,10 @@ namespace Strawhenge.Navigation.Unity
 {
     public interface IMovementSource
     {
-        event Action<int> JumpTriggerRequested;
+        event Action<FootVariantId> JumpTriggerRequested;
         event Action JumpBegan;
         event Action JumpEnded;
-        event Action<int> PivotRequested;
+        event Action<FootVariantId> PivotRequested;
         event Action FallBegan;
         event Action FallEnded;
         event Action<int> LandingRequested;

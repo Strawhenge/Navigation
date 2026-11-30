@@ -4,8 +4,9 @@ namespace Strawhenge.Navigation.Unity
 {
     public interface IPivotProfile
     {
-        // Null when the profile has no pivot asset; such profiles are ignored by the settings caches.
-        int? Id { get; }
+        // The pivot asset's ID, with the left-foot pivot asset's if the profile has one. Null when the profile has no
+        // pivot asset; such profiles are ignored by the settings caches.
+        FootVariantId? Id { get; }
 
         ValueRange SpeedRange { get; }
 

@@ -230,7 +230,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             _context = new FakeDestinationContext();
             _logger = new FakeLogger();
             _controller = new DestinationController(_context, agent, _logger, settings);
-            _controller.PivotRequested += _pivotIds.Add;
+            _controller.PivotRequested += id => _pivotIds.Add(id.Id);
             _controller.Deactivated += () => _deactivatedCount++;
             _controller.PivotCancelled += () => _pivotCancelledCount++;
         }

@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
-    // MovementAnimationSyncScript sets 'Right Foot Planted' from this, so a pivot or running jump plays the clip for
-    // the foot that's planted. Pivots used to pick the foot further forward, which is the wrong one once that foot
+    // MovementAnimationSyncScript picks a pivot's or jump's version for the planted foot from this, so it plays the
+    // clip for the foot that's planted. Pivots used to pick the foot further forward, which is the wrong one once that foot
     // has landed and the other is swinging past it.
     public class PlantedFootTrackerTests
     {
@@ -29,7 +29,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             Step(leftSpeed: 3f, rightSpeed: 0f);
 
-            Assert.IsTrue(_tracker.IsRightFootPlanted);
+            Assert.That(_tracker.IsRightFootPlanted, Is.True);
         }
 
         [Test]
@@ -42,7 +42,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             Step(leftSpeed: 0f, rightSpeed: 3f);
 
-            Assert.IsFalse(_tracker.IsRightFootPlanted);
+            Assert.That(_tracker.IsRightFootPlanted, Is.False);
         }
 
         // Both feet move while running: the planted one is the slower.
@@ -51,7 +51,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             Step(leftSpeed: 6f, rightSpeed: 4.5f);
 
-            Assert.IsTrue(_tracker.IsRightFootPlanted);
+            Assert.That(_tracker.IsRightFootPlanted, Is.True);
         }
 
         [Test]
@@ -63,7 +63,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             for (var i = 0; i < 10; i++)
                 Step(leftSpeed: 0f, rightSpeed: 0f);
 
-            Assert.IsTrue(_tracker.IsRightFootPlanted, "Standing still should keep the foot that last landed.");
+            Assert.That(_tracker.IsRightFootPlanted, Is.True, "Standing still should keep the foot that last landed.");
         }
 
         [Test]
@@ -74,7 +74,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             Step(leftSpeed: 1f, rightSpeed: 1f + Margin * 0.5f);
 
-            Assert.IsTrue(_tracker.IsRightFootPlanted, "Feet moving at nearly the same speed shouldn't change it.");
+            Assert.That(_tracker.IsRightFootPlanted, Is.True, "Feet moving at nearly the same speed shouldn't change it.");
         }
 
         // Baseline for the test above.
@@ -86,7 +86,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             Step(leftSpeed: 1f, rightSpeed: 1f + Margin * 2f);
 
-            Assert.IsFalse(_tracker.IsRightFootPlanted);
+            Assert.That(_tracker.IsRightFootPlanted, Is.False);
         }
 
         // Over the ground: a foot lifting straight up isn't swinging past the other.
@@ -100,7 +100,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             _rightFoot += Vector3.forward * (0.5f * DeltaTime);
             _tracker.Update(_leftFoot, _rightFoot, DeltaTime);
 
-            Assert.IsFalse(_tracker.IsRightFootPlanted,
+            Assert.That(_tracker.IsRightFootPlanted, Is.False,
                 "The left foot only lifted, while the right moved over the ground, so the left should be planted.");
         }
 
@@ -114,7 +114,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             _leftFoot += Vector3.forward * 5f;
             _tracker.Update(_leftFoot, _rightFoot, DeltaTime);
 
-            Assert.IsFalse(_tracker.IsRightFootPlanted,
+            Assert.That(_tracker.IsRightFootPlanted, Is.False,
                 "A jump in the feet's positions while nothing was tracked shouldn't count as movement.");
         }
 
@@ -127,7 +127,16 @@ namespace Strawhenge.Navigation.Unity.Tests
             _leftFoot += Vector3.forward;
             _tracker.Update(_leftFoot, _rightFoot, 0f);
 
-            Assert.IsFalse(_tracker.IsRightFootPlanted);
+            Assert.That(_tracker.IsRightFootPlanted, Is.False);
+        }
+
+        // Pivots and jumps then play their main version.
+        [Test]
+        public void Planted_foot_is_unknown_until_the_feet_first_tell_it()
+        {
+            Step(leftSpeed: 0f, rightSpeed: 0f);
+
+            Assert.IsNull(_tracker.IsRightFootPlanted);
         }
 
         // Moves each foot forward at its speed for one update.
