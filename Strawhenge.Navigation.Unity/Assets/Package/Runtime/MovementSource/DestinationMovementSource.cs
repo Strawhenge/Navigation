@@ -15,7 +15,7 @@ namespace Strawhenge.Navigation.Unity
             _destinationController = destinationController;
         }
 
-        public event Action<int> JumpTriggerRequested
+        public event Action<FootVariantId> JumpTriggerRequested
         {
             add => _destinationController.JumpTriggerRequested += value;
             remove => _destinationController.JumpTriggerRequested -= value;
@@ -33,7 +33,7 @@ namespace Strawhenge.Navigation.Unity
             remove => _destinationController.JumpEnded -= value;
         }
 
-        public event Action<int> PivotRequested
+        public event Action<FootVariantId> PivotRequested
         {
             add => _destinationController.PivotRequested += value;
             remove => _destinationController.PivotRequested -= value;

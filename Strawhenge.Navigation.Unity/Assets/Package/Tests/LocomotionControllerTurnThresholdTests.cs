@@ -73,7 +73,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = WalkThenTapRight(new FakeLocomotionSettings { StationaryPivotMaxSpeed = 2f });
             int? pivotId = null;
-            harness.Controller.PivotRequested += id => pivotId = id;
+            harness.Controller.PivotRequested += id => pivotId = id.Id;
 
             harness.Step();
 

@@ -46,7 +46,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = RunForward(1f);
             int? pivotId = null;
-            harness.Controller.PivotRequested += id => pivotId = id;
+            harness.Controller.PivotRequested += id => pivotId = id.Id;
 
             harness.Controller.Move(Vector3.back);
             harness.Step();
@@ -59,7 +59,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = RunForward(HalfStick);
             int? pivotId = null;
-            harness.Controller.PivotRequested += id => pivotId = id;
+            harness.Controller.PivotRequested += id => pivotId = id.Id;
 
             harness.Controller.Move(Vector3.back * HalfStick);
             harness.Step();
@@ -73,7 +73,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = RunForward(1f);
             int? jumpId = null;
-            harness.Controller.JumpTriggerRequested += id => jumpId = id;
+            harness.Controller.JumpTriggerRequested += id => jumpId = id.Id;
 
             harness.Controller.Jump();
 
@@ -85,7 +85,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = RunForward(HalfStick);
             int? jumpId = null;
-            harness.Controller.JumpTriggerRequested += id => jumpId = id;
+            harness.Controller.JumpTriggerRequested += id => jumpId = id.Id;
 
             harness.Controller.Jump();
 

@@ -6,13 +6,20 @@ namespace Strawhenge.Navigation.Unity.Tests
     {
         public FakeStrafeJumpProfile(int? id, ValueRange speedRange, params ValueRange[] directionRanges)
         {
-            Id = id;
+            Id = id is int value ? new FootVariantId(value) : null;
             SpeedRange = speedRange;
             DirectionRanges = directionRanges;
         }
 
-        public int? Id { get; }
+        public FootVariantId? Id { get; private set; }
         public ValueRange SpeedRange { get; }
         public IReadOnlyList<ValueRange> DirectionRanges { get; }
+
+        // The profile's left-foot version.
+        public FakeStrafeJumpProfile WithLeftFootPlanted(int leftFootPlantedId)
+        {
+            Id = new FootVariantId(Id.Value.Id, leftFootPlantedId);
+            return this;
+        }
     }
 }

@@ -27,7 +27,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var matched = JumpMatching.TryMatch(jumps, NoStrafeJumps, false, speed: 3f, direction: 0f, out var jumpId);
 
             Assert.IsTrue(matched);
-            Assert.AreEqual(JumpId, jumpId);
+            Assert.AreEqual(JumpId, jumpId.Id);
         }
 
         [Test]
@@ -39,7 +39,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var matched = JumpMatching.TryMatch(jumps, strafeJumps, true, speed: 3f, direction: 90f, out var jumpId);
 
             Assert.IsTrue(matched);
-            Assert.AreEqual(JumpId, jumpId);
+            Assert.AreEqual(JumpId, jumpId.Id);
         }
 
         [Test]
@@ -68,7 +68,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             JumpMatching.TryMatch(jumps, NoStrafeJumps, false, speed: 3f, direction: 0f, out var jumpId);
 
-            Assert.AreEqual(JumpId, jumpId);
+            Assert.AreEqual(JumpId, jumpId.Id);
         }
 
         [Test]
@@ -82,7 +82,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             JumpMatching.TryMatch(jumps, NoStrafeJumps, false, speed: 3f, direction: 0f, out var jumpId);
 
-            Assert.AreEqual(JumpId, jumpId);
+            Assert.AreEqual(JumpId, jumpId.Id);
         }
 
         [TestCase(0f, 1f, 0f)]

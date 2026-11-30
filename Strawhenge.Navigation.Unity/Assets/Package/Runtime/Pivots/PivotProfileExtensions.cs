@@ -3,6 +3,10 @@ namespace Strawhenge.Navigation.Unity
     // Matching used every frame by LocomotionScript: plain loops over the ranges, so nothing allocates.
     static class PivotProfileExtensions
     {
+        internal const string LeftFootPlantedTooltip =
+            "Optional: the pivot to play instead when the left foot is planted, such as a mirrored copy. The pivot " +
+            "above then plays when the right foot is planted; without one, it plays for either foot.";
+
         public static bool Matches(this IPivotProfile pivot, float speed, float turnAngle) =>
             pivot.SpeedRange.Contains(speed) && pivot.IsInAngleRange(turnAngle);
 

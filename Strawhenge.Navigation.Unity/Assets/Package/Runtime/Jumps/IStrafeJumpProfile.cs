@@ -6,8 +6,9 @@ namespace Strawhenge.Navigation.Unity
     // character's facing, as a strafing character can move any way.
     public interface IStrafeJumpProfile
     {
-        // Null when the profile has no jump asset; such profiles are ignored by the settings caches.
-        int? Id { get; }
+        // The jump asset's ID, with the left-foot jump asset's if the profile has one. Null when the profile has no
+        // jump asset; such profiles are ignored by the settings caches.
+        FootVariantId? Id { get; }
 
         ValueRange SpeedRange { get; }
 

@@ -15,10 +15,10 @@ namespace Strawhenge.Navigation.Unity
         // Raised when a different movement source becomes the active one.
         public event Action ActiveSourceChanged;
 
-        public event Action<int> JumpTriggerRequested;
+        public event Action<FootVariantId> JumpTriggerRequested;
         public event Action JumpBegan;
         public event Action JumpEnded;
-        public event Action<int> PivotRequested;
+        public event Action<FootVariantId> PivotRequested;
         public event Action FallBegan;
         public event Action FallEnded;
         public event Action<int> LandingRequested;
@@ -149,13 +149,13 @@ namespace Strawhenge.Navigation.Unity
             source.JumpTriggerCancelled -= OnJumpTriggerCancelled;
         }
 
-        void OnJumpTriggerRequested(int jumpId) => JumpTriggerRequested?.Invoke(jumpId);
+        void OnJumpTriggerRequested(FootVariantId jumpId) => JumpTriggerRequested?.Invoke(jumpId);
 
         void OnJumpBegan() => JumpBegan?.Invoke();
 
         void OnJumpEnded() => JumpEnded?.Invoke();
 
-        void OnPivotRequested(int pivotId) => PivotRequested?.Invoke(pivotId);
+        void OnPivotRequested(FootVariantId pivotId) => PivotRequested?.Invoke(pivotId);
 
         void OnFallBegan() => FallBegan?.Invoke();
 

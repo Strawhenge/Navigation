@@ -29,8 +29,8 @@ namespace Strawhenge.Navigation.Unity
         [SerializeField] float _animationStartTimeout = 0.3f;
 
         [Tooltip("How much slower over the ground (m/s) one foot must move than the other to count as the " +
-                 "planted one, for 'Right Foot Planted'. Below it, the foot that was planted stays planted, " +
-                 "so standing still keeps the foot that last landed.")]
+                 "planted one, which picks a pivot's or jump's left-foot version. Below it, the foot that was " +
+                 "planted stays planted, so standing still keeps the foot that last landed.")]
         [SerializeField] float _plantedFootMargin = 0.1f;
 
         // Optional: without one, warnings go through a UnityLogger on this GameObject.
@@ -71,7 +71,8 @@ namespace Strawhenge.Navigation.Unity
 
             _plantedFoot = new PlantedFootTracker(_plantedFootMargin);
 
-            // Foot bones only exist on humanoid rigs; without them 'Right Foot Planted' stays false.
+            // Foot bones only exist on humanoid rigs; without them the planted foot isn't known, and pivots and jumps
+            // play their main version.
             if (_animator.isHuman)
             {
                 _leftFoot = _animator.GetBoneTransform(HumanBodyBones.LeftFoot);
@@ -174,15 +175,17 @@ namespace Strawhenge.Navigation.Unity
             _animator.SetFloat(AnimatorParameters.MoveAnimationSpeed, GetMoveAnimationSpeed(moveSpeed));
         }
 
-        // After the Animator has posed the skeleton this frame. Set every frame, so any state can choose a clip or
-        // its mirrored copy by the planted foot (pivots and running jumps in the reference controller).
+        // After the Animator has posed the skeleton this frame, so a pivot or jump requested later can be played in
+        // its version for the planted foot (RightFootPlanted).
         void TrackPlantedFoot()
         {
             if (_leftFoot != null && _rightFoot != null)
                 _plantedFoot.Update(_leftFoot.position, _rightFoot.position, GetDeltaTime());
-
-            _animator.SetBool(AnimatorParameters.RightFootPlanted, _plantedFoot.IsRightFootPlanted);
         }
+
+        // Null when it isn't known (no foot bones, or the feet haven't moved yet): the main version plays.
+        bool? RightFootPlanted =>
+            _hasRightFootPlantedOverride ? _rightFootPlantedOverride : _plantedFoot.IsRightFootPlanted;
 
         float GetDeltaTime() =>
             _animator.updateMode == AnimatorUpdateMode.UnscaledTime
@@ -281,8 +284,9 @@ namespace Strawhenge.Navigation.Unity
             _movementSourceManager.ActiveSourceChanged -= OnActiveSourceChanged;
         }
 
-        // A jump profile matched: play its wind-up, which launches the jump from an animation event (OnJumpLaunch).
-        void OnJumpTriggerRequested(int jumpId)
+        // A jump profile matched: play its wind-up, in its version for the planted foot, which launches the jump from
+        // an animation event (OnJumpLaunch).
+        void OnJumpTriggerRequested(FootVariantId jump)
         {
             // An Animator that's off can't play the wind-up.
             if (!_animator.isActiveAndEnabled)
@@ -291,7 +295,7 @@ namespace Strawhenge.Navigation.Unity
                 return;
             }
 
-            _animator.SetInteger(AnimatorParameters.JumpId, jumpId);
+            _animator.SetInteger(AnimatorParameters.JumpId, jump.For(RightFootPlanted));
             _animator.SetTrigger(AnimatorParameters.Jump);
         }
 
@@ -319,7 +323,8 @@ namespace Strawhenge.Navigation.Unity
             ApplyJumpingAndFalling();
         }
 
-        void OnPivotRequested(int pivotId)
+        // Played in its version for the planted foot, decided now: the Animator plays whichever ID it's given.
+        void OnPivotRequested(FootVariantId pivot)
         {
             // An Animator that's off can't play the pivot, so complete it now, without turning.
             // The movement source then turns normally instead.
@@ -329,6 +334,7 @@ namespace Strawhenge.Navigation.Unity
                 return;
             }
 
+            var pivotId = pivot.For(RightFootPlanted);
             _animator.SetInteger(AnimatorParameters.PivotId, pivotId);
 
             _animator.applyRootMotion = true;

@@ -20,7 +20,9 @@ namespace Strawhenge.Navigation.Unity
             _margin = margin;
         }
 
-        internal bool IsRightFootPlanted { get; private set; }
+        // Null until the feet have first told it (both still since it was created, or never updated: a rig without
+        // foot bones).
+        internal bool? IsRightFootPlanted { get; private set; }
 
         // Called once per frame, after the Animator has posed the feet, with their world positions.
         internal void Update(Vector3 leftFoot, Vector3 rightFoot, float deltaTime)

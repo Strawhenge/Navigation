@@ -81,7 +81,7 @@ namespace Strawhenge.Navigation.Unity
         Quaternion _sharpTurnStartRotation;
         float _sharpTurnStartSpeed;
 
-        int _pivotId;
+        FootVariantId _pivotId;
         float _pivotWaitTime;
         int _landingId;
         float _landingWaitTime;
@@ -91,7 +91,7 @@ namespace Strawhenge.Navigation.Unity
         readonly HashSet<int> _timedOutJumpIds = new();
 
         // The jump profile whose wind-up is awaited (while _isAwaitingJumpTrigger).
-        int _jumpId;
+        FootVariantId _jumpId;
 
         // settings: pass a CachedLocomotionSettings; the profile arrays are read every step.
         public LocomotionController(
@@ -107,7 +107,7 @@ namespace Strawhenge.Navigation.Unity
         }
 
         // A jump profile matched: its wind-up animation should play, and launch the jump (TriggerJump).
-        public event Action<int> JumpTriggerRequested;
+        public event Action<FootVariantId> JumpTriggerRequested;
 
         // A requested jump wind-up timed out and the jump was cancelled, so nothing should launch it.
         public event Action JumpTriggerCancelled;
@@ -116,7 +116,7 @@ namespace Strawhenge.Navigation.Unity
 
         public event Action JumpEnded;
 
-        public event Action<int> PivotRequested;
+        public event Action<FootVariantId> PivotRequested;
 
         // A requested pivot was given up before it was completed, as it carried the character off the ground (its
         // root motion over a ledge), so whatever plays it should drop it.
@@ -302,7 +302,7 @@ namespace Strawhenge.Navigation.Unity
 
         // Matched on the speed and, while strafing, the direction of movement relative to the facing. A wind-up
         // only plays from the ground: already off it (coyote time), the character jumps straight away.
-        bool TryMatchJump(out int jumpId)
+        bool TryMatchJump(out FootVariantId jumpId)
         {
             if (_timeSinceGrounded > 0f)
             {
@@ -379,7 +379,7 @@ namespace Strawhenge.Navigation.Unity
 
                 if (_pivotWaitTime > _animatorWaitTimeout)
                 {
-                    WarnTimedOut(_timedOutPivotIds, _pivotId, "Pivot");
+                    WarnTimedOut(_timedOutPivotIds, _pivotId.Id, "Pivot", _pivotId.ToString());
                     CompletePivot();
                 }
             }
@@ -390,7 +390,7 @@ namespace Strawhenge.Navigation.Unity
 
                 if (_landingWaitTime > _animatorWaitTimeout)
                 {
-                    WarnTimedOut(_timedOutLandingIds, _landingId, "Landing");
+                    WarnTimedOut(_timedOutLandingIds, _landingId, "Landing", _landingId.ToString());
                     CompleteLanding();
                 }
             }
@@ -401,7 +401,7 @@ namespace Strawhenge.Navigation.Unity
 
                 if (_jumpTriggerWaitTime > _animatorWaitTimeout)
                 {
-                    if (_timedOutJumpIds.Add(_jumpId))
+                    if (_timedOutJumpIds.Add(_jumpId.Id))
                     {
                         _logger.LogWarning(
                             $"Jump ID {_jumpId} wasn't launched within {_animatorWaitTimeout} s - cancelling it. " +
@@ -415,13 +415,14 @@ namespace Strawhenge.Navigation.Unity
             }
         }
 
-        void WarnTimedOut(HashSet<int> timedOutIds, int id, string kind)
+        // Once per ID (a pivot's main ID, for both its versions). description names the ID in the warning.
+        void WarnTimedOut(HashSet<int> timedOutIds, int id, string kind, string description)
         {
             if (!timedOutIds.Add(id))
                 return;
 
             _logger.LogWarning(
-                $"{kind} ID {id} wasn't completed within {_animatorWaitTimeout} s - carrying on without it. " +
+                $"{kind} ID {description} wasn't completed within {_animatorWaitTimeout} s - carrying on without it. " +
                 $"Check a {nameof(MovementAnimationSyncScript)} is set up and the Animator has a transition for it.");
         }
 
@@ -501,7 +502,7 @@ namespace Strawhenge.Navigation.Unity
             if (TryBeginStationaryPivotDecision(rotation, hadInput))
                 return DecideStationaryPivot(rotation, 0f);
 
-            if (CheckForMovingPivots(out var movingPivot) && movingPivot.Id is int movingPivotId)
+            if (CheckForMovingPivots(out var movingPivot) && movingPivot.Id is FootVariantId movingPivotId)
             {
                 Pivot(movingPivotId);
                 return true;
@@ -560,7 +561,7 @@ namespace Strawhenge.Navigation.Unity
         {
             foreach (var pivot in pivots)
             {
-                if (pivot.Matches(speed, turnAngle) && pivot.Id is int pivotId)
+                if (pivot.Matches(speed, turnAngle) && pivot.Id is FootVariantId pivotId)
                 {
                     Pivot(pivotId);
                     return true;
@@ -889,7 +890,7 @@ namespace Strawhenge.Navigation.Unity
                 : _settings.Deceleration;
         }
 
-        void Pivot(int pivotId)
+        void Pivot(FootVariantId pivotId)
         {
             _isPivoting = true;
             _isSharpTurning = false;

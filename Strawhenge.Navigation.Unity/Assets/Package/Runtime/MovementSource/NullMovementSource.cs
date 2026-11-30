@@ -11,7 +11,7 @@ namespace Strawhenge.Navigation.Unity
         {
         }
 
-        public event Action<int> JumpTriggerRequested
+        public event Action<FootVariantId> JumpTriggerRequested
         {
             add { }
             remove { }
@@ -29,7 +29,7 @@ namespace Strawhenge.Navigation.Unity
             remove { }
         }
 
-        public event Action<int> PivotRequested
+        public event Action<FootVariantId> PivotRequested
         {
             add { }
             remove { }
