@@ -59,11 +59,19 @@ namespace Strawhenge.Navigation.Unity
         // its end, if it still plays out, doesn't complete whatever the movement source is waiting for now.
         bool _isPivotPlaying;
         bool _isLandingPlaying;
+
+        // A jump wind-up requested from the Animator, waiting for its OnJumpLaunch event.
+        bool _isAwaitingJumpLaunch;
+
+        // The controller the requests above were made to. Unity resets the Animator's state and parameters when it's
+        // given another one (e.g. an AnimatorOverrideController for a weapon), so they can't finish.
+        RuntimeAnimatorController _controller;
         readonly HashSet<int> _unstartedLandingIds = new();
 
         void Awake()
         {
             _animator = GetComponent<Animator>();
+            _controller = _animator.runtimeAnimatorController;
 
             _warningLogger = _loggerOverride ?? (_logger != null
                 ? _logger.Logger
@@ -103,6 +111,8 @@ namespace Strawhenge.Navigation.Unity
                 return;
             }
 
+            CheckControllerChanged();
+
             var deltaTime = GetDeltaTime();
 
             if (_pendingPivotId.HasValue)
@@ -136,7 +146,21 @@ namespace Strawhenge.Navigation.Unity
 
         public void OnJumpLaunch()
         {
+            _isAwaitingJumpLaunch = false;
             _movementSourceManager?.TriggerJump();
+        }
+
+        // Given another controller, the Animator starts again from its default state with its parameters reset: a
+        // pivot or landing can't start or finish, and a wind-up's Jump trigger is gone. Complete them, as when the
+        // Animator is turned off. Also checked before each request, so one made just after the swap isn't dropped.
+        void CheckControllerChanged()
+        {
+            if (_animator.runtimeAnimatorController == _controller)
+                return;
+
+            _controller = _animator.runtimeAnimatorController;
+            CompleteAnimatorRequests();
+            _plantedFoot.Reset();
         }
 
         void LateUpdate()
@@ -295,12 +319,17 @@ namespace Strawhenge.Navigation.Unity
                 return;
             }
 
+            CheckControllerChanged();
+
             _animator.SetInteger(AnimatorParameters.JumpId, jump.For(RightFootPlanted));
             _animator.SetTrigger(AnimatorParameters.Jump);
+            _isAwaitingJumpLaunch = true;
         }
 
         void OnJumpBegan()
         {
+            // Launched, by its wind-up or without it (e.g. the destination's timeout).
+            _isAwaitingJumpLaunch = false;
             _isJumping = true;
             ApplyJumpingAndFalling();
         }
@@ -334,6 +363,8 @@ namespace Strawhenge.Navigation.Unity
                 return;
             }
 
+            CheckControllerChanged();
+
             var pivotId = pivot.For(RightFootPlanted);
             _animator.SetInteger(AnimatorParameters.PivotId, pivotId);
 
@@ -356,6 +387,8 @@ namespace Strawhenge.Navigation.Unity
                 _movementSourceManager.CompleteLanding();
                 return;
             }
+
+            CheckControllerChanged();
 
             _animator.SetInteger(AnimatorParameters.LandingId, landingId);
 
@@ -384,6 +417,7 @@ namespace Strawhenge.Navigation.Unity
         // A deferred jump abandoned before its animation launched it.
         void OnJumpTriggerCancelled()
         {
+            _isAwaitingJumpLaunch = false;
             _animator.ResetTrigger(AnimatorParameters.Jump.Id);
         }
 
@@ -414,9 +448,10 @@ namespace Strawhenge.Navigation.Unity
             _animator.SetBool(AnimatorParameters.Falling, _isFalling);
         }
 
-        // The Animator was turned off, or this GameObject deactivated. A pivot or landing that was waiting to
-        // start, or playing, will never finish, so complete it now (a pivot without turning). Unity resets the
-        // Animator's parameters when it's turned on again, so only root motion needs undoing.
+        // The Animator was turned off or given another controller, or this GameObject deactivated. A pivot or landing
+        // that was waiting to start, or playing, will never finish, so complete it now (a pivot without turning), and
+        // launch a jump whose wind-up was waiting. Unity resets the Animator's parameters when it's turned on again
+        // or given another controller, so only root motion needs undoing.
         void CompleteAnimatorRequests()
         {
             if (_pendingPivotId.HasValue || _isPivotPlaying)
@@ -438,6 +473,16 @@ namespace Strawhenge.Navigation.Unity
 
                 if (_movementSourceManager != null)
                     _movementSourceManager.CompleteLanding();
+            }
+
+            // Nothing will play the wind-up, so launch the jump now rather than leave it to the movement source's
+            // timeout, which cancels it.
+            if (_isAwaitingJumpLaunch)
+            {
+                _isAwaitingJumpLaunch = false;
+
+                if (_movementSourceManager != null)
+                    _movementSourceManager.TriggerJump();
             }
         }
 
