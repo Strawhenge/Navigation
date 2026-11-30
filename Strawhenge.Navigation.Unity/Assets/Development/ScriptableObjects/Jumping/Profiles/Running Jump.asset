@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Running Jump
   m_EditorClassIdentifier: 
   _jump: {fileID: 11400000, guid: 6d9427b12478c1149a79daff79340b2c, type: 2}
+  _leftFootPlantedJump: {fileID: 11400000, guid: 2db9df637293afe44a4a85989a5af005, type: 2}
   _speedRange:
     _min: 2
     _max: Infinity
