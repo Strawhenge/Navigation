@@ -865,14 +865,22 @@ namespace Strawhenge.Navigation.Unity
             return Mathf.Max(selectedSpeed * _input.magnitude, minimumSpeed);
         }
 
+        // Strafing has its own walk and run speeds (when set), for strafe animations that move at their own
+        // speed, and doesn't sprint: sprinting runs, overriding walk as it does otherwise.
         float GetSelectedSpeed()
         {
+            if (Strafe)
+                return Walk && !Sprint ? StrafeWalkSpeed : StrafeRunSpeed;
             if (Sprint)
-                return Strafe ? _settings.RunSpeed : _settings.SprintSpeed;
+                return _settings.SprintSpeed;
             if (Walk)
                 return _settings.WalkSpeed;
             return _settings.RunSpeed;
         }
+
+        float StrafeWalkSpeed => _settings.StrafeWalkSpeed > 0f ? _settings.StrafeWalkSpeed : _settings.WalkSpeed;
+
+        float StrafeRunSpeed => _settings.StrafeRunSpeed > 0f ? _settings.StrafeRunSpeed : _settings.RunSpeed;
 
         float GetAcceleration(float targetSpeed)
         {

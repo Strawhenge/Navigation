@@ -7,6 +7,8 @@ namespace Strawhenge.Navigation.Unity.Tests
         public float WalkSpeed { get; set; } = DefaultLocomotionSettings.WalkSpeed;
         public float RunSpeed { get; set; } = DefaultLocomotionSettings.RunSpeed;
         public float SprintSpeed { get; set; } = DefaultLocomotionSettings.SprintSpeed;
+        public float StrafeWalkSpeed { get; set; } = DefaultLocomotionSettings.StrafeWalkSpeed;
+        public float StrafeRunSpeed { get; set; } = DefaultLocomotionSettings.StrafeRunSpeed;
         public float MinimumMoveSpeed { get; set; } = DefaultLocomotionSettings.MinimumMoveSpeed;
         public float Acceleration { get; set; } = DefaultLocomotionSettings.Acceleration;
         public float Deceleration { get; set; } = DefaultLocomotionSettings.Deceleration;

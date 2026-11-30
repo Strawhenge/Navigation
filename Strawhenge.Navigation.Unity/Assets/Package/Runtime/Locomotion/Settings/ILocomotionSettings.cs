@@ -8,6 +8,12 @@ namespace Strawhenge.Navigation.Unity
       
         float SprintSpeed { get; }
 
+        // While strafing, in place of WalkSpeed and RunSpeed (and of SprintSpeed, as strafing doesn't sprint), so
+        // strafe animations can move at their own speed. 0 to use WalkSpeed / RunSpeed.
+        float StrafeWalkSpeed { get; }
+
+        float StrafeRunSpeed { get; }
+
         // The slowest the character moves while there's move input (metres per second), however little a stick is
         // pushed, so it doesn't hold speeds its walk animation can't keep pace with. Never more than the selected
         // speed (walk, run or sprint). 0 for none.
