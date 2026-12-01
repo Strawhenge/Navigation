@@ -63,5 +63,69 @@ namespace Strawhenge.Navigation.Unity.Editor
                     yield return transition;
             }
         }
+
+        // Every transition in every layer, with where it starts.
+        public static IEnumerable<WalkedTransition> WalkTransitions(AnimatorController controller)
+        {
+            var layers = controller.layers;
+
+            for (var i = 0; i < layers.Length; i++)
+            {
+                if (layers[i].stateMachine == null)
+                    continue;
+
+                foreach (var stateMachine in StateMachines(layers[i].stateMachine))
+                {
+                    foreach (var transition in stateMachine.anyStateTransitions)
+                        yield return new WalkedTransition(i, stateMachine, TransitionSource.AnyState, null, transition);
+
+                    foreach (var transition in stateMachine.entryTransitions)
+                        yield return new WalkedTransition(i, stateMachine, TransitionSource.Entry, null, transition);
+
+                    foreach (var child in stateMachine.states)
+                    {
+                        foreach (var transition in child.state.transitions)
+                        {
+                            yield return new WalkedTransition(
+                                i, stateMachine, TransitionSource.State, child.state, transition);
+                        }
+                    }
+
+                    foreach (var child in stateMachine.stateMachines)
+                    {
+                        foreach (var transition in stateMachine.GetStateMachineTransitions(child.stateMachine))
+                        {
+                            yield return new WalkedTransition(
+                                i, stateMachine, TransitionSource.StateMachine, child.stateMachine, transition);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Every state in the state machine and the ones nested in it.
+        public static IEnumerable<AnimatorState> States(AnimatorStateMachine root)
+        {
+            foreach (var stateMachine in StateMachines(root))
+            {
+                foreach (var child in stateMachine.states)
+                    yield return child.state;
+            }
+        }
+
+        // The state machine a sub-state machine is in, searching from root; null if it isn't in root.
+        public static AnimatorStateMachine FindParent(AnimatorStateMachine root, AnimatorStateMachine subStateMachine)
+        {
+            foreach (var stateMachine in StateMachines(root))
+            {
+                foreach (var child in stateMachine.stateMachines)
+                {
+                    if (child.stateMachine == subStateMachine)
+                        return stateMachine;
+                }
+            }
+
+            return null;
+        }
     }
 }
