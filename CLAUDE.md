@@ -36,7 +36,7 @@ Navigation/                              <- git root
     │   │   ├── Animation/               <- MovementAnimationSyncScript, StateMachineBehaviours, parameters, RootMotionRelayScript
     │   │   └── AssemblyInfo.cs          <- InternalsVisibleTo the test assembly
     │   ├── Editor/                      <- asmdef: Strawhenge.Navigation.Unity.Editor (editor-only)
-    │   │   ├── AnimatorSetup/           <- Animator controller setup tooling (layout, parameters, IDs; in progress)
+    │   │   ├── AnimatorSetup/           <- Animator controller setup tooling (layout, parameters, IDs, Checks/ = controller checker; in progress)
     │   │   └── Ids/                     <- pivot / jump / landing ID assets: read-only ID inspector, duplicate warning
     │   └── Tests/                       <- asmdef: Strawhenge.Navigation.Unity.Tests (PlayMode tests)
     │       ├── Fakes/                   <- Fake... test doubles, one per file
@@ -137,7 +137,7 @@ Assembly definitions reference dependencies by GUID, and the runtime asmdef has 
 
 Setup problems never crash and never leave locomotion waiting for an animation that can't happen. `MovementAnimationSyncScript` falls back:
 - **Animator off (e.g. ragdolled), its GameObject deactivated, or given another controller (e.g. an `AnimatorOverrideController` swapped in at runtime):** a pivot or landing waiting to start or playing is completed straight away (a pivot without turning, root motion off), and a jump whose wind-up was waiting for `OnJumpLaunch` is launched, from `Update` / `OnDisable`. Requests made while it's off complete straight away, and a wind-up is skipped, launching the jump straight away. A swap is noticed by comparing `runtimeAnimatorController` with the one the requests were made to, in `Update` and before each new request (so a request made just after the swap isn't dropped). Unity resets the Animator's parameters when it's turned on again or given another controller, so `Jumping` / `Falling` are tracked and set again every `LateUpdate`. Turning it off and on again within one frame (no `Update` between) isn't noticed: a pivot or landing playing then is left to locomotion's `_animatorWaitTimeout`.
-- **No pivot or landing behaviour, or no transition for an ID:** not checked at runtime; the request is skipped by `_animationStartTimeout`, with a warning through its optional `LoggerScript _logger` (else a `UnityLogger` on its GameObject), never `Debug.Log*`. Checking the controller belongs in the Editor (planned setup tooling).
+- **No pivot or landing behaviour, or no transition for an ID:** not checked at runtime; the request is skipped by `_animationStartTimeout`, with a warning through its optional `LoggerScript _logger` (else a `UnityLogger` on its GameObject), never `Debug.Log*`. The Editor checks the controller instead: **Strawhenge → Navigation → Check Animator Controller** (optionally against locomotion and destination settings), and warning boxes in the `MovementAnimationSyncScript` inspector for its Animator's controller (`Editor/AnimatorSetup/Checks`, `AnimatorControllerChecker`).
 - **Non-humanoid rig:** no foot bones, so the planted foot isn't known and pivots and jumps play their main version.
 
 Two timeouts stop a pivot, landing or jump wind-up from waiting forever. Both are serialized fields, so they can be tuned per character:
