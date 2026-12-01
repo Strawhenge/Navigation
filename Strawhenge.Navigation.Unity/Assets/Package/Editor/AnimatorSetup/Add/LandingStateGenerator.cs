@@ -10,7 +10,6 @@ namespace Strawhenge.Navigation.Unity.Editor
     static class LandingStateGenerator
     {
         const float StateSpacing = 60f;
-        const float StopDuration = 0.1f;
 
         // Why the landing can't be added, or null: the navigation layer must have the Landing sub-state machine,
         // and nothing in it may already enter a landing on the ID.
@@ -64,7 +63,7 @@ namespace Strawhenge.Navigation.Unity.Editor
             end.exitTime = args.ExitTime;
 
             var stop = state.AddExitTransition();
-            SetTiming(stop, StopDuration);
+            SetTiming(stop, args.StopDuration);
             stop.AddCondition(AnimatorConditionMode.IfNot, 0, AnimatorParameters.Landing.Name);
 
             return state;
