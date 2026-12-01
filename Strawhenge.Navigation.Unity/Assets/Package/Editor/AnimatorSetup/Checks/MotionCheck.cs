@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
@@ -60,7 +59,7 @@ namespace Strawhenge.Navigation.Unity.Editor
                 .Distinct()
                 .ToArray();
 
-            if (clips.Length == 0 || clips.Any(HasJumpLaunchEvent))
+            if (clips.Length == 0 || clips.Any(JumpLaunchEvents.Has))
                 return;
 
             var names = string.Join(", ", clips.Select(x => $"'{x.name}'"));
@@ -69,14 +68,10 @@ namespace Strawhenge.Navigation.Unity.Editor
             context.Error(
                 CheckFindingKind.MissingJumpLaunchEvent,
                 $"The jump wind-up '{windUp.name}' plays {names}{overrideNote}, which has no " +
-                $"'{nameof(MovementAnimationSyncScript.OnJumpLaunch)}' animation event, so its jumps never launch " +
+                $"'{JumpLaunchEvents.FunctionName}' animation event, so its jumps never launch " +
                 "on time.",
                 windUp);
         }
-
-        static bool HasJumpLaunchEvent(AnimationClip clip) =>
-            AnimationUtility.GetAnimationEvents(clip)
-                .Any(x => x.functionName == nameof(MovementAnimationSyncScript.OnJumpLaunch));
 
         static IEnumerable<AnimationClip> ClipsIn(Motion motion)
         {
