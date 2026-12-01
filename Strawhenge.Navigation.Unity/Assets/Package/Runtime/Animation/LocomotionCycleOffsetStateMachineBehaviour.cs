@@ -11,6 +11,8 @@ namespace Strawhenge.Navigation.Unity
     // out of it starts: changing a state's cycle offset while that state is playing makes it jump.
     public partial class LocomotionCycleOffsetStateMachineBehaviour : StateMachineBehaviour
     {
+        internal const string CycleOffsetFieldName = nameof(_cycleOffset);
+
         [Tooltip("Where Locomotion's cycle picks up after this state (0 to 1): the point in the walk and run cycle " +
                  "where the legs are as this state's clip leaves them. For a mirrored copy of a state, about 0.5 " +
                  "further on. The character's clips settings can set it instead, for each pivot.")]
