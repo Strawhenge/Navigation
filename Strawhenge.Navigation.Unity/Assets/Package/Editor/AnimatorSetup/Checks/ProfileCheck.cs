@@ -9,9 +9,6 @@ namespace Strawhenge.Navigation.Unity.Editor
     // each foot's version of a pivot or jump.
     static class ProfileCheck
     {
-        const string RightPlanted = " Right Planted";
-        const string LeftPlanted = " Left Planted";
-
         public static void Run(AnimatorCheckContext context)
         {
             var sets = context.Args.ProfileIdSets;
@@ -134,9 +131,10 @@ namespace Strawhenge.Navigation.Unity.Editor
                     idsByState[state.name] = id;
             }
 
-            foreach (var entry in idsByState.Where(x => x.Key.EndsWith(RightPlanted)))
+            foreach (var entry in idsByState.Where(x => x.Key.EndsWith(FootVariantNames.RightPlantedSuffix)))
             {
-                var leftName = entry.Key.Substring(0, entry.Key.Length - RightPlanted.Length) + LeftPlanted;
+                var leftName = entry.Key.Substring(0, entry.Key.Length - FootVariantNames.RightPlantedSuffix.Length) +
+                               FootVariantNames.LeftPlantedSuffix;
                 if (!idsByState.TryGetValue(leftName, out var leftId))
                     continue;
 

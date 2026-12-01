@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity
 {
-    // TODO: Remove this from asset menu and generate via editor tool.
-    [CreateAssetMenu(menuName = "Strawhenge/Navigation/Pivot")]
+    // Created by the Add Pivot tool (Assets > Create > Strawhenge > Navigation > Pivot...), which also adds its
+    // states to the Animator controller and gives it a free ID.
     public class PivotScriptableObject : ScriptableObject
     {
         internal const string IdFieldName = nameof(_id);
