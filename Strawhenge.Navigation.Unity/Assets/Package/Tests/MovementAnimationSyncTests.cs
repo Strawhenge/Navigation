@@ -33,6 +33,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         MovementSourceManagerScript _manager;
         FakeLogger _logger;
         MovementAnimationSyncScript _sync;
+        FakeAnimationClipsSettings _clipsSettings;
         int _activeSourceChangedCount;
 
         [UnitySetUp]
@@ -62,6 +63,8 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             _logger = new FakeLogger();
             _sync = character.AddComponent<MovementAnimationSyncScript>();
+            _clipsSettings = new FakeAnimationClipsSettings();
+            _sync.SetClipsSettings(_clipsSettings);
             _sync.SetMovementSourceManager(_manager);
             _sync.SetLogger(_logger);
 
@@ -338,6 +341,117 @@ namespace Strawhenge.Navigation.Unity.Tests
             yield return new WaitForSeconds(0.5f);
 
             Assert.AreEqual(0.33f, _animator.GetFloat(AnimatorParameters.MoveAnimationSpeed.Id), 0.01f);
+        }
+
+        [UnityTest]
+        public IEnumerator Move_animation_speed_follows_the_clips_settings()
+        {
+            _clipsSettings.WalkSpeed = 2f;
+            _clipsSettings.MinimumWalkPlaybackSpeed = 0.2f;
+            _first.CurrentVelocity = new Vector3(0f, 0f, 0.5f);
+            yield return new WaitForSeconds(0.5f);
+
+            Assert.AreEqual(0.25f, _animator.GetFloat(AnimatorParameters.MoveAnimationSpeed.Id), 0.02f);
+        }
+
+        [UnityTest]
+        public IEnumerator Locomotion_gait_follows_the_movement_through_the_clip_speeds()
+        {
+            _first.CurrentVelocity = new Vector3(0f, 0f, DefaultAnimationClipsSettings.RunSpeed);
+            yield return new WaitForSeconds(0.5f);
+
+            Assert.AreEqual(GaitMapping.Run, _animator.GetFloat(AnimatorParameters.LocomotionGait.Id), 0.02f);
+        }
+
+        [UnityTest]
+        public IEnumerator Locomotion_gait_follows_the_clips_settings()
+        {
+            _clipsSettings.RunSpeed = 4f;
+            _first.CurrentVelocity = new Vector3(0f, 0f, 4f);
+            yield return new WaitForSeconds(0.5f);
+
+            Assert.AreEqual(GaitMapping.Run, _animator.GetFloat(AnimatorParameters.LocomotionGait.Id), 0.02f);
+        }
+
+        // Relative to the character: moving to its right at strafe walk speed is a gait of 1 to the right.
+        [UnityTest]
+        public IEnumerator Strafe_gait_keeps_the_direction_of_the_movement()
+        {
+            _first.IsStrafing = true;
+            _first.CurrentVelocity = new Vector3(DefaultAnimationClipsSettings.StrafeWalkSpeed, 0f, 0f);
+            yield return new WaitForSeconds(0.5f);
+
+            Assert.AreEqual(GaitMapping.Walk, _animator.GetFloat(AnimatorParameters.StrafeGaitX.Id), 0.02f);
+            Assert.AreEqual(0f, _animator.GetFloat(AnimatorParameters.StrafeGaitY.Id), 0.02f);
+        }
+
+        [UnityTest]
+        public IEnumerator Strafe_animation_speed_rises_above_the_strafe_run_clip_speed()
+        {
+            _first.IsStrafing = true;
+            _first.CurrentVelocity = new Vector3(0f, 0f, DefaultAnimationClipsSettings.StrafeRunSpeed * 1.5f);
+            yield return new WaitForSeconds(0.5f);
+
+            Assert.AreEqual(1.5f, _animator.GetFloat(AnimatorParameters.StrafeAnimationSpeed.Id), 0.02f);
+        }
+
+        // The cycle timing overrides are looked up by the pivot playing: the version the Animator was given.
+        [Test]
+        public void Playing_pivot_id_is_the_version_played_once_it_starts()
+        {
+            _sync.SetRightFootPlanted(false);
+            _first.RequestPivot(new FootVariantId(PivotId, LeftFootPlantedPivotId));
+            Assert.IsNull(_sync.PlayingPivotId, "No pivot should be playing before it starts.");
+
+            StartPivot();
+
+            Assert.AreEqual(LeftFootPlantedPivotId, _sync.PlayingPivotId);
+        }
+
+        [Test]
+        public void Playing_pivot_id_is_kept_through_a_second_state_of_the_pivot()
+        {
+            _first.RequestPivot(PivotId);
+            StartPivot();
+            StartPivot();
+
+            Assert.AreEqual(PivotId, _sync.PlayingPivotId);
+        }
+
+        [Test]
+        public void Playing_pivot_id_is_cleared_when_the_pivot_ends()
+        {
+            _first.RequestPivot(PivotId);
+            StartPivot();
+            Assume(_sync.PlayingPivotId == PivotId, "the pivot should be playing");
+
+            EndPivot();
+
+            Assert.IsNull(_sync.PlayingPivotId);
+        }
+
+        [Test]
+        public void Playing_pivot_id_is_cleared_when_the_pivot_is_cancelled()
+        {
+            _first.RequestPivot(PivotId);
+            StartPivot();
+            Assume(_sync.PlayingPivotId == PivotId, "the pivot should be playing");
+
+            _first.CancelPivot();
+
+            Assert.IsNull(_sync.PlayingPivotId);
+        }
+
+        [Test]
+        public void Playing_pivot_id_is_cleared_when_the_source_changes()
+        {
+            _first.RequestPivot(PivotId);
+            StartPivot();
+            Assume(_sync.PlayingPivotId == PivotId, "the pivot should be playing");
+
+            SwitchToSecondSource();
+
+            Assert.IsNull(_sync.PlayingPivotId);
         }
 
         // Both blend trees follow the movement whichever state is playing, so switching strafe on or off starts the

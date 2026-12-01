@@ -1,5 +1,6 @@
 using UnityEngine;
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Serialization;
 using System.Collections.Generic;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
@@ -13,14 +14,12 @@ namespace Strawhenge.Navigation.Unity
         [SerializeField] MovementSourceManagerScript _movementSourceManager;
         [SerializeField] float _dampeningTime = 0.1f;
 
-        [Tooltip("How fast the walk clip in the controller's Locomotion state moves the character (m/s). Below this " +
-                 "speed the state plays slower (Move Animation Speed), so the feet keep pace with the ground rather " +
-                 "than sliding. 0 turns it off.")]
-        [SerializeField] float _walkAnimationSpeed = 1.5f;
-
-        [Tooltip("The slowest the walk clip plays, as a fraction of normal. Slower than the speed this gives " +
-                 "(Walk Animation Speed x this), the controller blends the walk into idle instead.")]
-        [SerializeField, Range(0.1f, 1f)] float _minimumWalkAnimationSpeed = 0.33f;
+        [Tooltip("What this character's animation clips are like: how fast they move it, and their cycle timing. " +
+                 "Usually an asset shared by the characters using the same AnimatorOverrideController.")]
+        [SerializeField] SerializedSource<
+            IAnimationClipsSettings,
+            SerializedAnimationClipsSettings,
+            AnimationClipsSettingsScriptableObject> _clipsSettings;
 
         [Tooltip("How long a requested pivot or landing animation may take to start (enter its state machine) " +
                  "before it's skipped, e.g. when the controller has no transition for its ID, or no pivot or " +
@@ -37,6 +36,7 @@ namespace Strawhenge.Navigation.Unity
         [SerializeField] LoggerScript _logger;
 
         ILogger _warningLogger;
+        CachedAnimationClipsSettings _cachedClipsSettings;
 
         Animator _animator;
         Transform _leftFoot;
@@ -60,6 +60,9 @@ namespace Strawhenge.Navigation.Unity
         bool _isPivotPlaying;
         bool _isLandingPlaying;
 
+        // The ID of the pivot playing (the version the Animator was given), while _isPivotPlaying.
+        int? _playingPivotId;
+
         // A jump wind-up requested from the Animator, waiting for its OnJumpLaunch event.
         bool _isAwaitingJumpLaunch;
 
@@ -76,6 +79,8 @@ namespace Strawhenge.Navigation.Unity
             _warningLogger = _loggerOverride ?? (_logger != null
                 ? _logger.Logger
                 : new UnityLogger(gameObject));
+
+            _cachedClipsSettings = new CachedAnimationClipsSettings(ResolveClipsSettings(), _warningLogger);
 
             _plantedFoot = new PlantedFootTracker(_plantedFootMargin);
 
@@ -98,6 +103,44 @@ namespace Strawhenge.Navigation.Unity
         }
 
         void OnDestroy() => UnsubscribeFromMovement();
+
+        // Inline clips settings edits, and swapping the asset, apply in play mode. Settings given to SetClipsSettings
+        // are kept.
+        void OnValidate()
+        {
+            ProfileCacheVersion.Invalidate();
+
+            if (Application.isPlaying && _cachedClipsSettings != null && _clipsSettingsOverride == null)
+                _cachedClipsSettings = new CachedAnimationClipsSettings(ResolveClipsSettings(), _warningLogger);
+        }
+
+        // The ID of the pivot playing, the version the Animator was given; null while none is.
+        internal int? PlayingPivotId => _isPivotPlaying ? _playingPivotId : null;
+
+        // For CycleSyncStateMachineBehaviour: the clips settings' strafe phase shift, or null to use its own.
+        internal float? StrafePhaseShift => _cachedClipsSettings?.StrafePhaseShift;
+
+        // For LocomotionCycleOffsetStateMachineBehaviour: the clips settings' cycle offset for the pivot playing.
+        internal bool TryGetPlayingPivotCycleOffset(out float cycleOffset)
+        {
+            if (PlayingPivotId is int pivotId && _cachedClipsSettings != null)
+                return _cachedClipsSettings.TryGetPivotCycleOffset(pivotId, out cycleOffset);
+
+            cycleOffset = default;
+            return false;
+        }
+
+        IAnimationClipsSettings ResolveClipsSettings()
+        {
+            if (_clipsSettingsOverride != null)
+                return _clipsSettingsOverride;
+
+            if (_clipsSettings != null && _clipsSettings.TryGetValue(out var settings))
+                return settings;
+
+            _warningLogger.LogWarning($"'{nameof(_clipsSettings)}' not set - using defaults.");
+            return DefaultAnimationClipsSettings.Instance;
+        }
 
         // Skips a pivot or landing whose animation never starts (usually no transition for its ID, or no pivot or
         // landing behaviour), and cleans up what it set on the Animator.
@@ -194,9 +237,34 @@ namespace Strawhenge.Navigation.Unity
                 _dampeningTime,
                 Time.deltaTime);
 
-            // From the damped speed the blend tree uses, so the two stay in step.
+            ApplyGaits();
+        }
+
+        // The blend trees blend on gaits (GaitMapping), from the damped speeds above, so they follow the same easing.
+        void ApplyGaits()
+        {
             var moveSpeed = _animator.GetFloat(AnimatorParameters.MoveSpeed.Id);
-            _animator.SetFloat(AnimatorParameters.MoveAnimationSpeed, GetMoveAnimationSpeed(moveSpeed));
+            _animator.SetFloat(
+                AnimatorParameters.LocomotionGait, GaitMapping.LocomotionGait(moveSpeed, _cachedClipsSettings));
+            _animator.SetFloat(
+                AnimatorParameters.MoveAnimationSpeed,
+                GaitMapping.LocomotionAnimationSpeed(moveSpeed, _cachedClipsSettings));
+
+            // The same direction, with the length mapped from the strafing speed.
+            var strafe = new Vector2(
+                _animator.GetFloat(AnimatorParameters.StrafeX.Id),
+                _animator.GetFloat(AnimatorParameters.StrafeY.Id));
+
+            var strafeSpeed = strafe.magnitude;
+            var strafeGait = strafeSpeed > 0f
+                ? strafe * (GaitMapping.StrafeGait(strafeSpeed, _cachedClipsSettings) / strafeSpeed)
+                : Vector2.zero;
+
+            _animator.SetFloat(AnimatorParameters.StrafeGaitX, strafeGait.x);
+            _animator.SetFloat(AnimatorParameters.StrafeGaitY, strafeGait.y);
+            _animator.SetFloat(
+                AnimatorParameters.StrafeAnimationSpeed,
+                GaitMapping.StrafeAnimationSpeed(strafeSpeed, _cachedClipsSettings));
         }
 
         // After the Animator has posed the skeleton this frame, so a pivot or jump requested later can be played in
@@ -216,20 +284,13 @@ namespace Strawhenge.Navigation.Unity
                 ? Time.unscaledDeltaTime
                 : Time.deltaTime;
 
-        // Below walk speed the walk clip plays slower, in proportion, rather than blending with idle at its full step
-        // rate, which slides the feet. It doesn't go below _minimumWalkAnimationSpeed: slower than that, the
-        // controller blends into idle. Above walk speed the blend tree's own clips set the pace.
-        float GetMoveAnimationSpeed(float moveSpeed)
-        {
-            if (_walkAnimationSpeed <= 0f || moveSpeed >= _walkAnimationSpeed)
-                return 1f;
-
-            return Mathf.Max(_minimumWalkAnimationSpeed, moveSpeed / _walkAnimationSpeed);
-        }
-
         // Called by PivotStateMachineBehaviour.
         internal void OnPivotStarted()
         {
+            // A second state inside the pivot's state machine is the same pivot.
+            if (_pendingPivotId.HasValue)
+                _playingPivotId = _pendingPivotId;
+
             _pendingPivotId = null;
             _isPivotPlaying = true;
         }

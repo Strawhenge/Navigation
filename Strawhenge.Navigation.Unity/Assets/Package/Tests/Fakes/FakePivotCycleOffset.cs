@@ -1,0 +1,14 @@
+namespace Strawhenge.Navigation.Unity.Tests
+{
+    sealed class FakePivotCycleOffset : IPivotCycleOffset
+    {
+        public FakePivotCycleOffset(int? pivotId, float cycleOffset)
+        {
+            PivotId = pivotId;
+            CycleOffset = cycleOffset;
+        }
+
+        public int? PivotId { get; }
+        public float CycleOffset { get; }
+    }
+}

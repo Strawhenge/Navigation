@@ -49,6 +49,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             _logger = new FakeLogger();
             var sync = _character.AddComponent<MovementAnimationSyncScript>();
+            sync.SetClipsSettings(new FakeAnimationClipsSettings());
             sync.SetMovementSourceManager(manager);
             sync.SetLogger(_logger);
 

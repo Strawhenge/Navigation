@@ -67,6 +67,10 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             AddParameter(controller, AnimatorParameters.MoveSpeed, AnimatorControllerParameterType.Float);
             AddParameter(controller, AnimatorParameters.MoveAnimationSpeed, AnimatorControllerParameterType.Float);
+            AddParameter(controller, AnimatorParameters.LocomotionGait, AnimatorControllerParameterType.Float);
+            AddParameter(controller, AnimatorParameters.StrafeGaitX, AnimatorControllerParameterType.Float);
+            AddParameter(controller, AnimatorParameters.StrafeGaitY, AnimatorControllerParameterType.Float);
+            AddParameter(controller, AnimatorParameters.StrafeAnimationSpeed, AnimatorControllerParameterType.Float);
             AddParameter(controller, AnimatorParameters.LocomotionCycleOffset, AnimatorControllerParameterType.Float);
             AddParameter(controller, AnimatorParameters.StrafeCycleOffset, AnimatorControllerParameterType.Float);
             AddParameter(controller, AnimatorParameters.Strafing, AnimatorControllerParameterType.Bool);
