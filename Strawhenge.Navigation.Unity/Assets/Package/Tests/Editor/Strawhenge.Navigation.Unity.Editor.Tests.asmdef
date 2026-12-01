@@ -1,0 +1,28 @@
+{
+    "name": "Strawhenge.Navigation.Unity.Editor.Tests",
+    "rootNamespace": "Strawhenge.Navigation.Unity.Editor.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Strawhenge.Navigation.Unity",
+        "Strawhenge.Navigation.Unity.Editor",
+        "Strawhenge.Common.Unity"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "Strawhenge.Common.dll",
+        "FunctionalUtilities.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
