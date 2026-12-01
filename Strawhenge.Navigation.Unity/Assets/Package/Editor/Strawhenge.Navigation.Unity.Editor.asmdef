@@ -2,7 +2,8 @@
     "name": "Strawhenge.Navigation.Unity.Editor",
     "rootNamespace": "Strawhenge.Navigation.Unity.Editor",
     "references": [
-        "GUID:51a048c062397fb4a9b7fd901d625132"
+        "GUID:51a048c062397fb4a9b7fd901d625132",
+        "GUID:ab0e643ec0e5c9a4e976743cf4c3ad5e"
     ],
     "includePlatforms": [
         "Editor"

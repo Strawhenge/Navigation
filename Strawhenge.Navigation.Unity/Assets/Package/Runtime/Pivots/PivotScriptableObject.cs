@@ -6,6 +6,8 @@ namespace Strawhenge.Navigation.Unity
     [CreateAssetMenu(menuName = "Strawhenge/Navigation/Pivot")]
     public class PivotScriptableObject : ScriptableObject
     {
+        internal const string IdFieldName = nameof(_id);
+
         [SerializeField] int _id;
 
         public int Id => _id;

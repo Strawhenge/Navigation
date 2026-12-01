@@ -24,6 +24,8 @@ namespace Strawhenge.Navigation.Unity
 
         readonly AnimatorComponentCache<MovementAnimationSyncScript> _sync = new();
 
+        internal CycleSyncState State => _state;
+
         public override void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
         {
             if (animator.IsInTransition(layerIndex))
