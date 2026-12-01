@@ -5,6 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Strawhenge.Navigation.Unity",
+        "Strawhenge.Navigation.Unity.Editor",
         "Strawhenge.Common.Unity"
     ],
     "includePlatforms": [],
