@@ -18,14 +18,6 @@ MonoBehaviour:
   _strafeWalkSpeed: 1.898
   _strafeRunSpeed: 3.795
   _minimumWalkPlaybackSpeed: 0.33
-  _overrideStrafePhaseShift: 1
-  _strafePhaseShift: -0.27
-  _pivotCycleOffsets:
-  - _pivot: {fileID: 11400000, guid: 6cdf8e745b230d14a9756baa9272438b, type: 2}
-    _cycleOffset: 0.1
-  - _pivot: {fileID: 11400000, guid: 749237d135b71c74f86aa391a5edf98a, type: 2}
-    _cycleOffset: 0.51
-  - _pivot: {fileID: 11400000, guid: a52105f91568e2f4c99a153b76709d10, type: 2}
-    _cycleOffset: 0.1
-  - _pivot: {fileID: 11400000, guid: 161d1d29d72cd0349b5447156e8ea290, type: 2}
-    _cycleOffset: 0.51
+  _overrideStrafePhaseShift: 0
+  _strafePhaseShift: 0
+  _pivotCycleOffsets: []
