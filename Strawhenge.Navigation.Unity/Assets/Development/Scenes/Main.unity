@@ -739,7 +739,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6794675525028672384, guid: 9d89b109bdccd0d489e57216d3ee14ec, type: 3}
       propertyPath: m_Name
-      value: Y Bot (CharacterController) [AnimOverrides]]
+      value: Y Bot (CharacterController) [AnimOverrides]
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9d89b109bdccd0d489e57216d3ee14ec, type: 3}
