@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity
 {
-    [CreateAssetMenu(menuName = "Strawhenge/Navigation/Landing")]
+    // Created by the Add Landing tool (Assets > Create > Strawhenge > Navigation > Landing...), which also adds its
+    // state to the Animator controller and gives it a free ID.
     public class LandingScriptableObject : ScriptableObject
     {
         internal const string IdFieldName = nameof(_id);
