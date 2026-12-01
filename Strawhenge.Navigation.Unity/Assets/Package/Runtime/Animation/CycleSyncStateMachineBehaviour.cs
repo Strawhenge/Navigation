@@ -14,6 +14,8 @@ namespace Strawhenge.Navigation.Unity
     // state is playing makes it jump, and during a transition between the two, both are playing.
     public partial class CycleSyncStateMachineBehaviour : StateMachineBehaviour
     {
+        internal const string StateFieldName = nameof(_state);
+
         [Tooltip("The state this behaviour is on. It keeps the other one in step with it.")]
         [SerializeField] CycleSyncState _state;
 
