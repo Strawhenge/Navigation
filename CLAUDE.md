@@ -55,11 +55,13 @@ Navigation/                              <- git root
         ├── Prefabs/                     <- Y Bot (Base) and its CharacterController / Rigidbody variants: ragdoll,
         │                                   destination context and locomotion conditions wired up; Y Bot (CharacterController)
         │                                   [AnimOverrides]: the CharacterController variant on Overrides.overrideController
-        └── ThirdParty/                  <- private git submodule (Strawhenge/Navigation-Development): Mixamo/Animations, Mixamo/Y Bot.fbx
-Assets/Kevin Iglesias/                   <- Asset Store pack (Human Basic Motions), git-ignored; each developer imports it
+        └── ThirdParty/                  <- private git submodule (Strawhenge/Navigation-Development): Mixamo/Animations, Mixamo/Y Bot.fbx,
+                                            Kevin Iglesias/Human Animations (the Human Basic Motions clips Development uses,
+                                            plus the HumanM / HumanF models and mask their import settings copy from)
+Assets/Kevin Iglesias/                   <- Asset Store pack (Human Basic Motions), git-ignored; optional, nothing in Development references it
 ```
 
-The dev scene's animations are third-party assets that can't go in this public repo (see `DEVELOPMENT.md`). Mixamo files live in the private `ThirdParty` submodule, with their `.meta` files, so references keep their GUIDs. The Kevin Iglesias pack is imported from the Asset Store; commit only its `.meta` files, and only if its import settings are changed. Don't move either into `Assets/Package`, and don't commit the clips themselves to this repo.
+The dev scene's animations are third-party assets that can't go in this public repo (see `DEVELOPMENT.md`). They live in the private `ThirdParty` submodule, with their `.meta` files, so references keep their GUIDs: the Mixamo files, and copies of the Kevin Iglesias clips Development uses (with the models and mask their import settings copy from). The copies' `.meta` files are the originals' with new GUIDs, so they don't clash with the Asset Store pack if it's also imported; Development must reference only the copies, never `Assets/Kevin Iglesias`. To use another clip from the pack, copy it into `ThirdParty/Kevin Iglesias` under the same path, with its `.meta` given a new GUID. Don't move any of them into `Assets/Package`, and don't commit them to this repo.
 
 ## Dependencies
 
