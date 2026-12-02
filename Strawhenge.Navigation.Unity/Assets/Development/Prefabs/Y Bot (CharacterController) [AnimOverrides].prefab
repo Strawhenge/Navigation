@@ -51,17 +51,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 394421597384606850, guid: 4e5460401db416f4fa56e493564a1bf8, type: 3}
+      propertyPath: _clipsSettings._type
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 394421597384606850, guid: 4e5460401db416f4fa56e493564a1bf8, type: 3}
+      propertyPath: _clipsSettings._scriptableObject
+      value: 
+      objectReference: {fileID: 11400000, guid: 7d957426dfbc40146986385e1cf15884, type: 2}
     - target: {fileID: 1023043853833887291, guid: 4e5460401db416f4fa56e493564a1bf8, type: 3}
       propertyPath: m_Name
-      value: Y Bot (CharacterController) [AnimOverrides]]
+      value: Y Bot (CharacterController) [AnimOverrides]
       objectReference: {fileID: 0}
     - target: {fileID: 6023960939549155067, guid: 4e5460401db416f4fa56e493564a1bf8, type: 3}
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 22100000, guid: 85ad0ebadb1e7f14cbe34f7342b2a1b3, type: 2}
-    - target: {fileID: 394421597384606850, guid: 4e5460401db416f4fa56e493564a1bf8, type: 3}
-      propertyPath: _clipsSettings._scriptableObject
-      value: 
-      objectReference: {fileID: 11400000, guid: 7d957426dfbc40146986385e1cf15884, type: 2}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4e5460401db416f4fa56e493564a1bf8, type: 3}

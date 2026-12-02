@@ -668,7 +668,7 @@ MonoBehaviour:
   _characters:
   - {fileID: 1989792206}
   - {fileID: 1233066728}
-  - {fileID: 439863540}
+  - {fileID: 163202020}
   _controls: {fileID: 138225316}
   _camera: {fileID: 969177857}
   _showLabel: 1
@@ -686,7 +686,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _timeScale: 1
---- !u!1001 &439863539
+--- !u!1001 &163202019
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -699,15 +699,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6124994240762063162, guid: 9d89b109bdccd0d489e57216d3ee14ec, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.22
+      value: -2.11
       objectReference: {fileID: 0}
     - target: {fileID: 6124994240762063162, guid: 9d89b109bdccd0d489e57216d3ee14ec, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.0000166893
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6124994240762063162, guid: 9d89b109bdccd0d489e57216d3ee14ec, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -3.0158896
+      value: -3.31
       objectReference: {fileID: 0}
     - target: {fileID: 6124994240762063162, guid: 9d89b109bdccd0d489e57216d3ee14ec, type: 3}
       propertyPath: m_LocalRotation.w
@@ -743,10 +743,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9d89b109bdccd0d489e57216d3ee14ec, type: 3}
---- !u!114 &439863540 stripped
+--- !u!114 &163202020 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6124994240762063163, guid: 9d89b109bdccd0d489e57216d3ee14ec, type: 3}
-  m_PrefabInstance: {fileID: 439863539}
+  m_PrefabInstance: {fileID: 163202019}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
