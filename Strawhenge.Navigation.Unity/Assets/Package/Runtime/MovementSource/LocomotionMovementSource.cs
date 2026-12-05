@@ -54,22 +54,23 @@ namespace Strawhenge.Navigation.Unity
             remove => _locomotion.LandingRequested -= value;
         }
 
-        // A pivot that carried the character off the ground. LocomotionController completes pivots that time out,
-        // and clears its own waits when it's deactivated, which also changes the active movement source.
+        // A pivot that carried the character off the ground, or a warp. LocomotionController completes pivots that
+        // time out, and clears its own waits when it's deactivated, which also changes the active movement source.
         public event Action PivotCancelled
         {
             add => _locomotion.PivotCancelled += value;
             remove => _locomotion.PivotCancelled -= value;
         }
 
-        // Never raised: LocomotionController completes landings that time out (see PivotCancelled).
+        // Only for a warp: LocomotionController completes landings that time out (see PivotCancelled).
         public event Action LandingCancelled
         {
-            add { }
-            remove { }
+            add => _locomotion.LandingCancelled += value;
+            remove => _locomotion.LandingCancelled -= value;
         }
 
-        // A jump wind-up that timed out: unlike pivots and landings, the jump is cancelled, not completed.
+        // A jump wind-up that timed out (unlike pivots and landings, the jump is cancelled, not completed), or a
+        // warp.
         public event Action JumpTriggerCancelled
         {
             add => _locomotion.JumpTriggerCancelled += value;

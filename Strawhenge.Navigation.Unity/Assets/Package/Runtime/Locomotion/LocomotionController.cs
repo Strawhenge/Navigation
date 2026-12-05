@@ -109,7 +109,8 @@ namespace Strawhenge.Navigation.Unity
         // A jump profile matched: its wind-up animation should play, and launch the jump (TriggerJump).
         public event Action<FootVariantId> JumpTriggerRequested;
 
-        // A requested jump wind-up timed out and the jump was cancelled, so nothing should launch it.
+        // A requested jump wind-up timed out, or the character was warped, and the jump was cancelled, so nothing
+        // should launch it.
         public event Action JumpTriggerCancelled;
 
         public event Action JumpBegan;
@@ -119,7 +120,7 @@ namespace Strawhenge.Navigation.Unity
         public event Action<FootVariantId> PivotRequested;
 
         // A requested pivot was given up before it was completed, as it carried the character off the ground (its
-        // root motion over a ledge), so whatever plays it should drop it.
+        // root motion over a ledge) or the character was warped, so whatever plays it should drop it.
         public event Action PivotCancelled;
 
         public event Action FallBegan;
@@ -127,6 +128,10 @@ namespace Strawhenge.Navigation.Unity
         public event Action FallEnded;
 
         public event Action<int> LandingRequested;
+
+        // A requested landing was given up before it was completed, as the character was warped, so whatever plays
+        // it should drop it. Landings that time out are completed instead.
+        public event Action LandingCancelled;
 
         // Follows LocomotionScript being enabled and disabled.
         public event Action<bool> IsActiveChanged;
@@ -191,6 +196,54 @@ namespace Strawhenge.Navigation.Unity
             _momentum = Vector3.zero;
             _motor.SetActive(false);
             IsActiveChanged?.Invoke(false);
+        }
+
+        // Puts the character somewhere else straight away (loading a save, placing a character), whether locomotion
+        // is on or off. Whatever it was doing ends: its speeds and momentum are dropped, a jump or fall in progress
+        // ends without a landing (JumpEnded / FallEnded, so they stay paired), and a pivot, landing or jump wind-up
+        // being waited for is cancelled (PivotCancelled / LandingCancelled / JumpTriggerCancelled), so whatever
+        // plays it drops it. Falls count from the new height, and there's no coyote time until it has stood on the
+        // ground again. It faces rotation when given, else keeps its facing.
+        public void Warp(Vector3 position, Quaternion? rotation = null)
+        {
+            var wasPivoting = _isPivoting;
+            var wasLanding = _isLanding;
+            var wasAwaitingJumpTrigger = _isAwaitingJumpTrigger;
+            var wasJumping = _isJumping;
+            var wasFalling = _isFalling;
+
+            CancelAnimatorWaits();
+
+            _isJumping = false;
+            _isFalling = false;
+            _horizontalSpeed = 0f;
+            _verticalSpeed = 0f;
+            _velocity = Vector3.zero;
+            _momentum = Vector3.zero;
+            _wasGrounded = false;
+            _timeSinceGrounded = float.PositiveInfinity;
+            _groundedY = position.y;
+            _fallDistance = 0f;
+            _landingDrop = 0f;
+            _targetRotation = rotation ?? _motor.Rotation;
+
+            _motor.Warp(position, _targetRotation);
+
+            // Raised last, so a handler finds the character already warped.
+            if (wasPivoting)
+                PivotCancelled?.Invoke();
+
+            if (wasLanding)
+                LandingCancelled?.Invoke();
+
+            if (wasAwaitingJumpTrigger)
+                JumpTriggerCancelled?.Invoke();
+
+            if (wasJumping)
+                JumpEnded?.Invoke();
+
+            if (wasFalling)
+                FallEnded?.Invoke();
         }
 
         internal void Step(float deltaTime)
