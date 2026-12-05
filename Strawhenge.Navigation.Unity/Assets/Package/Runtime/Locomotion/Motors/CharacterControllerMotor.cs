@@ -66,6 +66,19 @@ namespace Strawhenge.Navigation.Unity
             _transform.rotation = rotation;
         }
 
+        public void Warp(Vector3 position, Quaternion rotation)
+        {
+            // An enabled CharacterController keeps the position it had, and its next Move would start from there
+            // (unless the project syncs transforms automatically). Turned off and on again, it picks up the new one.
+            var wasEnabled = _characterController.enabled;
+            _characterController.enabled = false;
+            _transform.SetPositionAndRotation(position, rotation);
+            _characterController.enabled = wasEnabled;
+
+            // Not where the last move left it, so IsGrounded looks for ground at the new position.
+            _hasMoved = false;
+        }
+
         public MotorMoveResult Move(LocomotionStep step, float deltaTime)
         {
             // Only when it changed: each write notifies the whole hierarchy and syncs its colliders.

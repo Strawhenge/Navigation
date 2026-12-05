@@ -34,6 +34,8 @@ namespace Strawhenge.Navigation.Unity.Tests
 
         public IReadOnlyList<LocomotionStep> Moves => _moves;
 
+        public int WarpCount { get; private set; }
+
         public LocomotionStep LastMove => _moves[_moves.Count - 1];
 
         // Plays a motor that reports no velocity while it isn't moved (KCC does, as it's given none during a pivot).
@@ -42,6 +44,14 @@ namespace Strawhenge.Navigation.Unity.Tests
         public void SetActive(bool active) => IsActive = active;
 
         public void SetRotation(Quaternion rotation) => Rotation = rotation;
+
+        public void Warp(Vector3 position, Quaternion rotation)
+        {
+            Position = position;
+            Rotation = rotation;
+            Velocity = Vector3.zero;
+            WarpCount++;
+        }
 
         public MotorMoveResult Move(LocomotionStep step, float deltaTime)
         {

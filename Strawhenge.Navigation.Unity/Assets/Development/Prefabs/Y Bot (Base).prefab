@@ -1486,6 +1486,7 @@ GameObject:
   - component: {fileID: 6274645500635373856}
   - component: {fileID: 4901668163869598422}
   - component: {fileID: 2630842745138120503}
+  - component: {fileID: 8094545601140302133}
   m_Layer: 0
   m_Name: Y Bot (Base)
   m_TagString: Untagged
@@ -1571,19 +1572,30 @@ MonoBehaviour:
       _walkSpeed: 1.5
       _runSpeed: 5
       _sprintSpeed: 8
+      _strafeWalkSpeed: 0
+      _strafeRunSpeed: 0
+      _minimumMoveSpeed: 0
       _acceleration: 10
       _deceleration: 30
       _turnSpeed: 360
+      _sharpTurnAngle: 40
+      _reversalAngle: 120
+      _stationaryPivotMaxSpeed: 1
+      _stationaryPivotDecisionTime: 0.15
       _stationaryPivots: []
+      _startPivots: []
       _movingPivots: []
       _jumpHeight: 1
       _coyoteTime: 0.2
-      _deferJumpTrigger: 0
+      _jumps: []
+      _strafeJumps: []
       _jumpLandings: []
       _gravity: -9.81
-      _groundedGravity: -2
+      _fallStartSpeed: 2
       _fallDistance: 1
       _fallLandings: []
+      _allowAirborneRotation: 1
+      _airborneMovement: 0
     _scriptableObject: {fileID: 11400000, guid: a787ed6e6322d564c930586c134a40cd, type: 2}
     _type: 2
   _animatorWaitTimeout: 2
@@ -1600,13 +1612,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e78eeba586c997f42af4214dcdac9b4f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _animator: {fileID: 7942664149976357455}
   _movementSourceManager: {fileID: 4096637538250244154}
   _dampeningTime: 0.1
   _clipsSettings:
+    _serialized:
+      _walkSpeed: 1.5
+      _runSpeed: 5
+      _sprintSpeed: 8
+      _strafeWalkSpeed: 1.898
+      _strafeRunSpeed: 3.795
+      _minimumWalkPlaybackSpeed: 0.33
+      _overrideStrafePhaseShift: 0
+      _strafePhaseShift: 0
+      _pivotCycleOffsets: []
     _scriptableObject: {fileID: 11400000, guid: 2e25be15b34601d47817802461b9dbf8, type: 2}
     _type: 2
   _animationStartTimeout: 0.3
+  _plantedFootMargin: 0.1
+  _logger: {fileID: 0}
 --- !u!114 &4096637538250244152
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1634,9 +1657,10 @@ MonoBehaviour:
       _approximateSearchDistance: 5
       _stationaryPivots: []
       _movingPivots: []
+      _jumps: []
+      _strafeJumps: []
       _jumpLandings: []
       _fallLandings: []
-      _deferJumpTrigger: 0
       _animatorWaitTimeout: 2
     _scriptableObject: {fileID: 11400000, guid: 742fe43837fa3894e9b5e161c3672192, type: 2}
     _type: 2
@@ -1741,6 +1765,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _ragdoll: {fileID: 6274645500635373856}
+--- !u!114 &8094545601140302133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3716031054509742735}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3069ad98a36257e4ba28a67b75facd9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _locomotion: {fileID: 4096637538250244148}
+  _destination: {fileID: 4096637538250244152}
 --- !u!1 &4246800975019970558
 GameObject:
   m_ObjectHideFlags: 0

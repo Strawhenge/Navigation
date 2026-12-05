@@ -29,6 +29,10 @@ namespace Strawhenge.Navigation.Unity
         {
         }
 
+        public void Warp(Vector3 position, Quaternion rotation)
+        {
+        }
+
         public MotorMoveResult Move(LocomotionStep step, float deltaTime) => default;
     }
 }
