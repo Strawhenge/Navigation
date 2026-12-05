@@ -142,6 +142,12 @@ namespace Strawhenge.Navigation.Unity
         // the animation sync expect the velocity coming in. Kept here so motors only report their last move.
         public Vector3 CurrentVelocity => _velocity;
 
+        // How far the character has dropped: below the last ground it stood on (raised while it's off the ground
+        // and not jumping, if it's lifted higher), or below its take-off height during a jump, so an ordinary jump
+        // on flat ground stays at 0. 0 while grounded, and while locomotion is off. Updated each step; for a
+        // consumer's own reactions to long falls (a ragdoll, say).
+        public float CurrentFallDistance => _isActive ? _fallDistance : 0f;
+
         public bool Walk { get; set; }
 
         public bool Sprint { get; set; }
@@ -179,6 +185,7 @@ namespace Strawhenge.Navigation.Unity
 
             // Something else may have moved the character while locomotion was off: a fall counts from here.
             _groundedY = _motor.Position.y;
+            _fallDistance = 0f;
 
             IsActiveChanged?.Invoke(true);
         }
@@ -194,6 +201,7 @@ namespace Strawhenge.Navigation.Unity
             _isAwaitingEndStep = false;
             _velocity = Vector3.zero;
             _momentum = Vector3.zero;
+            _fallDistance = 0f;
             _motor.SetActive(false);
             IsActiveChanged?.Invoke(false);
         }
