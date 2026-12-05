@@ -111,10 +111,15 @@ namespace Strawhenge.Navigation.Unity.Destination
             GetMode(leisurely).AreaMask;
 
         // Sets every area, not only the ones the mode overrides: the agent keeps the costs it's given, so
-        // an area made costly by the previous mode would otherwise stay costly.
+        // an area made costly by the previous mode would otherwise stay costly. Costs only take on the
+        // NavMesh (Unity logs an error for each one otherwise): an agent enabled off it (a trip restarted
+        // somewhere unwalkable) gets them from Warp once it's placed, or the trip ends as Inaccessible.
         void ApplyMode(INavMeshAgentMode mode)
         {
             NavMeshAgent.areaMask = mode.AreaMask;
+
+            if (!NavMeshAgent.isOnNavMesh)
+                return;
 
             for (var area = 0; area < AreaCount; area++)
                 NavMeshAgent.SetAreaCost(area, GetAreaCost(mode, area));
