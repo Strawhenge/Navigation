@@ -160,6 +160,37 @@ namespace Strawhenge.Navigation.Unity.Destination
             cancelled.Callback(DestinationResult.Cancelled);
         }
 
+        // Puts the character somewhere else straight away (loading a save, placing a character), by moving the
+        // transform. While idle that's all: with Locomotion on, warp through LocomotionController instead (or
+        // WarpScript, which picks), as its motor keeps the character where it was. On a trip, whatever the agent was
+        // doing stops as it does when the character can't navigate (even mid-jump, drop, pivot or landing, still
+        // pairing JumpBegan/JumpEnded and FallBegan/FallEnded and raising the cancels), and the trip starts again
+        // from the new position through Preparing at the next update the character can navigate. IsActive stays
+        // true meanwhile. A jump, drop, pivot or landing finishing after its request was cancelled just stops. Faces
+        // rotation when given.
+        public void Warp(Vector3 position, Quaternion? rotation = null)
+        {
+            // First, so anything a stop sets off (Deactivated turning Locomotion on) finds the character there. The
+            // agent is disabled next, before it can put the transform back.
+            var transform = _agent.NavMeshAgent.transform;
+            transform.SetPositionAndRotation(position, rotation ?? transform.rotation);
+
+            if (_phase == null)
+                return;
+
+            if (_current == null)
+            {
+                _agent.Disable();
+                Stop();
+                return;
+            }
+
+            _restartWhenSettled = false;
+
+            if (_phase != _paused)
+                Enter(PhaseId.Paused);
+        }
+
         internal void Update(float deltaTime)
         {
             if (_phase == null)
