@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
     sealed class FakePivotProfile : IPivotProfile
     {
-        public FakePivotProfile(int? id, ValueRange speedRange, params ValueRange[] angleRanges)
+        public FakePivotProfile(int? id, SerializedFloatRange speedRange, params SerializedFloatRange[] angleRanges)
         {
             Id = id is int value ? new FootVariantId(value) : null;
             SpeedRange = speedRange;
@@ -12,8 +13,8 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         public FootVariantId? Id { get; private set; }
-        public ValueRange SpeedRange { get; }
-        public IReadOnlyList<ValueRange> AngleRanges { get; }
+        public SerializedFloatRange SpeedRange { get; }
+        public IReadOnlyList<SerializedFloatRange> AngleRanges { get; }
 
         // The profile's left-foot version.
         public FakePivotProfile WithLeftFootPlanted(int leftFootPlantedId)

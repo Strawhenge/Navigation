@@ -151,9 +151,9 @@ namespace Strawhenge.Navigation.Unity.Editor
         {
             var used = ProjectAssets.Landings()
                 .Select(x => x.Id)
-                .Concat(AnimatorIdHelper.UsedIds(_animatorController, AnimatorParameters.LandingId));
+                .Concat(ParameterIdHelper.UsedIds(_animatorController, AnimatorParameters.LandingId));
 
-            return AnimatorIdHelper.NextIds(used)[0];
+            return ParameterIdHelper.NextIds(used)[0];
         }
     }
 }

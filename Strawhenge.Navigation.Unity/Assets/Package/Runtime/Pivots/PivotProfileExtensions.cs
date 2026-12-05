@@ -8,7 +8,7 @@ namespace Strawhenge.Navigation.Unity
             "above then plays when the right foot is planted; without one, it plays for either foot.";
 
         public static bool Matches(this IPivotProfile pivot, float speed, float turnAngle) =>
-            pivot.SpeedRange.Contains(speed) && pivot.IsInAngleRange(turnAngle);
+            pivot.SpeedRange.IsInRange(speed) && pivot.IsInAngleRange(turnAngle);
 
         public static bool IsInAngleRange(this IPivotProfile pivot, float turnAngle)
         {
@@ -16,7 +16,7 @@ namespace Strawhenge.Navigation.Unity
 
             for (var i = 0; i < angleRanges.Count; i++)
             {
-                if (angleRanges[i].Contains(turnAngle))
+                if (angleRanges[i].IsInRange(turnAngle))
                     return true;
             }
 

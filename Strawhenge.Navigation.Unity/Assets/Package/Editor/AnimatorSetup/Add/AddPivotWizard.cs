@@ -210,9 +210,9 @@ namespace Strawhenge.Navigation.Unity.Editor
         {
             var used = ProjectAssets.Pivots()
                 .Select(x => x.Id)
-                .Concat(AnimatorIdHelper.UsedIds(_animatorController, AnimatorParameters.PivotId));
+                .Concat(ParameterIdHelper.UsedIds(_animatorController, AnimatorParameters.PivotId));
 
-            return AnimatorIdHelper.NextIds(used, Count);
+            return ParameterIdHelper.NextIds(used, Count);
         }
 
         int[] ExistingIds() =>

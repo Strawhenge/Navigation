@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -12,8 +13,8 @@ namespace Strawhenge.Navigation.Unity.Tests
         // A 90 degree turn to the right, up to walking speed.
         static readonly IPivotProfile StationaryPivot = new FakePivotProfile(
             StationaryPivotId,
-            speedRange: new ValueRange(0f, 2f),
-            new ValueRange(60f, 120f));
+            speedRange: new SerializedFloatRange(0f, 2f),
+            new SerializedFloatRange(60f, 120f));
 
         [Test]
         public void Turn_past_the_default_sharp_turn_angle_limits_the_speed_to_run_speed()

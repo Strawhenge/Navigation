@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using Strawhenge.Common.Unity.Editor.Helpers;
 
 namespace Strawhenge.Navigation.Unity.Editor.Tests
 {
@@ -24,7 +25,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
                 return clip;
             }
 
-            AnimatorParameterSetup.EnsureParameters(controller);
+            AnimatorParameterContract.Ensure(controller);
 
             var idle = Clip("Idle");
             var walk = Clip("Walk");

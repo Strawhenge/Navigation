@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -23,7 +24,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         const float MinExpectedDistance = 0.5f;
         const float Timeout = 3f;
 
-        static readonly ValueRange Any = new(float.NegativeInfinity, float.PositiveInfinity);
+        static readonly SerializedFloatRange Any = new(float.NegativeInfinity, float.PositiveInfinity);
 
         readonly List<Object> _created = new();
         readonly TestMotor _testMotor;
@@ -87,8 +88,8 @@ namespace Strawhenge.Navigation.Unity.Tests
                     new FakePivotProfile(
                         id: 1,
                         speedRange: Any,
-                        new ValueRange(90, 180),
-                        new ValueRange(-180, -90))
+                        new SerializedFloatRange(90, 180),
+                        new SerializedFloatRange(-180, -90))
                 }
             });
             yield return Settle();

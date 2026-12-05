@@ -4,7 +4,7 @@ namespace Strawhenge.Navigation.Unity
     static class LandingProfileExtensions
     {
         public static bool Matches(this ILandingProfile landing, float speed, float fallDistance) =>
-            landing.SpeedRange.Contains(speed) && landing.FallDistanceRange.Contains(fallDistance);
+            landing.SpeedRange.IsInRange(speed) && landing.FallDistanceRange.IsInRange(fallDistance);
 
         // Why settings can't use the profile, or null if they can.
         public static string FindProblem(this ILandingProfile landing) =>

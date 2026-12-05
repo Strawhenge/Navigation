@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity
 {
@@ -10,11 +11,11 @@ namespace Strawhenge.Navigation.Unity
         // jump asset; such profiles are ignored by the settings caches.
         FootVariantId? Id { get; }
 
-        ValueRange SpeedRange { get; }
+        SerializedFloatRange SpeedRange { get; }
 
         // Signed angles in degrees from the character's facing to the direction of the jump: 0 forward,
         // 90 right, -90 left, ±180 back. Standing still counts as 0. Empty never matches; such profiles are
         // ignored by the settings caches.
-        IReadOnlyList<ValueRange> DirectionRanges { get; }
+        IReadOnlyList<SerializedFloatRange> DirectionRanges { get; }
     }
 }

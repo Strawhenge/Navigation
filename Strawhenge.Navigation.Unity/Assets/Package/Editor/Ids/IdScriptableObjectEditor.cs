@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using Strawhenge.Common.Unity.Editor.Helpers;
 
 namespace Strawhenge.Navigation.Unity.Editor
 {
@@ -80,9 +81,9 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             var usedIds = FindAllAssets()
                 .Select(x => x.Id)
-                .Concat(ProjectAssets.AnimatorControllers().SelectMany(x => AnimatorIdHelper.UsedIds(x, IdParameter)));
+                .Concat(ProjectAssets.AnimatorControllers().SelectMany(x => ParameterIdHelper.UsedIds(x, IdParameter)));
 
-            var newId = AnimatorIdHelper.NextIds(usedIds)[0];
+            var newId = ParameterIdHelper.NextIds(usedIds)[0];
 
             var confirmed = EditorUtility.DisplayDialog(
                 "Assign New ID",

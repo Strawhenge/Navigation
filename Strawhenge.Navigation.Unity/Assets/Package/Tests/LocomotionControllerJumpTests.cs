@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using System.Linq;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -14,12 +15,12 @@ namespace Strawhenge.Navigation.Unity.Tests
         const int JumpId = 3;
         const int OtherJumpId = 4;
 
-        static readonly ValueRange Any = new(float.NegativeInfinity, float.PositiveInfinity);
-        static readonly ValueRange Standing = new(0f, 0.5f);
-        static readonly ValueRange Running = new(3f, 6f);
-        static readonly ValueRange AnyDirection = new(-180f, 180f);
-        static readonly ValueRange Right = new(45f, 135f);
-        static readonly ValueRange Left = new(-135f, -45f);
+        static readonly SerializedFloatRange Any = new(float.NegativeInfinity, float.PositiveInfinity);
+        static readonly SerializedFloatRange Standing = new(0f, 0.5f);
+        static readonly SerializedFloatRange Running = new(3f, 6f);
+        static readonly SerializedFloatRange AnyDirection = new(-180f, 180f);
+        static readonly SerializedFloatRange Right = new(45f, 135f);
+        static readonly SerializedFloatRange Left = new(-135f, -45f);
 
         [Test]
         public void Jumps_and_lands()
@@ -290,7 +291,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = WithJumps(strafeJumps: new IStrafeJumpProfile[]
             {
-                new FakeStrafeJumpProfile(OtherJumpId, new ValueRange(0f, 6f), Left),
+                new FakeStrafeJumpProfile(OtherJumpId, new SerializedFloatRange(0f, 6f), Left),
                 new FakeStrafeJumpProfile(JumpId, Standing, AnyDirection)
             });
             int? requestedId = null;
@@ -421,7 +422,7 @@ namespace Strawhenge.Navigation.Unity.Tests
                 FallDistance = 1f,
                 JumpLandings = new ILandingProfile[]
                 {
-                    new FakeLandingProfile(LandingId, fallDistanceRange: new ValueRange(0.4f, 0.9f), speedRange: Any)
+                    new FakeLandingProfile(LandingId, fallDistanceRange: new SerializedFloatRange(0.4f, 0.9f), speedRange: Any)
                 }
             });
             int? landingId = null;

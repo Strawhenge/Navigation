@@ -1,8 +1,10 @@
+using Strawhenge.Common.Unity.Serialization;
+
 namespace Strawhenge.Navigation.Unity.Tests
 {
     sealed class FakeLandingProfile : ILandingProfile
     {
-        public FakeLandingProfile(int id, ValueRange fallDistanceRange, ValueRange speedRange)
+        public FakeLandingProfile(int id, SerializedFloatRange fallDistanceRange, SerializedFloatRange speedRange)
         {
             Id = id;
             FallDistanceRange = fallDistanceRange;
@@ -10,7 +12,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         public int? Id { get; }
-        public ValueRange FallDistanceRange { get; }
-        public ValueRange SpeedRange { get; }
+        public SerializedFloatRange FallDistanceRange { get; }
+        public SerializedFloatRange SpeedRange { get; }
     }
 }

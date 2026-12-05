@@ -1,6 +1,7 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Editor.Helpers;
 using System.Collections.Generic;
-using UnityEngine;
+using UnityEditor.Animations;
 
 namespace Strawhenge.Navigation.Unity.Editor
 {
@@ -8,7 +9,7 @@ namespace Strawhenge.Navigation.Unity.Editor
     // controller needs for it. The one list the setup tools create, fix and check parameters from.
     static class AnimatorParameterContract
     {
-        public static IReadOnlyList<ContractParameter> Parameters { get; } = new[]
+        public static IReadOnlyList<AnimatorParameterDefinition> Parameters { get; } = new[]
         {
             Float(AnimatorParameters.MoveSpeed),
             Float(AnimatorParameters.MoveAnimationSpeed, defaultValue: 1f),
@@ -31,16 +32,20 @@ namespace Strawhenge.Navigation.Unity.Editor
             Int(AnimatorParameters.LandingId)
         };
 
-        static ContractParameter Float(AnimatorParameter parameter, float defaultValue = 0f) =>
-            new(parameter, AnimatorControllerParameterType.Float, defaultValue);
+        // Adds the parameters the controller is missing, with their default values. One it already has with another
+        // type is left as it is (the checker reports it).
+        public static void Ensure(AnimatorController controller) => controller.EnsureParameters(Parameters);
 
-        static ContractParameter Bool(AnimatorParameter parameter) =>
-            new(parameter, AnimatorControllerParameterType.Bool, 0f);
+        static AnimatorParameterDefinition Float(AnimatorParameter parameter, float defaultValue = 0f) =>
+            AnimatorParameterDefinition.Float(parameter, defaultValue);
 
-        static ContractParameter Int(AnimatorParameter parameter) =>
-            new(parameter, AnimatorControllerParameterType.Int, 0f);
+        static AnimatorParameterDefinition Bool(AnimatorParameter parameter) =>
+            AnimatorParameterDefinition.Bool(parameter);
 
-        static ContractParameter Trigger(AnimatorParameter parameter) =>
-            new(parameter, AnimatorControllerParameterType.Trigger, 0f);
+        static AnimatorParameterDefinition Int(AnimatorParameter parameter) =>
+            AnimatorParameterDefinition.Int(parameter);
+
+        static AnimatorParameterDefinition Trigger(AnimatorParameter parameter) =>
+            AnimatorParameterDefinition.Trigger(parameter);
     }
 }

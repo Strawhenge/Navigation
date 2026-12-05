@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity
 {
@@ -7,13 +8,13 @@ namespace Strawhenge.Navigation.Unity
     public class SerializedLandingProfile : ILandingProfile
     {
         [SerializeField] LandingScriptableObject _landing;
-        [SerializeField] ValueRange _fallDistanceRange;
-        [SerializeField] ValueRange _speedRange;
+        [SerializeField] SerializedFloatRange _fallDistanceRange;
+        [SerializeField] SerializedFloatRange _speedRange;
 
         public int? Id => _landing != null ? _landing.Id : null;
 
-        public ValueRange FallDistanceRange => _fallDistanceRange;
+        public SerializedFloatRange FallDistanceRange => _fallDistanceRange;
 
-        public ValueRange SpeedRange => _speedRange;
+        public SerializedFloatRange SpeedRange => _speedRange;
     }
 }

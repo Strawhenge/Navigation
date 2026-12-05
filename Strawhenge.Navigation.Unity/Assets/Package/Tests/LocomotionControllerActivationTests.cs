@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -7,7 +8,7 @@ namespace Strawhenge.Navigation.Unity.Tests
     // on a FakeMotor.
     public class LocomotionControllerActivationTests
     {
-        static readonly ValueRange Any = new(float.NegativeInfinity, float.PositiveInfinity);
+        static readonly SerializedFloatRange Any = new(float.NegativeInfinity, float.PositiveInfinity);
 
         [Test]
         public void Deactivating_turns_the_motor_off_and_reports_it()
@@ -91,7 +92,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             {
                 MovingPivots = new IPivotProfile[]
                 {
-                    new FakePivotProfile(3, Any, new ValueRange(150f, 180f), new ValueRange(-180f, -150f))
+                    new FakePivotProfile(3, Any, new SerializedFloatRange(150f, 180f), new SerializedFloatRange(-180f, -150f))
                 }
             });
             var pivotRequested = false;

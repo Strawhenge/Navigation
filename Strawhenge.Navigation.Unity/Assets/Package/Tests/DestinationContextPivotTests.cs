@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -221,9 +222,9 @@ namespace Strawhenge.Navigation.Unity.Tests
                 {
                     new FakePivotProfile(
                         StationaryPivotId,
-                        new ValueRange(0, 0.5f),
-                        new ValueRange(135, 180),
-                        new ValueRange(-180, -135))
+                        new SerializedFloatRange(0, 0.5f),
+                        new SerializedFloatRange(135, 180),
+                        new SerializedFloatRange(-180, -135))
                 }
             };
 

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -26,8 +27,8 @@ namespace Strawhenge.Navigation.Unity.Tests
         // A 90 degree turn to the right from standing.
         static readonly IPivotProfile StationaryPivot = new FakePivotProfile(
             PivotId,
-            speedRange: new ValueRange(0f, 0.5f),
-            new ValueRange(60f, 120f));
+            speedRange: new SerializedFloatRange(0f, 0.5f),
+            new SerializedFloatRange(60f, 120f));
 
         readonly List<Object> _created = new();
         readonly TestMotor _testMotor;

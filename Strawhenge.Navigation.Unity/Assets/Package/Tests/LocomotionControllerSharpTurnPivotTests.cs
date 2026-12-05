@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -13,15 +14,15 @@ namespace Strawhenge.Navigation.Unity.Tests
         // Like the dev scene's Walking 180 and Running 180, listed in the same order.
         static readonly IPivotProfile WalkingPivot = new FakePivotProfile(
             WalkingPivotId,
-            speedRange: new ValueRange(1f, 2f),
-            new ValueRange(-190f, -150f),
-            new ValueRange(150f, 190f));
+            speedRange: new SerializedFloatRange(1f, 2f),
+            new SerializedFloatRange(-190f, -150f),
+            new SerializedFloatRange(150f, 190f));
 
         static readonly IPivotProfile RunningPivot = new FakePivotProfile(
             RunningPivotId,
-            speedRange: new ValueRange(2f, float.PositiveInfinity),
-            new ValueRange(-190f, -170f),
-            new ValueRange(170f, 190f));
+            speedRange: new SerializedFloatRange(2f, float.PositiveInfinity),
+            new SerializedFloatRange(-190f, -170f),
+            new SerializedFloatRange(170f, 190f));
 
         // Baseline: a keyboard reverses in one step.
         [Test]

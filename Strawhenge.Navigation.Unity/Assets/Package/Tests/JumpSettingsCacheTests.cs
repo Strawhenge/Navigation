@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -7,8 +8,8 @@ namespace Strawhenge.Navigation.Unity.Tests
     // invalidated.
     public class JumpSettingsCacheTests
     {
-        static readonly ValueRange AnySpeed = new(0f, 10f);
-        static readonly ValueRange AnyDirection = new(-180f, 180f);
+        static readonly SerializedFloatRange AnySpeed = new(0f, 10f);
+        static readonly SerializedFloatRange AnyDirection = new(-180f, 180f);
 
         [Test]
         public void Locomotion_cache_keeps_jump_lists_until_invalidated()

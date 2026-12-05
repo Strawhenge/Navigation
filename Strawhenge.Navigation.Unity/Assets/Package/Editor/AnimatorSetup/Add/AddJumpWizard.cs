@@ -228,9 +228,9 @@ namespace Strawhenge.Navigation.Unity.Editor
         {
             var used = ProjectAssets.Jumps()
                 .Select(x => x.Id)
-                .Concat(AnimatorIdHelper.UsedIds(_animatorController, AnimatorParameters.JumpId));
+                .Concat(ParameterIdHelper.UsedIds(_animatorController, AnimatorParameters.JumpId));
 
-            return AnimatorIdHelper.NextIds(used, Count);
+            return ParameterIdHelper.NextIds(used, Count);
         }
 
         int[] ExistingIds() =>
