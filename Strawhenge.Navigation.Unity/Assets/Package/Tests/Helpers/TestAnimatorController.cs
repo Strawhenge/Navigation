@@ -32,7 +32,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 #if UNITY_EDITOR
             var controller = CreateEmpty();
             controller.layers[0].stateMachine.defaultState = controller.layers[0].stateMachine.AddState("Idle");
-            AnimatorParameterSetup.EnsureParameters(controller);
+            AnimatorParameterContract.Ensure(controller);
             return controller;
 #else
             return null;

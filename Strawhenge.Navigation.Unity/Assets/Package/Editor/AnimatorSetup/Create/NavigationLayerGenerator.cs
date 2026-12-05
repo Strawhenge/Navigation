@@ -6,6 +6,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using Strawhenge.Common.Unity.Editor.Helpers;
 
 namespace Strawhenge.Navigation.Unity.Editor
 {
@@ -104,7 +105,7 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             var root = controller.layers[layerIndex].stateMachine;
 
-            AnimatorParameterSetup.EnsureParameters(controller);
+            AnimatorParameterContract.Ensure(controller);
 
             var locomotion = root.AddState(LocomotionName, new Vector3(300f, 0f));
             locomotion.motion = LocomotionTree(controller, args);
