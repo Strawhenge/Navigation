@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -18,19 +19,19 @@ namespace Strawhenge.Navigation.Unity.Tests
 
         static readonly IPivotProfile JoggingPivot = new FakePivotProfile(
             JoggingPivotId,
-            speedRange: new ValueRange(1.5f, 3f),
-            new ValueRange(150f, 180f),
-            new ValueRange(-180f, -150f));
+            speedRange: new SerializedFloatRange(1.5f, 3f),
+            new SerializedFloatRange(150f, 180f),
+            new SerializedFloatRange(-180f, -150f));
 
         static readonly IPivotProfile RunningPivot = new FakePivotProfile(
             RunningPivotId,
-            speedRange: new ValueRange(3f, float.PositiveInfinity),
-            new ValueRange(150f, 180f),
-            new ValueRange(-180f, -150f));
+            speedRange: new SerializedFloatRange(3f, float.PositiveInfinity),
+            new SerializedFloatRange(150f, 180f),
+            new SerializedFloatRange(-180f, -150f));
 
-        static readonly IJumpProfile RunningJump = new FakeJumpProfile(RunningJumpId, new ValueRange(3f, 10f));
+        static readonly IJumpProfile RunningJump = new FakeJumpProfile(RunningJumpId, new SerializedFloatRange(3f, 10f));
 
-        static readonly IJumpProfile StandingJump = new FakeJumpProfile(StandingJumpId, new ValueRange(0f, 3f));
+        static readonly IJumpProfile StandingJump = new FakeJumpProfile(StandingJumpId, new SerializedFloatRange(0f, 3f));
 
         [Test]
         public void Half_a_stick_moves_at_half_the_speed()

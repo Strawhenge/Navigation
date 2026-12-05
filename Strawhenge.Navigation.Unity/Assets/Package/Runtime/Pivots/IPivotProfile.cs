@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity
 {
@@ -8,8 +9,8 @@ namespace Strawhenge.Navigation.Unity
         // pivot asset; such profiles are ignored by the settings caches.
         FootVariantId? Id { get; }
 
-        ValueRange SpeedRange { get; }
+        SerializedFloatRange SpeedRange { get; }
 
-        IReadOnlyList<ValueRange> AngleRanges { get; }
+        IReadOnlyList<SerializedFloatRange> AngleRanges { get; }
     }
 }

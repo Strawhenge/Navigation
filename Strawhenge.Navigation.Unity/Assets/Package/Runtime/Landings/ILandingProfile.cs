@@ -1,3 +1,5 @@
+using Strawhenge.Common.Unity.Serialization;
+
 namespace Strawhenge.Navigation.Unity
 {
     public interface ILandingProfile
@@ -5,8 +7,8 @@ namespace Strawhenge.Navigation.Unity
         // Null when the profile has no landing asset; such profiles are ignored by the settings caches.
         int? Id { get; }
 
-        ValueRange FallDistanceRange { get; }
+        SerializedFloatRange FallDistanceRange { get; }
 
-        ValueRange SpeedRange { get; }
+        SerializedFloatRange SpeedRange { get; }
     }
 }

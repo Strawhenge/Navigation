@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity
 {
@@ -12,14 +13,14 @@ namespace Strawhenge.Navigation.Unity
         [Tooltip(PivotProfileExtensions.LeftFootPlantedTooltip)]
         [SerializeField] PivotScriptableObject _leftFootPlantedPivot;
 
-        [SerializeField] ValueRange _speedRange;
-        [SerializeField] ValueRange[] _angleRanges;
+        [SerializeField] SerializedFloatRange _speedRange;
+        [SerializeField] SerializedFloatRange[] _angleRanges;
 
         public FootVariantId? Id => FootVariantId.From(_pivot, _leftFootPlantedPivot);
 
-        public ValueRange SpeedRange => _speedRange;
+        public SerializedFloatRange SpeedRange => _speedRange;
 
-        public IReadOnlyList<ValueRange> AngleRanges => _angleRanges ?? Array.Empty<ValueRange>();
+        public IReadOnlyList<SerializedFloatRange> AngleRanges => _angleRanges ?? Array.Empty<SerializedFloatRange>();
 
         // Assigning or clearing the pivot asset changes whether settings include this profile.
         void OnValidate() => CachedLocomotionSettings.Invalidate();

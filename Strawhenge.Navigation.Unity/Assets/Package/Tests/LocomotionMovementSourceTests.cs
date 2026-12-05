@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -9,7 +10,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         const int JumpId = 3;
         const int PivotId = 4;
 
-        static readonly ValueRange Any = new(float.NegativeInfinity, float.PositiveInfinity);
+        static readonly SerializedFloatRange Any = new(float.NegativeInfinity, float.PositiveInfinity);
 
         [Test]
         public void Passes_on_the_jump_id_of_a_wind_up()
@@ -45,7 +46,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var harness = new LocomotionControllerHarness(new FakeLocomotionSettings
             {
-                MovingPivots = new IPivotProfile[] { new FakePivotProfile(PivotId, Any, new ValueRange(150f, 180f), new ValueRange(-180f, -150f)) }
+                MovingPivots = new IPivotProfile[] { new FakePivotProfile(PivotId, Any, new SerializedFloatRange(150f, 180f), new SerializedFloatRange(-180f, -150f)) }
             });
 
             var source = new LocomotionMovementSource(harness.Controller);

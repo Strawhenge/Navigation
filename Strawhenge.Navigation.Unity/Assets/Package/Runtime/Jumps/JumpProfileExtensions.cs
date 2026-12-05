@@ -7,7 +7,7 @@ namespace Strawhenge.Navigation.Unity
             "Optional: the jump to play instead when the left foot is planted, such as a mirrored copy. The jump " +
             "above then plays when the right foot is planted; without one, it plays for either foot.";
 
-        public static bool Matches(this IJumpProfile jump, float speed) => jump.SpeedRange.Contains(speed);
+        public static bool Matches(this IJumpProfile jump, float speed) => jump.SpeedRange.IsInRange(speed);
 
         // Why settings can't use the profile, or null if they can.
         public static string FindProblem(this IJumpProfile jump) =>

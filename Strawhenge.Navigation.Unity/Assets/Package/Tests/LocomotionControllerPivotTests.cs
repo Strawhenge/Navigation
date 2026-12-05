@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using System.Linq;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -14,15 +15,15 @@ namespace Strawhenge.Navigation.Unity.Tests
         // A 180 degree turn while running.
         static readonly IPivotProfile MovingPivot = new FakePivotProfile(
             MovingPivotId,
-            speedRange: new ValueRange(3f, 10f),
-            new ValueRange(150f, 180f),
-            new ValueRange(-180f, -150f));
+            speedRange: new SerializedFloatRange(3f, 10f),
+            new SerializedFloatRange(150f, 180f),
+            new SerializedFloatRange(-180f, -150f));
 
         // A 90 degree turn to the right from standing.
         static readonly IPivotProfile StationaryPivot = new FakePivotProfile(
             StationaryPivotId,
-            speedRange: new ValueRange(0f, 0.5f),
-            new ValueRange(60f, 120f));
+            speedRange: new SerializedFloatRange(0f, 0.5f),
+            new SerializedFloatRange(60f, 120f));
 
         [Test]
         public void Moving_pivot_is_requested_when_turning_around_while_running()
@@ -43,9 +44,9 @@ namespace Strawhenge.Navigation.Unity.Tests
             const int leftFootPlantedId = 9;
             var movingPivot = new FakePivotProfile(
                     MovingPivotId,
-                    speedRange: new ValueRange(3f, 10f),
-                    new ValueRange(150f, 180f),
-                    new ValueRange(-180f, -150f))
+                    speedRange: new SerializedFloatRange(3f, 10f),
+                    new SerializedFloatRange(150f, 180f),
+                    new SerializedFloatRange(-180f, -150f))
                 .WithLeftFootPlanted(leftFootPlantedId);
 
             var harness = RunAndTurnAround(movingPivot: movingPivot);

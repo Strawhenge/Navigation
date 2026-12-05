@@ -1,4 +1,5 @@
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity
 {
@@ -10,11 +11,11 @@ namespace Strawhenge.Navigation.Unity
         [Tooltip(JumpProfileExtensions.LeftFootPlantedTooltip)]
         [SerializeField] JumpScriptableObject _leftFootPlantedJump;
 
-        [SerializeField] ValueRange _speedRange;
+        [SerializeField] SerializedFloatRange _speedRange;
 
         public FootVariantId? Id => FootVariantId.From(_jump, _leftFootPlantedJump);
 
-        public ValueRange SpeedRange => _speedRange;
+        public SerializedFloatRange SpeedRange => _speedRange;
 
         // Assigning or clearing the jump asset changes whether settings include this profile.
         void OnValidate() => CachedLocomotionSettings.Invalidate();

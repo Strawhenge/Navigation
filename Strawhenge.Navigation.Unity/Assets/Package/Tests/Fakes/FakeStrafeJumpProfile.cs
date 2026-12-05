@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
     sealed class FakeStrafeJumpProfile : IStrafeJumpProfile
     {
-        public FakeStrafeJumpProfile(int? id, ValueRange speedRange, params ValueRange[] directionRanges)
+        public FakeStrafeJumpProfile(int? id, SerializedFloatRange speedRange, params SerializedFloatRange[] directionRanges)
         {
             Id = id is int value ? new FootVariantId(value) : null;
             SpeedRange = speedRange;
@@ -12,8 +13,8 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         public FootVariantId? Id { get; private set; }
-        public ValueRange SpeedRange { get; }
-        public IReadOnlyList<ValueRange> DirectionRanges { get; }
+        public SerializedFloatRange SpeedRange { get; }
+        public IReadOnlyList<SerializedFloatRange> DirectionRanges { get; }
 
         // The profile's left-foot version.
         public FakeStrafeJumpProfile WithLeftFootPlanted(int leftFootPlantedId)

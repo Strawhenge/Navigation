@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -11,10 +12,10 @@ namespace Strawhenge.Navigation.Unity.Tests
         const int OtherJumpId = 2;
         const float Tolerance = 0.01f;
 
-        static readonly ValueRange AnySpeed = new(0f, 10f);
-        static readonly ValueRange Standing = new(0f, 0.5f);
-        static readonly ValueRange AnyDirection = new(-180f, 180f);
-        static readonly ValueRange Right = new(45f, 135f);
+        static readonly SerializedFloatRange AnySpeed = new(0f, 10f);
+        static readonly SerializedFloatRange Standing = new(0f, 0.5f);
+        static readonly SerializedFloatRange AnyDirection = new(-180f, 180f);
+        static readonly SerializedFloatRange Right = new(45f, 135f);
 
         static readonly IJumpProfile[] NoJumps = new IJumpProfile[0];
         static readonly IStrafeJumpProfile[] NoStrafeJumps = new IStrafeJumpProfile[0];

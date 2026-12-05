@@ -1,12 +1,13 @@
 using NUnit.Framework;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
     // Which profiles the settings caches keep, and the warnings for those they ignore.
     public class ProfileSourcesTests
     {
-        static readonly ValueRange AnySpeed = new(0f, 10f);
-        static readonly ValueRange AnyDirection = new(-180f, 180f);
+        static readonly SerializedFloatRange AnySpeed = new(0f, 10f);
+        static readonly SerializedFloatRange AnyDirection = new(-180f, 180f);
 
         [Test]
         public void Usable_profiles_are_kept_in_order()

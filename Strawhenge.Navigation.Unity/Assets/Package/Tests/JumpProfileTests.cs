@@ -1,15 +1,16 @@
 using NUnit.Framework;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
     // Matching jump and strafe jump profiles, and what makes them unusable.
     public class JumpProfileTests
     {
-        static readonly ValueRange Running = new(3f, 6f);
-        static readonly ValueRange Standing = new(0f, 0.5f);
-        static readonly ValueRange Left = new(-135f, -45f);
-        static readonly ValueRange Right = new(45f, 135f);
-        static readonly ValueRange AnyDirection = new(-180f, 180f);
+        static readonly SerializedFloatRange Running = new(3f, 6f);
+        static readonly SerializedFloatRange Standing = new(0f, 0.5f);
+        static readonly SerializedFloatRange Left = new(-135f, -45f);
+        static readonly SerializedFloatRange Right = new(45f, 135f);
+        static readonly SerializedFloatRange AnyDirection = new(-180f, 180f);
 
         [TestCase(3f)]
         [TestCase(4.5f)]

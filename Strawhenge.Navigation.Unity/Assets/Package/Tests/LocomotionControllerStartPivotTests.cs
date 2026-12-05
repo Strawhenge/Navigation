@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -15,13 +16,13 @@ namespace Strawhenge.Navigation.Unity.Tests
         // Turns of 60 to 120 degrees to the right from standing.
         static readonly IPivotProfile StationaryPivot = new FakePivotProfile(
             StationaryPivotId,
-            speedRange: new ValueRange(0f, 0.5f),
-            new ValueRange(60f, 120f));
+            speedRange: new SerializedFloatRange(0f, 0.5f),
+            new SerializedFloatRange(60f, 120f));
 
         static readonly IPivotProfile StartPivot = new FakePivotProfile(
             StartPivotId,
-            speedRange: new ValueRange(0f, 0.5f),
-            new ValueRange(60f, 120f));
+            speedRange: new SerializedFloatRange(0f, 0.5f),
+            new SerializedFloatRange(60f, 120f));
 
         [Test]
         public void Stationary_pivot_is_requested_for_a_tap_given_and_released_between_two_steps()

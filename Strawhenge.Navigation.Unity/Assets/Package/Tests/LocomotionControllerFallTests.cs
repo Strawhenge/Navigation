@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using System.Linq;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -10,7 +11,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         const float FallDistance = 1f;
         const int LandingId = 7;
 
-        static readonly ValueRange Any = new(float.NegativeInfinity, float.PositiveInfinity);
+        static readonly SerializedFloatRange Any = new(float.NegativeInfinity, float.PositiveInfinity);
 
         [Test]
         public void Fall_begins_once_the_character_has_dropped_fall_distance()
@@ -57,7 +58,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         [Test]
         public void Fall_ends_and_a_landing_is_requested_when_a_profile_matches()
         {
-            var harness = Create(landingFallDistance: new ValueRange(2f, 5f));
+            var harness = Create(landingFallDistance: new SerializedFloatRange(2f, 5f));
             var fallEnded = false;
             int? landingId = null;
             harness.Controller.FallEnded += () => fallEnded = true;
@@ -72,7 +73,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         [Test]
         public void No_landing_is_requested_when_no_profile_matches()
         {
-            var harness = Create(landingFallDistance: new ValueRange(5f, 10f));
+            var harness = Create(landingFallDistance: new SerializedFloatRange(5f, 10f));
             var fallEnded = false;
             var landingRequested = false;
             harness.Controller.FallEnded += () => fallEnded = true;
@@ -134,7 +135,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         [Test]
         public void Landing_after_being_lifted_matches_on_the_drop_from_where_it_was_lifted_to()
         {
-            var harness = Create(landingFallDistance: new ValueRange(4f, 6f));
+            var harness = Create(landingFallDistance: new SerializedFloatRange(4f, 6f));
             int? landingId = null;
             harness.Controller.LandingRequested += id => landingId = id;
             harness.Step();
@@ -165,7 +166,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         [Test]
         public void Landing_after_being_moved_while_inactive_matches_on_the_drop_from_where_locomotion_took_over()
         {
-            var harness = Create(landingFallDistance: new ValueRange(4f, 6f));
+            var harness = Create(landingFallDistance: new SerializedFloatRange(4f, 6f));
             int? landingId = null;
             harness.Controller.LandingRequested += id => landingId = id;
             harness.Step();
@@ -212,7 +213,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.IsFalse(landingRequested, "A jump on flat ground shouldn't request a fall landing.");
         }
 
-        static LocomotionControllerHarness Create(ValueRange landingFallDistance) =>
+        static LocomotionControllerHarness Create(SerializedFloatRange landingFallDistance) =>
             new(new FakeLocomotionSettings
             {
                 FallDistance = FallDistance,

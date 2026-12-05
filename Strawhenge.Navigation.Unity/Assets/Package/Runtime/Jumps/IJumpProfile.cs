@@ -1,3 +1,5 @@
+using Strawhenge.Common.Unity.Serialization;
+
 namespace Strawhenge.Navigation.Unity
 {
     // A jump played while not strafing. A non-strafing character faces the way it's going, so there's no
@@ -8,6 +10,6 @@ namespace Strawhenge.Navigation.Unity
         // jump asset; such profiles are ignored by the settings caches.
         FootVariantId? Id { get; }
 
-        ValueRange SpeedRange { get; }
+        SerializedFloatRange SpeedRange { get; }
     }
 }

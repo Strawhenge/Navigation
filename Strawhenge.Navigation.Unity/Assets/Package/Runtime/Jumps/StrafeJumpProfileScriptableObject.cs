@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity
 {
@@ -12,16 +13,16 @@ namespace Strawhenge.Navigation.Unity
         [Tooltip(JumpProfileExtensions.LeftFootPlantedTooltip)]
         [SerializeField] JumpScriptableObject _leftFootPlantedJump;
 
-        [SerializeField] ValueRange _speedRange;
+        [SerializeField] SerializedFloatRange _speedRange;
 
         [Tooltip(StrafeJumpProfileExtensions.DirectionRangesTooltip)]
-        [SerializeField] ValueRange[] _directionRanges;
+        [SerializeField] SerializedFloatRange[] _directionRanges;
 
         public FootVariantId? Id => FootVariantId.From(_jump, _leftFootPlantedJump);
 
-        public ValueRange SpeedRange => _speedRange;
+        public SerializedFloatRange SpeedRange => _speedRange;
 
-        public IReadOnlyList<ValueRange> DirectionRanges => _directionRanges ?? Array.Empty<ValueRange>();
+        public IReadOnlyList<SerializedFloatRange> DirectionRanges => _directionRanges ?? Array.Empty<SerializedFloatRange>();
 
         // Assigning or clearing the jump asset, or the direction ranges, changes whether settings include
         // this profile.

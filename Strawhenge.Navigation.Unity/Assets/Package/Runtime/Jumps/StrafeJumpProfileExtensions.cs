@@ -9,7 +9,7 @@ namespace Strawhenge.Navigation.Unity
             "needs -180 to 180. Empty never matches.";
 
         public static bool Matches(this IStrafeJumpProfile jump, float speed, float direction) =>
-            jump.SpeedRange.Contains(speed) && jump.IsInDirectionRange(direction);
+            jump.SpeedRange.IsInRange(speed) && jump.IsInDirectionRange(direction);
 
         public static bool IsInDirectionRange(this IStrafeJumpProfile jump, float direction)
         {
@@ -17,7 +17,7 @@ namespace Strawhenge.Navigation.Unity
 
             for (var i = 0; i < directionRanges.Count; i++)
             {
-                if (directionRanges[i].Contains(direction))
+                if (directionRanges[i].IsInRange(direction))
                     return true;
             }
 
