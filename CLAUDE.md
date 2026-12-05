@@ -208,7 +208,7 @@ PlayMode tests live in `Assets/Package/Tests/` (asmdef `Strawhenge.Navigation.Un
 
 ## Known gaps / TODOs
 
-- **No `package.json` in `Assets/Package`.** Other projects can't consume this yet via a git URL (`?path=/Strawhenge.Navigation.Unity/Assets/Package#release`) the way the other Strawhenge packages are. It also needs a README.
+- **No README in `Assets/Package` yet.** `package.json` is in place, so projects can reference the package by a `file:` path or a git URL (`?path=/Strawhenge.Navigation.Unity/Assets/Package#release`). The README is written just before the first release, once the Strawhenge game integration works.
 - `SerializedLocomotionSettings` and `LocomotionSettingsScriptableObject` duplicate the same fields and logic.
 - The Rigidbody motor's settings are serialized fields on its script, with no shareable asset (`SerializedSource`) yet. Its step-up teleports the body up, so a step can show a small pop with interpolation.
 - Setup warnings in `LocomotionScript`, `DestinationScript`, `RigidbodyMotorScript` (an error) and the dev `RagdollScript` still use `Debug.Log*` rather than an `ILogger`.
