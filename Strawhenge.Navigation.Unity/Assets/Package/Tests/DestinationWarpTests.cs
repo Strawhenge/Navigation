@@ -94,6 +94,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.AreEqual(1, _results.Count, "The request should be called back exactly once.");
             Assert.AreSame(DestinationResult.Inaccessible, _results[0]);
             Assert.IsFalse(_destination.DestinationController.IsActive);
+            LogAssert.NoUnexpectedReceived();
         }
 
         IEnumerator StartTrip()
