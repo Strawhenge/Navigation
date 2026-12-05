@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using Strawhenge.Common.Unity.Editor.Helpers;
 
 namespace Strawhenge.Navigation.Unity.Editor
 {
