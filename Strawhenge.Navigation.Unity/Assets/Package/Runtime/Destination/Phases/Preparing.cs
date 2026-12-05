@@ -32,6 +32,14 @@ namespace Strawhenge.Navigation.Unity.Destination
             // meant for standing still.
             var speed = GetCurrentSpeed();
 
+            // Every trip starts here (a new request, or a restart after a pause or warp): away from the NavMesh
+            // it ends before the agent is enabled, as Unity warns when it can't place one.
+            if (!_agent.IsNearNavMesh(args.Leisurely))
+            {
+                _agent.Disable();
+                return PhaseStep.Finish(DestinationResult.Inaccessible);
+            }
+
             _agent.Enable(args.Leisurely);
 
             _agent.Warp(_agent.GetCurrentPosition());
