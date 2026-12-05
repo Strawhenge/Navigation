@@ -29,6 +29,10 @@ namespace Strawhenge.Navigation.Unity
         // Turns the character straight away, outside a step (a completed pivot).
         void SetRotation(Quaternion rotation);
 
+        // Puts the character somewhere else straight away, outside a step (loading a save, placing a character),
+        // whether the motor is active or not. The next move starts from there, and IsGrounded is read there.
+        void Warp(Vector3 position, Quaternion rotation);
+
         // Moves by step.Velocity over deltaTime and turns to step.Rotation. Only called for steps that move.
         MotorMoveResult Move(LocomotionStep step, float deltaTime);
     }

@@ -107,6 +107,27 @@ namespace Strawhenge.Navigation.Unity
             _root.rotation = rotation;
         }
 
+        // Inactive (kinematic, capsule off), the body just moves with the transform. Active, it lets go of any root
+        // motion hold and starts again from still, with no ground or walls known until the next move.
+        public void Warp(Vector3 position, Quaternion rotation)
+        {
+            _wasGrounded = false;
+            _blockedSideways = false;
+            _velocity = Vector3.zero;
+
+            _root.SetPositionAndRotation(position, rotation);
+            _rigidbody.position = position;
+            _rigidbody.rotation = rotation;
+
+            if (!_isActive)
+                return;
+
+            if (_isHeld)
+                Release();
+            else
+                _rigidbody.velocity = Vector3.zero;
+        }
+
         public MotorMoveResult Move(LocomotionStep step, float deltaTime)
         {
             if (!_isActive)
