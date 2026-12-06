@@ -30,8 +30,8 @@ namespace Strawhenge.Navigation.Unity
 
         ILogger _unityLogger;
 
-        // What the controllers are facing. Null for nothing.
-        public FacingTarget Current { get; private set; }
+        // What the controllers are facing, for the inspector and tests. Null for nothing.
+        internal FacingTarget Current { get; private set; }
 
         void Awake()
         {
