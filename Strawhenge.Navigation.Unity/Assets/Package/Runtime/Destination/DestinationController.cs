@@ -92,6 +92,11 @@ namespace Strawhenge.Navigation.Unity.Destination
         public event Action LandingCancelled;
         public event Action JumpTriggerCancelled;
 
+        // A point to face (FacingScript sets it on both controllers), read every update. A strafe trip turns to
+        // face it while moving, at the agent's angular speed; jumps, drops, pivots and landings keep their facing,
+        // and a trip that isn't strafing follows its path. Null for none.
+        public FacingTarget FacingTarget { get; set; }
+
         // Stays true until a jump or drop in progress lands, even if its request has already ended.
         public bool IsActive => _phase != null;
 
@@ -206,6 +211,24 @@ namespace Strawhenge.Navigation.Unity.Destination
             }
 
             Apply(_phase.Update(_current, deltaTime));
+            TurnTowardsFacingTarget(deltaTime);
+        }
+
+        // The agent doesn't turn the character on a strafe trip (updateRotation is off), so this does.
+        void TurnTowardsFacingTarget(float deltaTime)
+        {
+            if (FacingTarget == null || _phase != _moving || _current == null || !_current.Strafe)
+                return;
+
+            var transform = _agent.NavMeshAgent.transform;
+
+            if (!FacingTarget.TryGetDirection(transform.position, out var direction))
+                return;
+
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation,
+                Quaternion.LookRotation(direction),
+                _agent.NavMeshAgent.angularSpeed * deltaTime);
         }
 
         // The Animator's replies, passed on by DestinationMovementSource. Ignored unless the current phase

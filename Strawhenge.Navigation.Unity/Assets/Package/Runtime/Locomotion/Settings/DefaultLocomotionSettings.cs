@@ -24,6 +24,9 @@ namespace Strawhenge.Navigation.Unity
         internal const float FallDistance = 1;
         internal const bool AllowAirborneRotation = true;
         internal const AirborneMovement AirborneMovement = Unity.AirborneMovement.Controlled;
+        internal const float FacingTurnStartAngle = 30;
+        internal const float FacingTurnStopAngle = 5;
+        internal const float FacingTurnDelay = 0;
 
         public static ILocomotionSettings Instance { get; } = new DefaultLocomotionSettings();
 
@@ -84,5 +87,11 @@ namespace Strawhenge.Navigation.Unity
         bool ILocomotionSettings.AllowAirborneRotation => AllowAirborneRotation;
 
         AirborneMovement ILocomotionSettings.AirborneMovement => AirborneMovement;
+
+        float ILocomotionSettings.FacingTurnStartAngle => FacingTurnStartAngle;
+
+        float ILocomotionSettings.FacingTurnStopAngle => FacingTurnStopAngle;
+
+        float ILocomotionSettings.FacingTurnDelay => FacingTurnDelay;
     }
 }

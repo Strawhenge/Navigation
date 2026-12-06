@@ -69,6 +69,12 @@ namespace Strawhenge.Navigation.Unity
 
         public AirborneMovement AirborneMovement => _settings.AirborneMovement;
 
+        public float FacingTurnStartAngle => _settings.FacingTurnStartAngle;
+
+        public float FacingTurnStopAngle => _settings.FacingTurnStopAngle;
+
+        public float FacingTurnDelay => _settings.FacingTurnDelay;
+
         public IPivotProfile[] StationaryPivots
         {
             get

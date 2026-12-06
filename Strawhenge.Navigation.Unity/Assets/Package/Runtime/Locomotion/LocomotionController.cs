@@ -93,6 +93,11 @@ namespace Strawhenge.Navigation.Unity
         // The jump profile whose wind-up is awaited (while _isAwaitingJumpTrigger).
         FootVariantId _jumpId;
 
+        // Standing still and not strafing, turning to face FacingTarget (see TryHandleFacingTurn), and how long the
+        // target has been past FacingTurnStartAngle before that.
+        bool _isFacingTurn;
+        float _facingTurnDelayTime;
+
         // settings: pass a CachedLocomotionSettings; the profile arrays are read every step.
         public LocomotionController(
             ICharacterMotor motor,
@@ -148,6 +153,13 @@ namespace Strawhenge.Navigation.Unity
         // consumer's own reactions to long falls (a ragdoll, say).
         public float CurrentFallDistance => _isActive ? _fallDistance : 0f;
 
+        // A point to face (FacingScript sets it on both controllers), read every step. While strafing, the
+        // character turns to face it rather than holding its facing. Standing still and not strafing, it turns to
+        // face it once it's FacingTurnStartAngle off (after FacingTurnDelay), playing a stationary pivot if one
+        // matches, until it's within FacingTurnStopAngle. Ignored while moving and not strafing, and while
+        // airborne except when strafing with AllowAirborneRotation. Null for none.
+        public FacingTarget FacingTarget { get; set; }
+
         public bool Walk { get; set; }
 
         public bool Sprint { get; set; }
@@ -202,6 +214,7 @@ namespace Strawhenge.Navigation.Unity
             _velocity = Vector3.zero;
             _momentum = Vector3.zero;
             _fallDistance = 0f;
+            ResetFacingTurn();
             _motor.SetActive(false);
             IsActiveChanged?.Invoke(false);
         }
@@ -234,6 +247,7 @@ namespace Strawhenge.Navigation.Unity
             _fallDistance = 0f;
             _landingDrop = 0f;
             _targetRotation = rotation ?? _motor.Rotation;
+            ResetFacingTurn();
 
             _motor.Warp(position, _targetRotation);
 
@@ -519,11 +533,24 @@ namespace Strawhenge.Navigation.Unity
             if (Strafe)
             {
                 _turnAngle = 0;
-                _targetRotation = rotation;
                 _isSharpTurning = false;
                 _isDecidingStationaryPivot = false;
-                return rotation;
+                ResetFacingTurn();
+
+                if (!TryGetFacingDirection(out var facing))
+                {
+                    _targetRotation = rotation;
+                    return rotation;
+                }
+
+                _targetRotation = Quaternion.LookRotation(facing);
+                return Quaternion.RotateTowards(rotation, _targetRotation, _settings.TurnSpeed * deltaTime);
             }
+
+            if (isAirborne)
+                ResetFacingTurn();
+            else if (TryHandleFacingTurn(rotation, hadInput, deltaTime, out var facingRotation))
+                return facingRotation;
 
             _turnAngle = Vector3.SignedAngle(
                 rotation * Vector3.forward,
@@ -541,6 +568,74 @@ namespace Strawhenge.Navigation.Unity
                 rotation,
                 _targetRotation,
                 _settings.TurnSpeed * deltaTime);
+        }
+
+        // Standing still and not strafing, with a facing target: once it's FacingTurnStartAngle off for
+        // FacingTurnDelay, the character turns to face it, starting with a stationary pivot if one matches the angle
+        // (no tap-or-hold decision: there's no input), until it's within FacingTurnStopAngle, where it stops. Returns
+        // true with the step's rotation while turning; false leaves the step to the usual turning (input, moving,
+        // deciding a stationary pivot, no target, or not turning to it).
+        bool TryHandleFacingTurn(Quaternion rotation, bool hadInput, float deltaTime, out Quaternion result)
+        {
+            result = rotation;
+
+            if (hadInput || HasMoveInput || _isDecidingStationaryPivot ||
+                _horizontalSpeed >= _settings.StationaryPivotMaxSpeed ||
+                !TryGetFacingDirection(out var facing))
+            {
+                ResetFacingTurn();
+                return false;
+            }
+
+            var angle = Vector3.SignedAngle(rotation * Vector3.forward, facing, Vector3.up);
+
+            if (!_isFacingTurn)
+            {
+                if (Mathf.Abs(angle) <= _settings.FacingTurnStartAngle)
+                {
+                    _facingTurnDelayTime = 0f;
+                    return false;
+                }
+
+                _facingTurnDelayTime += deltaTime;
+                if (_facingTurnDelayTime < _settings.FacingTurnDelay)
+                    return false;
+
+                // A pivot is only tried as the turn starts: one that didn't turn the character (no animation
+                // played it) doesn't play again; the turn carries on without it.
+                _isFacingTurn = true;
+                _turnAngle = 0;
+                _isSharpTurning = false;
+
+                if (!_suppressPivotsUntilTurned && TryPivot(_settings.StationaryPivots, _horizontalSpeed, angle))
+                    return true;
+            }
+
+            if (Mathf.Abs(angle) <= _settings.FacingTurnStopAngle)
+            {
+                ResetFacingTurn();
+                _targetRotation = rotation;
+                return true;
+            }
+
+            _targetRotation = Quaternion.LookRotation(facing);
+            result = Quaternion.RotateTowards(rotation, _targetRotation, _settings.TurnSpeed * deltaTime);
+            return true;
+        }
+
+        bool TryGetFacingDirection(out Vector3 direction)
+        {
+            if (FacingTarget != null)
+                return FacingTarget.TryGetDirection(_motor.Position, out direction);
+
+            direction = default;
+            return false;
+        }
+
+        void ResetFacingTurn()
+        {
+            _isFacingTurn = false;
+            _facingTurnDelayTime = 0f;
         }
 
         // Decides a stationary pivot, or starts a moving one. Returns true when the rotation is held this step:

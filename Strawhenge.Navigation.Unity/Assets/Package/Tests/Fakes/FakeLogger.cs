@@ -6,16 +6,26 @@ using System.Collections.Generic;
 namespace Strawhenge.Navigation.Unity.Tests
 {
     // Writes every message to the test output and records it, so tests can assert on what was logged.
-    // Errors and exceptions fail the test, as Unity's test runner does for an unexpected Debug.LogError.
+    // Errors and exceptions fail the test, as Unity's test runner does for an unexpected Debug.LogError, unless
+    // it's made with expectErrors (for tests of an error being logged): then errors are recorded in Errors.
     class FakeLogger : ILogger
     {
         readonly List<string> _messages = new();
         readonly List<string> _warnings = new();
+        readonly List<string> _errors = new();
+        readonly bool _expectErrors;
+
+        public FakeLogger(bool expectErrors = false)
+        {
+            _expectErrors = expectErrors;
+        }
 
         // Everything logged, at any level.
         public IReadOnlyList<string> Messages => _messages;
 
         public IReadOnlyList<string> Warnings => _warnings;
+
+        public IReadOnlyList<string> Errors => _errors;
 
         public void LogInformation(string message)
         {
@@ -31,7 +41,10 @@ namespace Strawhenge.Navigation.Unity.Tests
         public void LogError(string message)
         {
             Record("Error", message);
-            Assert.Fail($"Unexpected error logged: {message}");
+            _errors.Add(message);
+
+            if (!_expectErrors)
+                Assert.Fail($"Unexpected error logged: {message}");
         }
 
         public void LogException(Exception exception)
