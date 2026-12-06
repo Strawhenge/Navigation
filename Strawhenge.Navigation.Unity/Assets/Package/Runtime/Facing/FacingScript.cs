@@ -9,7 +9,8 @@ namespace Strawhenge.Navigation.Unity
     // ends: the controllers read the target every step, so a moving target needs nothing more. See their
     // FacingTarget for how each uses it.
     //
-    // Goes on the character's root, beside LocomotionScript and DestinationScript. Either can be missing.
+    // Goes on the character's root, beside LocomotionScript and DestinationScript. Either can be missing. Its
+    // inspector can set and clear targets in play mode.
     public sealed partial class FacingScript : MonoBehaviour
     {
         [Tooltip("Found on this GameObject if not set. Optional.")]
@@ -18,15 +19,9 @@ namespace Strawhenge.Navigation.Unity
         [Tooltip("Found on this GameObject if not set. Optional.")]
         [SerializeField] DestinationScript _destination;
 
-        [Tooltip("Faced while nothing is set from code. Can be changed in play mode.")]
-        [SerializeField] Transform _target;
-
         [Tooltip("Closer than this (metres, measured flat), the target is ignored, so one standing on top of the " +
                  "character doesn't spin it.")]
         [SerializeField] float _deadZone = FacingTarget.DefaultDeadZone;
-
-        bool _isAwake;
-        bool _isSetFromCode;
 
         // What the controllers are facing. Null for nothing.
         public FacingTarget Current { get; private set; }
@@ -38,19 +33,9 @@ namespace Strawhenge.Navigation.Unity
 
             if (_destination == null)
                 _destination = GetComponent<DestinationScript>();
-
-            _isAwake = true;
-            ApplyInspectorTarget();
         }
 
-        // The inspector's target (or dead zone) changed in play mode.
-        void OnValidate()
-        {
-            if (_isAwake && !_isSetFromCode)
-                ApplyInspectorTarget();
-        }
-
-        public void Set(Vector3 position) => SetFromCode(FacingTarget.Towards(position, _deadZone));
+        public void Set(Vector3 position) => Apply(FacingTarget.Towards(position, _deadZone));
 
         // Once the transform is destroyed, the controllers stop facing it.
         public void Set(Transform target)
@@ -61,7 +46,7 @@ namespace Strawhenge.Navigation.Unity
                 return;
             }
 
-            SetFromCode(FacingTarget.Towards(target, _deadZone));
+            Apply(FacingTarget.Towards(target, _deadZone));
         }
 
         // Read every step: it mustn't allocate, or throw.
@@ -73,24 +58,11 @@ namespace Strawhenge.Navigation.Unity
                 return;
             }
 
-            SetFromCode(FacingTarget.Towards(position, _deadZone));
+            Apply(FacingTarget.Towards(position, _deadZone));
         }
 
-        // Goes back to the inspector's target, if there is one; otherwise nothing is faced.
-        public void Clear()
-        {
-            _isSetFromCode = false;
-            ApplyInspectorTarget();
-        }
-
-        void SetFromCode(FacingTarget target)
-        {
-            _isSetFromCode = true;
-            Apply(target);
-        }
-
-        void ApplyInspectorTarget() =>
-            Apply(_target != null ? FacingTarget.Towards(_target, _deadZone) : null);
+        // Nothing is faced.
+        public void Clear() => Apply(null);
 
         void Apply(FacingTarget target)
         {
