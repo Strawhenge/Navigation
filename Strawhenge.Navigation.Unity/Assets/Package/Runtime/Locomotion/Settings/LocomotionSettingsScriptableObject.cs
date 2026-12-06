@@ -105,6 +105,19 @@ namespace Strawhenge.Navigation.Unity
                  "Momentum: none, carries on at the velocity it left the ground with.")]
         [SerializeField] AirborneMovement _airborneMovement = DefaultLocomotionSettings.AirborneMovement;
 
+        [Header("Facing")]
+        [Tooltip("With a facing target, standing still and not strafing: the character starts turning to face it " +
+                 "once it's more than this far off its facing (degrees).")]
+        [SerializeField] float _facingTurnStartAngle = DefaultLocomotionSettings.FacingTurnStartAngle;
+
+        [Tooltip("Once turning to face the target, it keeps turning until it's within this (degrees). Less than the " +
+                 "start angle, so it doesn't stop and start again as the target moves.")]
+        [SerializeField] float _facingTurnStopAngle = DefaultLocomotionSettings.FacingTurnStopAngle;
+
+        [Tooltip("How long (seconds) the target has to stay past the start angle before the turn begins. 0 to turn " +
+                 "straight away.")]
+        [SerializeField] float _facingTurnDelay = DefaultLocomotionSettings.FacingTurnDelay;
+
         public float WalkSpeed => _walkSpeed;
 
         public float RunSpeed => _runSpeed;
@@ -166,6 +179,12 @@ namespace Strawhenge.Navigation.Unity
         public bool AllowAirborneRotation => _allowAirborneRotation;
 
         public AirborneMovement AirborneMovement => _airborneMovement;
+
+        public float FacingTurnStartAngle => _facingTurnStartAngle;
+
+        public float FacingTurnStopAngle => _facingTurnStopAngle;
+
+        public float FacingTurnDelay => _facingTurnDelay;
 
         void OnValidate() => CachedLocomotionSettings.Invalidate();
     }

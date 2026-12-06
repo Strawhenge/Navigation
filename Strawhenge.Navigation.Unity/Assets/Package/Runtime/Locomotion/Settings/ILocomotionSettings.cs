@@ -79,5 +79,16 @@ namespace Strawhenge.Navigation.Unity
 
         // How much control there is over horizontal movement while airborne.
         AirborneMovement AirborneMovement { get; }
+
+        // With a facing target (LocomotionController.FacingTarget), standing still and not strafing: the character
+        // starts turning to face it once it's more than this far off its facing (degrees), so a target drifting a
+        // little doesn't make it shuffle.
+        float FacingTurnStartAngle { get; }
+        // Once turning to face the target, it keeps turning until it's within this (degrees), less than
+        // FacingTurnStartAngle so it doesn't stop just inside it and start again as the target moves.
+        float FacingTurnStopAngle { get; }
+        // How long (seconds) the target has to stay past FacingTurnStartAngle before that turn begins, softening
+        // the turn back after running away and stopping. 0 to turn straight away.
+        float FacingTurnDelay { get; }
     }
 }

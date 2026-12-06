@@ -31,5 +31,8 @@ namespace Strawhenge.Navigation.Unity.Tests
         public ILandingProfile[] FallLandings { get; set; } = Array.Empty<ILandingProfile>();
         public bool AllowAirborneRotation { get; set; } = DefaultLocomotionSettings.AllowAirborneRotation;
         public AirborneMovement AirborneMovement { get; set; } = DefaultLocomotionSettings.AirborneMovement;
+        public float FacingTurnStartAngle { get; set; } = DefaultLocomotionSettings.FacingTurnStartAngle;
+        public float FacingTurnStopAngle { get; set; } = DefaultLocomotionSettings.FacingTurnStopAngle;
+        public float FacingTurnDelay { get; set; } = DefaultLocomotionSettings.FacingTurnDelay;
     }
 }
