@@ -1,17 +1,14 @@
 ﻿namespace Strawhenge.Navigation.Unity.Destination
 {
-    // The context says the character can't navigate right now, or the agent is off the NavMesh.
-    // Disables the agent as soon as it's entered, so it stops moving the character and frees its avoidance
-    // priority slot straight away. Waits until the character can navigate, then starts the request again
-    // from where it is.
+    // A pause is held (DestinationController.Pause). Disables the agent as soon as it's entered, so it stops
+    // moving the character and frees its avoidance priority slot straight away. Waits: releasing the last pause
+    // starts the request again from where the character is, through Preparing.
     class Paused : Phase
     {
-        readonly IDestinationContext _context;
         readonly Agent _agent;
 
-        public Paused(IDestinationContext context, Agent agent)
+        public Paused(Agent agent)
         {
-            _context = context;
             _agent = agent;
         }
 
@@ -20,11 +17,6 @@
             _agent.Disable();
         }
 
-        public override PhaseStep Update(DestinationArgs args, float deltaTime)
-        {
-            return _context.CanNavigate
-                ? PhaseStep.To(PhaseId.Preparing)
-                : PhaseStep.Continue;
-        }
+        public override PhaseStep Update(DestinationArgs args, float deltaTime) => PhaseStep.Continue;
     }
 }

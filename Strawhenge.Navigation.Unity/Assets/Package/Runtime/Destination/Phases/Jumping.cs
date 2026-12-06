@@ -23,7 +23,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         internal event Action JumpBegan;
         internal event Action JumpEnded;
 
-        // Left while waiting for TriggerJump: abandoned because the character can't navigate.
+        // Left while waiting for TriggerJump: abandoned because the trip was paused or warped.
         internal event Action JumpTriggerCancelled;
 
         bool _strafe;

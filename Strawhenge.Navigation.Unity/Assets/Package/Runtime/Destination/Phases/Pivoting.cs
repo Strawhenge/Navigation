@@ -158,7 +158,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             return PhaseStep.To(_agentUnavailable ? PhaseId.Preparing : PhaseId.Moving);
         }
 
-        // Left while still waiting: abandoned because the character can't navigate.
+        // Left while still waiting: abandoned because the trip was paused or warped.
         public override void Exit()
         {
             if (_isWaiting)

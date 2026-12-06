@@ -10,7 +10,6 @@ namespace Strawhenge.Navigation.Unity.Destination
     {
         [SerializeField] NavMeshAgent _navMeshAgent;
         [SerializeField] NavMeshAgentModesScriptableObject _modes;
-        [SerializeField] DestinationContextScript _context;
 
         // Optional: without one, the controller logs through a UnityLogger on this GameObject.
         [SerializeField] LoggerScript _logger;
@@ -64,10 +63,6 @@ namespace Strawhenge.Navigation.Unity.Destination
         {
             ComponentRefHelper.EnsureRootHierarchyComponent(ref _navMeshAgent, nameof(_navMeshAgent), this);
 
-            IDestinationContext context = _context != null
-                ? _context
-                : NullDestinationContext.Instance;
-
             INavMeshAgentModes modes = _modesOverride;
             if (modes == null && _modes != null)
                 modes = _modes;
@@ -87,7 +82,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             if (logger == null)
                 logger = _logger != null ? _logger.Logger : new UnityLogger(gameObject);
 
-            return new DestinationController(context, agent, logger, ResolveSettings());
+            return new DestinationController(agent, logger, ResolveSettings());
         }
     }
 }
