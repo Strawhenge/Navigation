@@ -1648,7 +1648,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _navMeshAgent: {fileID: 4096637538250244153}
   _modes: {fileID: 11400000, guid: 2e7b8373be68e3047a481495ae9b726b, type: 2}
-  _context: {fileID: 4901668163869598422}
   _logger: {fileID: 0}
   _settings:
     _serialized:
@@ -1754,8 +1753,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0980cc72d73054f40b3148dd0248b00f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _destination: {fileID: 4096637538250244152}
   _ragdoll: {fileID: 6274645500635373856}
-  _cannotNavigate: 0
+  _paused: 0
 --- !u!114 &2630842745138120503
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1797,8 +1797,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _locomotion: {fileID: 4096637538250244148}
   _destination: {fileID: 4096637538250244152}
-  _target: {fileID: 0}
   _deadZone: 0.5
+  _logger: {fileID: 0}
 --- !u!1 &4246800975019970558
 GameObject:
   m_ObjectHideFlags: 0

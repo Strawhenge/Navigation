@@ -8,7 +8,6 @@ namespace Strawhenge.Navigation.Unity.Destination
     // get the current args and return what should happen next (PhaseStep).
     public class DestinationController
     {
-        readonly IDestinationContext _context;
         readonly Agent _agent;
         readonly Preparing _preparing;
         readonly Moving _moving;
@@ -31,14 +30,15 @@ namespace Strawhenge.Navigation.Unity.Destination
         // than Moving once that phase, and any that follows it without a break (a jump's landing), is done.
         bool _restartWhenSettled;
 
+        // How many DestinationPause handles are held. While any is, a trip is paused (see Pause).
+        int _pauseCount;
+
         // Without settings (e.g. in tests), DefaultDestinationSettings is used.
         internal DestinationController(
-            IDestinationContext context,
             Agent agent,
             ILogger logger,
             IDestinationSettings settings = null)
         {
-            _context = context;
             _agent = agent;
 
             settings = new CachedDestinationSettings(settings ?? DefaultDestinationSettings.Instance, logger);
@@ -51,7 +51,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             _landing = new Landing(agent, settings, logger);
             _jumping = new Jumping(agent, settings, _landing, logger);
             _falling = new Falling(agent, settings, _landing);
-            _paused = new Paused(context, agent);
+            _paused = new Paused(agent);
 
             _jumping.JumpTriggerRequested += OnJumpTriggerRequested;
             _jumping.JumpTriggerCancelled += OnJumpTriggerCancelled;
@@ -67,6 +67,9 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         public event Action Activated;
         public event Action Deactivated;
+
+        // IsPaused changed.
+        public event Action PausedChanged;
         // A jump reached its off-mesh link and a jump profile matched: it waits there for the profile's wind-up
         // animation, until TriggerJump is called (MovementAnimationSyncScript.OnJumpLaunch does this), or the
         // AnimatorWaitTimeout passes.
@@ -100,6 +103,12 @@ namespace Strawhenge.Navigation.Unity.Destination
         // Stays true until a jump or drop in progress lands, even if its request has already ended.
         public bool IsActive => _phase != null;
 
+        // A trip is held paused (see Pause). It's still active: it carries on once nothing pauses it.
+        public bool IsPaused => _phase == _paused;
+
+        // How many pauses are held, for the inspector (a pause that's never released keeps a trip paused).
+        internal int PauseCount => _pauseCount;
+
         public Vector3 CurrentVelocity => _phase?.Velocity ?? Vector3.zero;
 
         // The current request's Strafe option (a jump or drop keeps the one it started with). Not
@@ -125,14 +134,16 @@ namespace Strawhenge.Navigation.Unity.Destination
 
             if (wasIdle)
             {
-                Enter(PhaseId.Preparing);
+                // A pause held before the trip: it starts once nothing pauses it.
+                Enter(_pauseCount > 0 ? PhaseId.Paused : PhaseId.Preparing);
                 Activated?.Invoke();
             }
             else if (!_phase.CanInterrupt)
             {
                 _restartWhenSettled = true;
             }
-            else if (!redirectInPlace)
+            // While paused it stays paused: the new request is carried out once nothing pauses it.
+            else if (!redirectInPlace && _phase != _paused)
             {
                 Enter(PhaseId.Preparing);
             }
@@ -168,11 +179,10 @@ namespace Strawhenge.Navigation.Unity.Destination
         // Puts the character somewhere else straight away (loading a save, placing a character), by moving the
         // transform. While idle that's all: with Locomotion on, warp through LocomotionController instead (or
         // WarpScript, which picks), as its motor keeps the character where it was. On a trip, whatever the agent was
-        // doing stops as it does when the character can't navigate (even mid-jump, drop, pivot or landing, still
-        // pairing JumpBegan/JumpEnded and FallBegan/FallEnded and raising the cancels), and the trip starts again
-        // from the new position through Preparing at the next update the character can navigate. IsActive stays
-        // true meanwhile. A jump, drop, pivot or landing finishing after its request was cancelled just stops. Faces
-        // rotation when given.
+        // doing stops as it does for a pause (even mid-jump, drop, pivot or landing, still pairing JumpBegan/JumpEnded
+        // and FallBegan/FallEnded and raising the cancels), and the trip starts again from the new position through
+        // Preparing, or stays paused while a pause is held. It isn't a pause itself: IsPaused doesn't change. A jump,
+        // drop, pivot or landing finishing after its request was cancelled just stops. Faces rotation when given.
         public void Warp(Vector3 position, Quaternion? rotation = null)
         {
             // First, so anything a stop sets off (Deactivated turning Locomotion on) finds the character there. The
@@ -192,8 +202,41 @@ namespace Strawhenge.Navigation.Unity.Destination
 
             _restartWhenSettled = false;
 
-            if (_phase != _paused)
-                Enter(PhaseId.Paused);
+            if (_phase == _paused)
+                return;
+
+            _agent.Disable();
+            Enter(_pauseCount > 0 ? PhaseId.Paused : PhaseId.Preparing);
+        }
+
+        // Holds the trip paused until the handle is released, and any other pauses too: the agent is disabled
+        // straight away, before this returns, so nothing else moving the character (a ragdoll, an action's root
+        // motion) has to share a frame with it. Even mid-jump, drop, pivot or landing: whatever moves the character
+        // instead won't play a pivot or landing for it. Leaving the phase still pairs JumpBegan/JumpEnded and
+        // FallBegan/FallEnded, and raises PivotCancelled / LandingCancelled / JumpTriggerCancelled. The trip is kept
+        // (IsActive stays true) and restarts through Preparing, from wherever the character is, once the last pause
+        // is released; off the NavMesh it ends as Inaccessible. A pause held while idle makes the next trip start
+        // paused. A jump, drop, pivot or landing finishing after its request was cancelled just stops.
+        //
+        // Release every handle taken, including when the holder is disabled or destroyed: one that's never
+        // released keeps trips paused for good (the DestinationScript inspector shows how many are held).
+        public DestinationPause Pause()
+        {
+            var pause = new DestinationPause(this);
+            _pauseCount++;
+
+            if (_pauseCount == 1)
+                PauseTrip();
+
+            return pause;
+        }
+
+        internal void Release(DestinationPause pause)
+        {
+            _pauseCount--;
+
+            if (_pauseCount == 0 && _phase == _paused)
+                Enter(PhaseId.Preparing);
         }
 
         internal void Update(float deltaTime)
@@ -201,12 +244,6 @@ namespace Strawhenge.Navigation.Unity.Destination
             if (_phase == null)
             {
                 _agent.Disable();
-                return;
-            }
-
-            if (!_context.CanNavigate && _phase != _paused)
-            {
-                Pause();
                 return;
             }
 
@@ -273,12 +310,12 @@ namespace Strawhenge.Navigation.Unity.Destination
                 _restartWhenSettled = true;
         }
 
-        // The character can't navigate, e.g. it's ragdolled. Stops straight away, even mid-jump, drop, pivot or
-        // landing: something else now moves the character, and the Animator won't play a pivot or landing for
-        // it. Exiting the phase still pairs JumpBegan/JumpEnded and FallBegan/FallEnded. The trip restarts
-        // through Preparing once the character can navigate.
-        void Pause()
+        // The first pause taken (see Pause).
+        void PauseTrip()
         {
+            if (_phase == null)
+                return;
+
             // A jump, drop, pivot or landing whose request was cancelled: it has already been called back, so
             // there's nothing to carry on with.
             if (_current == null)
@@ -341,9 +378,14 @@ namespace Strawhenge.Navigation.Unity.Destination
                 ? _phase.IsStrafing(_current)
                 : _current.Strafe;
 
+            var wasPaused = IsPaused;
+
             _phase?.Exit();
             _phase = next;
             _phase.Enter(_current, strafe);
+
+            if (wasPaused != IsPaused)
+                PausedChanged?.Invoke();
         }
 
         // Every change is made before the callback, so a callback that calls GoTo or Cancel starts afresh.
@@ -359,9 +401,14 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         void Stop()
         {
+            var wasPaused = IsPaused;
+
             _phase.Exit();
             _phase = null;
             _restartWhenSettled = false;
+
+            if (wasPaused)
+                PausedChanged?.Invoke();
 
             Deactivated?.Invoke();
         }

@@ -72,8 +72,10 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         public override PhaseStep Update(DestinationArgs args, float deltaTime)
         {
+            // Disabled or off the NavMesh by something else: start again from where the character is (Preparing
+            // ends the trip as Inaccessible off the NavMesh).
             if (IsAgentUnavailable())
-                return PhaseStep.To(PhaseId.Paused);
+                return PhaseStep.To(PhaseId.Preparing);
 
             if (!IsPathAccessible(args))
                 return PhaseStep.Finish(DestinationResult.Inaccessible);

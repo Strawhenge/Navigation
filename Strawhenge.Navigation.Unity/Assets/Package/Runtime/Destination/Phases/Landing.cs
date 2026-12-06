@@ -103,7 +103,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             return Done();
         }
 
-        // Left while still waiting: abandoned because the character can't navigate.
+        // Left while still waiting: abandoned because the trip was paused or warped.
         public override void Exit()
         {
             if (_isWaiting)

@@ -163,7 +163,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.AreEqual(0, _first.CompletedLandings, "The old source has stopped waiting for its landing.");
         }
 
-        // As when the destination controller abandons a pivot because the character can't navigate.
+        // As when the destination controller abandons a pivot because its trip was paused.
         [Test]
         public void Started_pivot_cancelled_by_its_source_is_dropped()
         {
