@@ -69,16 +69,51 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [UnityTest]
-        public IEnumerator Setting_a_missing_transform_clears_the_target()
+        public IEnumerator Setting_a_null_transform_logs_an_error_and_clears_the_target()
         {
             var locomotion = LocomotionTestCharacter.Create(new FakeLocomotionSettings(), Vector3.zero, _created);
             var facing = locomotion.gameObject.AddComponent<FacingScript>();
+            var logger = new FakeLogger(expectErrors: true);
+            facing.SetLogger(logger);
             yield return null;
             facing.Set(new Vector3(10f, 0f, 0f));
 
             facing.Set((Transform)null);
 
+            Assert.AreEqual(1, logger.Errors.Count, "An error should be logged.");
             Assert.IsNull(locomotion.LocomotionController.FacingTarget);
+        }
+
+        [UnityTest]
+        public IEnumerator Setting_a_null_delegate_logs_an_error_and_clears_the_target()
+        {
+            var locomotion = LocomotionTestCharacter.Create(new FakeLocomotionSettings(), Vector3.zero, _created);
+            var facing = locomotion.gameObject.AddComponent<FacingScript>();
+            var logger = new FakeLogger(expectErrors: true);
+            facing.SetLogger(logger);
+            yield return null;
+            facing.Set(new Vector3(10f, 0f, 0f));
+
+            facing.Set((System.Func<Vector3?>)null);
+
+            Assert.AreEqual(1, logger.Errors.Count, "An error should be logged.");
+            Assert.IsNull(locomotion.LocomotionController.FacingTarget);
+        }
+
+        // Baseline for the two tests above: setting a target logs nothing.
+        [UnityTest]
+        public IEnumerator Setting_a_target_logs_nothing()
+        {
+            var locomotion = LocomotionTestCharacter.Create(new FakeLocomotionSettings(), Vector3.zero, _created);
+            var facing = locomotion.gameObject.AddComponent<FacingScript>();
+            var logger = new FakeLogger(expectErrors: true);
+            facing.SetLogger(logger);
+            yield return null;
+
+            facing.Set(locomotion.transform);
+            facing.Set(() => (Vector3?)null);
+
+            Assert.IsEmpty(logger.Messages);
         }
 
         [UnityTest]

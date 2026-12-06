@@ -11,11 +11,11 @@ namespace Strawhenge.Navigation.Unity
         // The default for DeadZone, in metres.
         public const float DefaultDeadZone = 0.5f;
 
-        readonly Func<Vector3> _position;
+        readonly Func<Vector3?> _position;
         readonly Transform _transform;
         readonly bool _isTransform;
 
-        FacingTarget(Func<Vector3> position, Transform transform, bool isTransform, float deadZone)
+        FacingTarget(Func<Vector3?> position, Transform transform, bool isTransform, float deadZone)
         {
             _position = position;
             _transform = transform;
@@ -40,8 +40,9 @@ namespace Strawhenge.Navigation.Unity
             return new FacingTarget(null, transform, true, deadZone);
         }
 
-        // Any point, read every step. It mustn't allocate, or throw.
-        public static FacingTarget Towards(Func<Vector3> position, float deadZone = DefaultDeadZone)
+        // Any point, read every step. Null while there's no target (it has gone, say), as for a destroyed
+        // transform. It mustn't allocate, or throw.
+        public static FacingTarget Towards(Func<Vector3?> position, float deadZone = DefaultDeadZone)
         {
             if (position == null)
                 throw new ArgumentNullException(nameof(position));
@@ -49,13 +50,14 @@ namespace Strawhenge.Navigation.Unity
             return new FacingTarget(position, null, false, deadZone);
         }
 
-        // False once a transform target has been destroyed.
+        // False once a transform target has been destroyed, or while a moving point gives null.
         public bool TryGetPosition(out Vector3 position)
         {
             if (!_isTransform)
             {
-                position = _position();
-                return true;
+                var current = _position();
+                position = current ?? default;
+                return current.HasValue;
             }
 
             if (_transform == null)

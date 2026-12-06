@@ -1,6 +1,8 @@
 using System;
+using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
+using ILogger = Strawhenge.Common.Logging.ILogger;
 
 namespace Strawhenge.Navigation.Unity
 {
@@ -23,6 +25,11 @@ namespace Strawhenge.Navigation.Unity
                  "character doesn't spin it.")]
         [SerializeField] float _deadZone = FacingTarget.DefaultDeadZone;
 
+        // Optional: without one, errors go through a UnityLogger on this GameObject.
+        [SerializeField] LoggerScript _logger;
+
+        ILogger _unityLogger;
+
         // What the controllers are facing. Null for nothing.
         public FacingTarget Current { get; private set; }
 
@@ -37,11 +44,13 @@ namespace Strawhenge.Navigation.Unity
 
         public void Set(Vector3 position) => Apply(FacingTarget.Towards(position, _deadZone));
 
-        // Once the transform is destroyed, the controllers stop facing it.
+        // Once the transform is destroyed, the controllers stop facing it. Null is an error: logged, and the target
+        // is cleared.
         public void Set(Transform target)
         {
             if (target == null)
             {
+                Logger.LogError($"{nameof(FacingScript)}.{nameof(Set)} was given a null transform - clearing the facing target.");
                 Clear();
                 return;
             }
@@ -49,11 +58,13 @@ namespace Strawhenge.Navigation.Unity
             Apply(FacingTarget.Towards(target, _deadZone));
         }
 
-        // Read every step: it mustn't allocate, or throw.
-        public void Set(Func<Vector3> position)
+        // Read every step: null while there's no target (it has gone, say), as for a destroyed transform. It mustn't
+        // allocate, or throw. A null delegate is an error: logged, and the target is cleared.
+        public void Set(Func<Vector3?> position)
         {
             if (position == null)
             {
+                Logger.LogError($"{nameof(FacingScript)}.{nameof(Set)} was given a null delegate - clearing the facing target.");
                 Clear();
                 return;
             }
@@ -63,6 +74,10 @@ namespace Strawhenge.Navigation.Unity
 
         // Nothing is faced.
         public void Clear() => Apply(null);
+
+        ILogger Logger => _loggerOverride ?? (_logger != null
+            ? _logger.Logger
+            : _unityLogger ??= new UnityLogger(gameObject));
 
         void Apply(FacingTarget target)
         {

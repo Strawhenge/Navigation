@@ -34,6 +34,23 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.AreEqual(Vector3.forward, second);
         }
 
+        // As for a destroyed transform: the target has gone.
+        [Test]
+        public void Moving_point_giving_null_is_no_target_until_it_gives_a_point_again()
+        {
+            Vector3? position = new Vector3(1f, 0f, 0f);
+            var target = FacingTarget.Towards(() => position);
+            Assert.IsTrue(target.TryGetPosition(out _), "Setup failed: the point should be a target.");
+
+            position = null;
+            Assert.IsFalse(target.TryGetPosition(out _), "Null should be no target.");
+            Assert.IsFalse(target.TryGetDirection(Vector3.zero, out _));
+
+            position = new Vector3(0f, 0f, 1f);
+            Assert.IsTrue(target.TryGetDirection(Vector3.zero, out var direction));
+            Assert.AreEqual(Vector3.forward, direction);
+        }
+
         [Test]
         public void Target_within_the_dead_zone_gives_no_direction()
         {
