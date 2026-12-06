@@ -45,17 +45,24 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.Less(Quaternion.Angle(rotation, harness.Motor.Rotation), AngleTolerance);
         }
 
+        // Afterwards too: the controller turns towards its target facing, which the warp takes from the character.
         [Test]
         public void Warp_without_a_rotation_keeps_the_facing()
         {
             var harness = new LocomotionControllerHarness();
-            var rotation = Quaternion.Euler(0f, 45f, 0f);
-            harness.Motor.Rotation = rotation;
-            harness.Step();
+            harness.Controller.Move(Vector3.right);
+            harness.StepFor(1f);
+            harness.Controller.Move(Vector3.zero);
+            var rotation = harness.Motor.Rotation;
+            Assert.Greater(Quaternion.Angle(Quaternion.identity, rotation), 45f,
+                "Setup failed: the character never turned away from its starting facing.");
 
             harness.Controller.Warp(Elsewhere);
+            Assert.Less(Quaternion.Angle(rotation, harness.Motor.Rotation), AngleTolerance, "The warp changed the facing.");
 
-            Assert.Less(Quaternion.Angle(rotation, harness.Motor.Rotation), AngleTolerance);
+            harness.StepFor(0.5f);
+            Assert.Less(Quaternion.Angle(rotation, harness.Motor.Rotation), AngleTolerance,
+                "The character turned away after the warp.");
         }
 
         [Test]
