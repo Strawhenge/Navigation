@@ -71,10 +71,11 @@ namespace Strawhenge.Navigation.Unity.Destination
         }
 
         // Re-enabled: enable the agent again and reserve a slot for the mode in use, unless something
-        // already has.
+        // already has. Away from the NavMesh it stays off (Unity warns when it can't place an agent): the
+        // trip reaches Preparing, which ends it as Inaccessible, and stopping the trip disables it for good.
         public void Resume()
         {
-            if (!_isSuspended)
+            if (!_isSuspended || !IsNearNavMesh(IsLeisurely))
                 return;
 
             _isSuspended = false;
@@ -111,10 +112,15 @@ namespace Strawhenge.Navigation.Unity.Destination
             GetMode(leisurely).AreaMask;
 
         // Sets every area, not only the ones the mode overrides: the agent keeps the costs it's given, so
-        // an area made costly by the previous mode would otherwise stay costly.
+        // an area made costly by the previous mode would otherwise stay costly. Costs only take on the
+        // NavMesh (Unity logs an error for each one otherwise): an agent enabled off it (a trip restarted
+        // somewhere unwalkable) gets them from Warp once it's placed, or the trip ends as Inaccessible.
         void ApplyMode(INavMeshAgentMode mode)
         {
             NavMeshAgent.areaMask = mode.AreaMask;
+
+            if (!NavMeshAgent.isOnNavMesh)
+                return;
 
             for (var area = 0; area < AreaCount; area++)
                 NavMeshAgent.SetAreaCost(area, GetAreaCost(mode, area));
@@ -137,6 +143,16 @@ namespace Strawhenge.Navigation.Unity.Destination
             return NavMesh.CalculatePath(start.position, location, filter, AccessibilityPath) &&
                    AccessibilityPath.status == NavMeshPathStatus.PathComplete;
         }
+
+        // Whether there's NavMesh within one agent height of the character, for the mode's area mask. The
+        // agent is only ever enabled where there is: Unity warns when it can't place one. A query only, like
+        // IsLocationAccessible.
+        public bool IsNearNavMesh(bool leisurely) =>
+            NavMesh.SamplePosition(
+                GetCurrentPosition(),
+                out _,
+                NavMeshAgent.height,
+                CreateQueryFilter(leisurely));
 
         // The nearest point on the NavMesh to location, within maxDistance, using the mode's area mask.
         // A query only, like IsLocationAccessible: the agent is never enabled, moved or reconfigured.
