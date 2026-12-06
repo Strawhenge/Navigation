@@ -1487,6 +1487,7 @@ GameObject:
   - component: {fileID: 4901668163869598422}
   - component: {fileID: 2630842745138120503}
   - component: {fileID: 8094545601140302133}
+  - component: {fileID: 1465104553880671714}
   m_Layer: 0
   m_Name: Y Bot (Base)
   m_TagString: Untagged
@@ -1596,6 +1597,9 @@ MonoBehaviour:
       _fallLandings: []
       _allowAirborneRotation: 1
       _airborneMovement: 0
+      _facingTurnStartAngle: 30
+      _facingTurnStopAngle: 5
+      _facingTurnDelay: 0
     _scriptableObject: {fileID: 11400000, guid: a787ed6e6322d564c930586c134a40cd, type: 2}
     _type: 2
   _animatorWaitTimeout: 2
@@ -1779,6 +1783,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _locomotion: {fileID: 4096637538250244148}
   _destination: {fileID: 4096637538250244152}
+--- !u!114 &1465104553880671714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3716031054509742735}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bce254d7092d798488a5e6957f58a2ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _locomotion: {fileID: 4096637538250244148}
+  _destination: {fileID: 4096637538250244152}
+  _target: {fileID: 0}
+  _deadZone: 0.5
 --- !u!1 &4246800975019970558
 GameObject:
   m_ObjectHideFlags: 0
