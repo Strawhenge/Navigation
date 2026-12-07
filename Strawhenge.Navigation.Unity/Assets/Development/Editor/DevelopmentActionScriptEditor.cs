@@ -3,8 +3,7 @@ using UnityEngine;
 
 namespace Development.Editor
 {
-    // Play-mode buttons for DevelopmentActionScript: each held action, each upper body action, and carrying on and
-    // off. Shows the action playing and what it holds.
+    // Play-mode buttons for DevelopmentActionScript's actions, and what a held action is holding.
     [CustomEditor(typeof(DevelopmentActionScript))]
     public class DevelopmentActionScriptEditor : UnityEditor.Editor
     {
@@ -19,32 +18,24 @@ namespace Development.Editor
 
             EditorGUI.BeginDisabledGroup(!Application.isPlaying);
 
-            var heldActions = actions.HeldActions;
-            if (heldActions != null)
-            {
-                EditorGUI.BeginDisabledGroup(actions.Current != null);
+            EditorGUI.BeginDisabledGroup(actions.Current != null);
 
-                for (var i = 0; i < heldActions.Length; i++)
-                {
-                    if (GUILayout.Button($"{heldActions[i].Name} (held{(heldActions[i].UseGravity ? "" : ", no gravity")})"))
-                        actions.PerformHeldAction(i);
-                }
+            if (GUILayout.Button("Backflip (held, no gravity)"))
+                actions.Backflip();
 
-                EditorGUI.EndDisabledGroup();
-            }
+            if (GUILayout.Button("Dodge (held)"))
+                actions.Dodge();
 
-            var upperBodyTriggers = actions.UpperBodyTriggers;
-            if (upperBodyTriggers != null)
-            {
-                for (var i = 0; i < upperBodyTriggers.Length; i++)
-                {
-                    if (GUILayout.Button($"{upperBodyTriggers[i]} (upper body)"))
-                        actions.PerformUpperBodyAction(i);
-                }
-            }
+            if (GUILayout.Button("Kick (held)"))
+                actions.Kick();
+
+            EditorGUI.EndDisabledGroup();
+
+            if (GUILayout.Button("Wave (upper body)"))
+                actions.Wave();
 
             var isCarrying = Application.isPlaying && actions.IsCarrying;
-            if (GUILayout.Button(isCarrying ? "Stop Carrying" : "Carry"))
+            if (GUILayout.Button(isCarrying ? "Stop Carrying (upper body)" : "Carry (upper body)"))
                 actions.SetCarrying(!isCarrying);
 
             EditorGUI.EndDisabledGroup();
@@ -56,8 +47,8 @@ namespace Development.Editor
             EditorGUILayout.HelpBox(
                 actions.Current == null
                     ? "No held action playing."
-                    : $"Playing '{actions.Current.Name}'. Holding Locomotion: {actions.Hold != null}. " +
-                      $"Pausing Destination: {actions.Pause != null}.",
+                    : $"Playing '{actions.Current}'. Holding Locomotion: {actions.IsHoldingLocomotion}. " +
+                      $"Pausing Destination: {actions.IsPausingDestination}.",
                 MessageType.None);
         }
 
