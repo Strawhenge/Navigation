@@ -16,11 +16,11 @@ namespace Development
     [RequireComponent(typeof(Animator))]
     public class DevelopmentActionScript : MonoBehaviour
     {
-        const string BackflipTrigger = "Action Backflip";
-        const string DodgeTrigger = "Action Dodge";
-        const string KickTrigger = "Action Kick";
-        const string WaveTrigger = "Action Wave";
-        const string CarryParameter = "Action Carry";
+        static readonly int BackflipTrigger = Animator.StringToHash("Action Backflip");
+        static readonly int DodgeTrigger = Animator.StringToHash("Action Dodge");
+        static readonly int KickTrigger = Animator.StringToHash("Action Kick");
+        static readonly int WaveTrigger = Animator.StringToHash("Action Wave");
+        static readonly int CarryParameter = Animator.StringToHash("Action Carry");
 
         [SerializeField] LocomotionScript _locomotion;
 
@@ -60,6 +60,14 @@ namespace Development
             if (Current == null)
                 return;
 
+            // Turned off mid-action (ragdolled, say): its state won't exit, and turning it on again starts it from
+            // its default states, so the action is over.
+            if (!_animator.isActiveAndEnabled)
+            {
+                EndHeldAction();
+                return;
+            }
+
             _elapsed += Time.deltaTime;
             if (_elapsed < _timeout)
                 return;
@@ -85,11 +93,18 @@ namespace Development
         // Called by DevelopmentActionStateMachineBehaviour as a held action's state exits.
         internal void OnHeldActionStateExited() => EndHeldAction();
 
-        void PerformHeldAction(string actionName, string trigger, bool useGravity)
+        void PerformHeldAction(string actionName, int trigger, bool useGravity)
         {
             if (Current != null)
             {
                 Debug.LogWarning($"'{Current}' is still playing.", this);
+                return;
+            }
+
+            // Nothing would play it, or end it.
+            if (!_animator.isActiveAndEnabled)
+            {
+                Debug.LogWarning($"Can't perform '{actionName}': the Animator is off.", this);
                 return;
             }
 
