@@ -139,24 +139,26 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.AreSame(DestinationResult.Arrived, _results[0]);
         }
 
-        // A warp isn't a pause, so Locomotion isn't turned on and off for it.
+        // A warp isn't a pause, so Locomotion isn't turned on and off for it. Only counted while the trip is in
+        // progress: arriving ends it (Deactivated, before the callback), which rightly turns Locomotion on.
         [UnityTest]
         public IEnumerator Warp_mid_trip_does_not_turn_locomotion_on()
         {
             yield return StartMoving();
-            var turnedOn = 0;
+            var turnedOnMidTrip = 0;
             _locomotion.LocomotionController.IsActiveChanged += isActive =>
             {
-                if (isActive)
-                    turnedOn++;
+                if (isActive && _destination.IsActive)
+                    turnedOnMidTrip++;
             };
 
             _destination.Warp(new Vector3(0f, 1f, 5f));
             yield return WaitUntil(() => _results.Count > 0);
 
-            Assert.AreEqual(0, turnedOn, "Locomotion was turned on for a warp.");
+            Assert.AreEqual(0, turnedOnMidTrip, "Locomotion was turned on for a warp.");
             Assert.AreEqual(1, _results.Count, "The trip should be called back once.");
             Assert.AreSame(DestinationResult.Arrived, _results[0]);
+            Assert.IsTrue(_locomotion.enabled, "Locomotion should be back on once the trip has ended.");
         }
 
         IEnumerator StartMoving()
