@@ -11,6 +11,10 @@ namespace Strawhenge.Navigation.Unity.Destination
         [SerializeField] NavMeshAgent _navMeshAgent;
         [SerializeField] NavMeshAgentModesScriptableObject _modes;
 
+        // Optional: on whenever the agent is off (idle, paused, Locomotion driving), so other agents' avoidance still
+        // sees the character. Leave Carve off: a hole under the character breaks its next trip's start.
+        [SerializeField] NavMeshObstacle _navMeshObstacle;
+
         // Optional: without one, the controller logs through a UnityLogger on this GameObject.
         [SerializeField] LoggerScript _logger;
 
@@ -76,7 +80,8 @@ namespace Strawhenge.Navigation.Unity.Destination
             var agent = new Agent(
                 _navMeshAgent,
                 modes,
-                SingleAgentPriorityManager.Instance);
+                SingleAgentPriorityManager.Instance,
+                _navMeshObstacle);
 
             var logger = _loggerOverride;
             if (logger == null)

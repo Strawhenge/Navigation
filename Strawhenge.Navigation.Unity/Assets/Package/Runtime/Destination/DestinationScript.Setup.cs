@@ -13,6 +13,8 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         internal void SetNavMeshAgent(NavMeshAgent navMeshAgent) => _navMeshAgent = navMeshAgent;
 
+        internal void SetNavMeshObstacle(NavMeshObstacle navMeshObstacle) => _navMeshObstacle = navMeshObstacle;
+
         internal void SetModes(INavMeshAgentModes modes) => _modesOverride = modes;
 
         internal void SetSettings(IDestinationSettings settings) => _settingsOverride = settings;
