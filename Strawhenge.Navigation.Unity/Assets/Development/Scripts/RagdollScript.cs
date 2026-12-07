@@ -9,13 +9,11 @@ namespace Development
     // Rigidbody below this object (as the Ragdoll Wizard sets it up), with the colliders on the same
     // GameObjects. While animated, the bodies are kinematic and their colliders are off, so they don't block
     // the CharacterController or get hit by the destination's ledge check. While ragdolled, the root follows the
-    // body, so what's on it (the NavMeshObstacle, the camera's target) stays with the character.
+    // hips, so what's on it (the NavMeshObstacle, the camera's target) stays with the body.
     public class RagdollScript : MonoBehaviour
     {
         const float GroundProbeHeight = 1f;
         const float GroundProbeDistance = 3f;
-        const int GroundProbeBufferSize = 16;
-        const float MinFollowDistance = 0.001f;
 
         [SerializeField] Animator _animator;
 
@@ -31,9 +29,12 @@ namespace Development
 
         readonly List<Rigidbody> _bodies = new();
         readonly List<Collider> _colliders = new();
-        readonly List<Vector3> _bodyPositions = new();
-        readonly List<Quaternion> _bodyRotations = new();
-        readonly RaycastHit[] _groundHits = new RaycastHit[GroundProbeBufferSize];
+
+        // The root's Rigidbody while ragdolled, which moves the root to the hips (see AnchorRoot).
+        Rigidbody _rootBody;
+        bool _isRootBodyAdded;
+        bool _rootWasKinematic;
+        RigidbodyInterpolation _rootInterpolation;
 
         public event Action RagdollChanged;
 
@@ -64,8 +65,8 @@ namespace Development
 
         void FixedUpdate()
         {
-            if (IsRagdolled && _hips != null)
-                FollowBody();
+            if (_rootBody != null)
+                _rootBody.MovePosition(_hips.position);
         }
 
         public void RagdollOn()
@@ -84,6 +85,10 @@ namespace Development
 
             IsRagdolled = true;
             RagdollChanged?.Invoke();
+
+            // After the event, which turns Locomotion off: the Rigidbody motor sets up its body as it stops, and
+            // this changes that setup.
+            AnchorRoot();
         }
 
         // The bones are children of the root and snap back to it when the Animator starts again, so the root
@@ -96,6 +101,7 @@ namespace Development
             var hipsPosition = _hips != null ? _hips.position : transform.position;
 
             SetBodiesActive(false);
+            UnanchorRoot();
 
             transform.position = FindGround(hipsPosition);
 
@@ -106,36 +112,49 @@ namespace Development
             RagdollChanged?.Invoke();
         }
 
-        // Moves the root to the ground below the hips, or to the hips while there's no ground near (a fall), keeping
-        // its rotation. The bones are its children, so moving it would carry the ragdoll along: their poses are put
-        // back afterwards, parents first (the order GetComponentsInChildren lists them), as moving a parent moves its
-        // children. The bodies' own poses are set too, so interpolation doesn't blend from where they were carried.
-        void FollowBody()
+        // As the game does: the root is moved through a kinematic Rigidbody, so physics moves it in its own step
+        // and writes every body's pose back in world space, and the bones aren't dragged along with their parent.
+        // Moving the root's transform from a script instead makes physics teleport the bones to match. The root
+        // goes to the hips rather than the ground below them, so it falls with the body. Interpolated, so the
+        // root (and the camera following it) moves smoothly between physics steps. A root without a Rigidbody
+        // (the CharacterController character) is given one until the ragdoll ends.
+        void AnchorRoot()
         {
-            var hipsPosition = _hips.position;
-            var target = TryFindGround(hipsPosition, out var ground) ? ground : hipsPosition;
-
-            if ((target - transform.position).sqrMagnitude < MinFollowDistance * MinFollowDistance)
+            if (_hips == null)
                 return;
 
-            _bodyPositions.Clear();
-            _bodyRotations.Clear();
+            _rootBody = GetComponent<Rigidbody>();
+            _isRootBodyAdded = _rootBody == null;
 
-            foreach (var body in _bodies)
+            if (_isRootBodyAdded)
             {
-                _bodyPositions.Add(body.position);
-                _bodyRotations.Add(body.rotation);
+                _rootBody = gameObject.AddComponent<Rigidbody>();
+                _rootBody.useGravity = false;
             }
 
-            transform.position = target;
+            _rootWasKinematic = _rootBody.isKinematic;
+            _rootInterpolation = _rootBody.interpolation;
 
-            for (var i = 0; i < _bodies.Count; i++)
+            _rootBody.isKinematic = true;
+            _rootBody.interpolation = RigidbodyInterpolation.Interpolate;
+        }
+
+        void UnanchorRoot()
+        {
+            if (_rootBody == null)
+                return;
+
+            if (_isRootBodyAdded)
             {
-                var body = _bodies[i];
-                body.transform.SetPositionAndRotation(_bodyPositions[i], _bodyRotations[i]);
-                body.position = _bodyPositions[i];
-                body.rotation = _bodyRotations[i];
+                Destroy(_rootBody);
             }
+            else
+            {
+                _rootBody.interpolation = _rootInterpolation;
+                _rootBody.isKinematic = _rootWasKinematic;
+            }
+
+            _rootBody = null;
         }
 
         void SetBodiesActive(bool active)
@@ -147,38 +166,20 @@ namespace Development
                 collider.enabled = active;
         }
 
-        Vector3 FindGround(Vector3 position) =>
-            TryFindGround(position, out var ground) ? ground : position;
-
-        // The nearest hit below that isn't part of the character: while ragdolled its colliders are on, and the
-        // probe would otherwise land on its own legs.
-        bool TryFindGround(Vector3 position, out Vector3 ground)
+        // The ragdoll's colliders are already off, so the probe can't hit the character.
+        Vector3 FindGround(Vector3 position)
         {
             var origin = position + (Vector3.up * GroundProbeHeight);
 
-            var count = Physics.RaycastNonAlloc(
+            return Physics.Raycast(
                 origin,
                 Vector3.down,
-                _groundHits,
+                out var hit,
                 GroundProbeHeight + GroundProbeDistance,
                 _groundLayers,
-                QueryTriggerInteraction.Ignore);
-
-            var nearest = float.MaxValue;
-            ground = position;
-
-            for (var i = 0; i < count; i++)
-            {
-                var hit = _groundHits[i];
-
-                if (hit.distance >= nearest || hit.transform.IsChildOf(transform))
-                    continue;
-
-                nearest = hit.distance;
-                ground = hit.point;
-            }
-
-            return nearest < float.MaxValue;
+                QueryTriggerInteraction.Ignore)
+                ? hit.point
+                : position;
         }
 
         void ResolveHips()
