@@ -191,6 +191,12 @@ namespace Strawhenge.Navigation.Unity
         // goes. LocomotionToggleScript holds Destination paused while it's true, so a trip resumes once landed.
         public bool IsAirborne => _isActive && (_isJumping || _isFalling);
 
+        // Whether the motor finds ground under the character right now: as of its last move, or by a check of its own
+        // once something else has moved the character (a held action's root motion). Unlike IsAirborne, it turns
+        // false as soon as the character leaves the ground, and it still tells while held without gravity, when the
+        // character doesn't fall (landing an action off a ledge, say). False while locomotion is off.
+        public bool IsGrounded => _isActive && _motor.IsGrounded;
+
         // The same threshold GetVelocity has always used for following the input rather than the facing.
         bool HasMoveInput => _input.sqrMagnitude > 0.01f;
 
