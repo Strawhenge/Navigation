@@ -1489,6 +1489,7 @@ GameObject:
   - component: {fileID: 8094545601140302133}
   - component: {fileID: 1465104553880671714}
   - component: {fileID: 1898431019005548905}
+  - component: {fileID: 6904549214933735334}
   m_Layer: 0
   m_Name: Y Bot (Base)
   m_TagString: Untagged
@@ -1649,6 +1650,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _navMeshAgent: {fileID: 4096637538250244153}
   _modes: {fileID: 11400000, guid: 2e7b8373be68e3047a481495ae9b726b, type: 2}
+  _navMeshObstacle: {fileID: 6904549214933735334}
   _logger: {fileID: 0}
   _settings:
     _serialized:
@@ -1814,11 +1816,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _locomotion: {fileID: 4096637538250244148}
   _destination: {fileID: 4096637538250244152}
-  _heldActions: []
-  _upperBodyTriggers: []
-  _carryParameter: Action Carry
   _timeout: 5
-  _logger: {fileID: 0}
+--- !u!208 &6904549214933735334
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3716031054509742735}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.2, y: 1, z: 0.2}
+  m_MoveThreshold: 0.1
+  m_Carve: 0
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 1, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1 &4246800975019970558
 GameObject:
   m_ObjectHideFlags: 0

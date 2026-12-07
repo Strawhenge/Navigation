@@ -2,6 +2,7 @@
 using System.Text;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Strawhenge.Navigation.Unity.Editor
 {
@@ -24,6 +25,8 @@ namespace Strawhenge.Navigation.Unity.Editor
         public override void OnInspectorGUI()
         {
             base.OnInspectorGUI();
+
+            DrawObstacleWarnings();
 
             EditorGUILayout.Separator();
             EditorGUILayout.LabelField("Destination Controller", EditorStyles.boldLabel);
@@ -78,6 +81,34 @@ namespace Strawhenge.Navigation.Unity.Editor
             {
                 EditorGUILayout.Separator();
                 EditorGUILayout.HelpBox(_info, MessageType.Info);
+            }
+        }
+
+        // The obstacle stands in for the agent while it's off, so it mustn't carve: the character would stand in its
+        // own hole when its next trip starts. Unity also warns when the two start out active on one GameObject.
+        void DrawObstacleWarnings()
+        {
+            if (serializedObject.FindProperty("_navMeshObstacle").objectReferenceValue is not NavMeshObstacle obstacle)
+                return;
+
+            if (obstacle.carving)
+            {
+                EditorGUILayout.HelpBox(
+                    "The NavMesh Obstacle has Carve on. Turn it off: a hole under the character stops its next " +
+                    "trip from starting where it stands.",
+                    MessageType.Warning);
+            }
+
+            if (Application.isPlaying ||
+                serializedObject.FindProperty("_navMeshAgent").objectReferenceValue is not NavMeshAgent agent)
+                return;
+
+            if (agent.enabled && obstacle.enabled && agent.gameObject == obstacle.gameObject)
+            {
+                EditorGUILayout.HelpBox(
+                    "The NavMesh Agent and NavMesh Obstacle are both enabled, which Unity warns about when the " +
+                    "scene loads. Start with the agent disabled: trips enable it.",
+                    MessageType.Warning);
             }
         }
 
