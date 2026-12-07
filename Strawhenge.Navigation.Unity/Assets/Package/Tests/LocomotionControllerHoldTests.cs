@@ -6,7 +6,8 @@ using Strawhenge.Common.Unity.Serialization;
 namespace Strawhenge.Navigation.Unity.Tests
 {
     // LocomotionController.Hold, on a FakeMotor: while held, something else moves the character and locomotion
-    // leaves it alone. These hold without gravity, where locomotion doesn't move the character at all.
+    // leaves it alone, apart from gravity. Most of these hold without gravity, where locomotion doesn't move the
+    // character at all; those at the end hold with it.
     public class LocomotionControllerHoldTests
     {
         const int PivotId = 3;
@@ -30,7 +31,15 @@ namespace Strawhenge.Navigation.Unity.Tests
             harness.StepFor(0.5f);
 
             Assert.AreEqual(heldAt, harness.Motor.Position, "The held character moved.");
-            Assert.AreEqual(moves, harness.Motor.Moves.Count, "Locomotion moved the held character.");
+            Assert.Greater(harness.Motor.Moves.Count, moves, "The motor should still be told about held steps.");
+
+            for (var i = moves; i < harness.Motor.Moves.Count; i++)
+            {
+                var move = harness.Motor.Moves[i];
+                Assert.IsTrue(move.IsHeld, "Every step while held should say so.");
+                Assert.IsFalse(move.HeldWithGravity);
+                Assert.AreEqual(Vector3.zero, move.Velocity, "Locomotion asked the held character to move.");
+            }
         }
 
         [Test]
@@ -243,6 +252,104 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             Assert.IsTrue(harness.Controller.IsHeld);
             Assert.AreEqual(Vector3.zero, harness.Motor.Position, "The held character moved.");
+        }
+
+        [Test]
+        public void Held_with_gravity_falls_straight_down()
+        {
+            var harness = new LocomotionControllerHarness();
+            harness.Step();
+            harness.Controller.Move(Vector3.forward);
+            harness.Controller.Hold();
+            harness.Motor.GroundHeight = -5f;
+            var moves = harness.Motor.Moves.Count;
+
+            Assert.IsTrue(harness.StepUntil(() => harness.Motor.IsGrounded && harness.Motor.Position.y < -4f),
+                "The held character should fall to the lower ground.");
+
+            Assert.AreEqual(0f, harness.Motor.Position.x, 0.001f, "The held character moved sideways.");
+            Assert.AreEqual(0f, harness.Motor.Position.z, 0.001f, "The held character moved sideways.");
+
+            for (var i = moves; i < harness.Motor.Moves.Count; i++)
+            {
+                var move = harness.Motor.Moves[i];
+                Assert.IsTrue(move.IsHeld && move.HeldWithGravity, "Every step should be held with gravity.");
+                Assert.AreEqual(0f, new Vector2(move.Velocity.x, move.Velocity.z).magnitude, 0.001f);
+            }
+        }
+
+        [Test]
+        public void Held_with_gravity_stays_on_the_ground()
+        {
+            var harness = new LocomotionControllerHarness();
+            harness.Step();
+            harness.Controller.Hold();
+
+            harness.StepFor(0.5f);
+
+            Assert.IsTrue(harness.Motor.IsGrounded);
+            Assert.AreEqual(0f, harness.Motor.Position.y, 0.001f);
+        }
+
+        // Fall_ends_and_a_landing_is_requested_when_a_profile_matches (LocomotionControllerFallTests) is the
+        // baseline: the same fall requests its landing when not held.
+        [Test]
+        public void Held_with_gravity_raises_fall_events_but_requests_no_landing()
+        {
+            var harness = new LocomotionControllerHarness(new FakeLocomotionSettings
+            {
+                FallDistance = 1f,
+                FallLandings = new ILandingProfile[] { new FakeLandingProfile(LandingId, Any, Any) }
+            });
+            var fallBegan = false;
+            var fallEnded = false;
+            var landingRequested = false;
+            harness.Controller.FallBegan += () => fallBegan = true;
+            harness.Controller.FallEnded += () => fallEnded = true;
+            harness.Controller.LandingRequested += _ => landingRequested = true;
+            harness.Step();
+            harness.Controller.Hold();
+
+            harness.Motor.GroundHeight = -3f;
+            Assert.IsTrue(harness.StepUntil(() => fallEnded), "The fall should end on landing.");
+
+            Assert.IsTrue(fallBegan, "The fall should begin.");
+            Assert.IsFalse(landingRequested, "No landing should be requested while held.");
+        }
+
+        [Test]
+        public void Velocity_reads_zero_while_held_and_falling()
+        {
+            var harness = new LocomotionControllerHarness();
+            harness.Step();
+            harness.Controller.Hold();
+            harness.Motor.GroundHeight = -100f;
+
+            harness.StepFor(0.5f);
+
+            Assert.Less(harness.Motor.Position.y, -0.5f, "Setup failed: the held character never fell.");
+            Assert.AreEqual(Vector3.zero, harness.Controller.CurrentVelocity);
+        }
+
+        [Test]
+        public void Hold_without_gravity_taken_mid_fall_ends_the_fall_and_stops_it()
+        {
+            var harness = new LocomotionControllerHarness(new FakeLocomotionSettings { FallDistance = 1f });
+            var fallBegan = false;
+            var fallEnded = 0;
+            harness.Controller.FallBegan += () => fallBegan = true;
+            harness.Controller.FallEnded += () => fallEnded++;
+            harness.Step();
+            harness.Controller.Hold();
+            harness.Motor.GroundHeight = -100f;
+            Assert.IsTrue(harness.StepUntil(() => fallBegan), "Setup failed: the held character never fell.");
+
+            harness.Controller.Hold(useGravity: false);
+            var stoppedAt = harness.Motor.Position;
+            harness.StepFor(0.5f);
+
+            Assert.AreEqual(1, fallEnded, "The fall should end once.");
+            Assert.AreEqual(stoppedAt, harness.Motor.Position, "Nothing should move the character down any more.");
         }
 
         // From the ground at 10 m, moved down to 5 m in the air above ground at 4 m, then released (or, without a

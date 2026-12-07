@@ -295,7 +295,8 @@ namespace Strawhenge.Navigation.Unity
 
         // Holds locomotion until the handle is released, and any other holds too: something else moves and turns
         // the character meanwhile (an emote or attack, say), and locomotion stays on (its motor too, so the
-        // character still collides) but doesn't move or turn it, and ignores input, jumps and facing. Several
+        // character still collides) but doesn't move it sideways or turn it, and ignores input, jumps and facing.
+        // With gravity it still moves it down: falls raise FallBegan / FallEnded, but request no landings. Several
         // systems can each hold it. The first hold cancels anything waiting on the Animator (PivotCancelled /
         // LandingCancelled / JumpTriggerCancelled), and CurrentVelocity reads zero. With useGravity false (any hold
         // can turn gravity off) whatever moves the character owns its height too, so a jump or fall in progress
@@ -426,9 +427,9 @@ namespace Strawhenge.Navigation.Unity
             // demand does that once).
             _isGrounded = _motor.IsGrounded;
 
-            // Something else moves the character (see Hold).
+                // Something else moves the character (see Hold).
             if (IsHeld)
-                return LocomotionStep.Stationary(_motor.Rotation);
+                return BeginHeldStep(deltaTime);
 
             HandleAnimatorWaitTimeouts(deltaTime);
             HandleFalling(deltaTime);
@@ -450,12 +451,30 @@ namespace Strawhenge.Navigation.Unity
             return LocomotionStep.Moving(GetVelocity(rotation, isAirborne), rotation, jumpStarted);
         }
 
+        // Held (see Hold): something else moves and turns the character. With gravity, locomotion still moves it
+        // down: falls raise FallBegan / FallEnded, but no landings are requested (Land). Without, it doesn't move
+        // it at all. Either way the motor is told (LocomotionStep.IsHeld), every step.
+        LocomotionStep BeginHeldStep(float deltaTime)
+        {
+            var useGravity = _gravityOffHoldCount == 0;
+
+            if (useGravity)
+            {
+                HandleFalling(deltaTime);
+                CalculateVerticalSpeed(deltaTime);
+            }
+
+            _isAwaitingEndStep = true;
+            return LocomotionStep.Held(_verticalSpeed, _motor.Rotation, useGravity);
+        }
+
         void EndStep(MotorMoveResult result)
         {
             if (!_isAwaitingEndStep) return;
             _isAwaitingEndStep = false;
 
-            _velocity = _motor.Velocity;
+            // Held, whatever moves the character owns its velocity: the animation sync sees none.
+            _velocity = IsHeld ? Vector3.zero : _motor.Velocity;
             ManageCollisions(result);
         }
 
@@ -1196,6 +1215,10 @@ namespace Strawhenge.Navigation.Unity
 
         void Land(int landId)
         {
+            // Whatever holds locomotion is playing its own animation.
+            if (IsHeld)
+                return;
+
             _isLanding = true;
             _landingId = landId;
             _landingWaitTime = 0f;
