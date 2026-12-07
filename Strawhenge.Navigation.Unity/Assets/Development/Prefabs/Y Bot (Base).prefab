@@ -1488,6 +1488,7 @@ GameObject:
   - component: {fileID: 2630842745138120503}
   - component: {fileID: 8094545601140302133}
   - component: {fileID: 1465104553880671714}
+  - component: {fileID: 1898431019005548905}
   m_Layer: 0
   m_Name: Y Bot (Base)
   m_TagString: Untagged
@@ -1798,6 +1799,25 @@ MonoBehaviour:
   _locomotion: {fileID: 4096637538250244148}
   _destination: {fileID: 4096637538250244152}
   _deadZone: 0.5
+  _logger: {fileID: 0}
+--- !u!114 &1898431019005548905
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3716031054509742735}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44773eb2f252ab343a4b04f652a06fb9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _locomotion: {fileID: 4096637538250244148}
+  _destination: {fileID: 4096637538250244152}
+  _heldActions: []
+  _upperBodyTriggers: []
+  _carryParameter: Action Carry
+  _timeout: 5
   _logger: {fileID: 0}
 --- !u!1 &4246800975019970558
 GameObject:
