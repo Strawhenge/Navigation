@@ -13,15 +13,25 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         readonly INavMeshAgentModes _agentModes;
         readonly AgentPriorityManager _priorityManager;
+        readonly NavMeshObstacle _obstacle;
         bool _hasPriority;
         bool _isSuspended;
 
-        public Agent(NavMeshAgent agent, INavMeshAgentModes agentModes, AgentPriorityManager priorityManager)
+        // The obstacle (optional) stands in for the agent while it's disabled, so other agents' avoidance still
+        // sees the character: it's on whenever the agent is off, and off whenever the agent is on.
+        public Agent(
+            NavMeshAgent agent,
+            INavMeshAgentModes agentModes,
+            AgentPriorityManager priorityManager,
+            NavMeshObstacle obstacle = null)
         {
             _agentModes = agentModes;
             _priorityManager = priorityManager;
+            _obstacle = obstacle;
 
             NavMeshAgent = agent;
+
+            SetObstacleEnabled(!agent.enabled);
         }
 
         public NavMeshAgent NavMeshAgent { get; }
@@ -31,7 +41,7 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         public void Enable(bool leisurely)
         {
-            NavMeshAgent.enabled = true;
+            SetAgentEnabled(true);
 
             ReservePriority(leisurely);
 
@@ -41,7 +51,7 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         public void Disable()
         {
-            NavMeshAgent.enabled = false;
+            SetAgentEnabled(false);
             _isSuspended = false;
 
             if (!_hasPriority)
@@ -60,7 +70,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             if (!NavMeshAgent.enabled)
                 return;
 
-            NavMeshAgent.enabled = false;
+            SetAgentEnabled(false);
             _isSuspended = true;
 
             if (!_hasPriority)
@@ -79,7 +89,7 @@ namespace Strawhenge.Navigation.Unity.Destination
                 return;
 
             _isSuspended = false;
-            NavMeshAgent.enabled = true;
+            SetAgentEnabled(true);
 
             // Area costs aren't saved with the agent, so they're applied again rather than trusted to
             // survive the disable.
@@ -87,6 +97,28 @@ namespace Strawhenge.Navigation.Unity.Destination
 
             if (!_hasPriority)
                 ReservePriority(IsLeisurely);
+        }
+
+        // The only place the agent is turned on or off. Unity warns when an agent and an obstacle are both active
+        // on one GameObject, so the one turning off goes first.
+        void SetAgentEnabled(bool enabled)
+        {
+            if (enabled)
+            {
+                SetObstacleEnabled(false);
+                NavMeshAgent.enabled = true;
+            }
+            else
+            {
+                NavMeshAgent.enabled = false;
+                SetObstacleEnabled(true);
+            }
+        }
+
+        void SetObstacleEnabled(bool enabled)
+        {
+            if (_obstacle != null)
+                _obstacle.enabled = enabled;
         }
 
         void ReservePriority(bool leisurely)
