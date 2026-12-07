@@ -10,7 +10,8 @@ namespace Development
     // root motion on and fires its trigger, and gives all three back when its Animator state exits
     // (DevelopmentActionStateMachineBehaviour on each held action's state). Backflip's root motion moves the
     // character up and down itself, so it holds without gravity. Upper body actions (Wave, Carry) only drive the
-    // Animator, to see the movement systems with the upper body doing something else.
+    // Animator, to see the movement systems with the upper body doing something else. A backflip off a ledge
+    // ragdolls the character when its feet would touch down (OnBackflipLanded, from an animation event).
     //
     // Goes on the Animator's GameObject. The inspector has play-mode buttons.
     [RequireComponent(typeof(Animator))]
@@ -26,6 +27,9 @@ namespace Development
 
         [Tooltip("Optional: without one, trips aren't paused.")]
         [SerializeField] DestinationScript _destination;
+
+        [Tooltip("Optional: without one, a backflip off a ledge doesn't ragdoll.")]
+        [SerializeField] RagdollScript _ragdoll;
 
         [Tooltip("A held action whose state never exits (no behaviour on it) is given up after this long " +
                  "(seconds), so it can't hold the character for good.")]
@@ -53,6 +57,9 @@ namespace Development
 
             if (_destination == null)
                 _destination = GetComponentInParent<DestinationScript>();
+
+            if (_ragdoll == null)
+                _ragdoll = GetComponentInParent<RagdollScript>();
         }
 
         void Update()
@@ -89,6 +96,26 @@ namespace Development
         public void Wave() => _animator.SetTrigger(WaveTrigger);
 
         public void SetCarrying(bool carrying) => _animator.SetBool(CarryParameter, carrying);
+
+        // An animation event on the Backflip clip, where the feet touch down. Held without gravity, the character
+        // doesn't fall, so off a ledge it lands in mid-air: with no ground under it, it ragdolls. Only while a
+        // backflip is playing, as the event also fires while the clip blends out or is previewed.
+        public void OnBackflipLanded()
+        {
+            if (Current != nameof(Backflip) || _locomotion.LocomotionController.IsGrounded)
+                return;
+
+            if (_ragdoll == null)
+            {
+                Debug.LogWarning("Backflip landed off the ground, but there's no ragdoll to turn on.", this);
+                return;
+            }
+
+            _ragdoll.RagdollOn();
+
+            // The Animator is off now, so its state won't exit.
+            EndHeldAction();
+        }
 
         // Called by DevelopmentActionStateMachineBehaviour as a held action's state exits.
         internal void OnHeldActionStateExited() => EndHeldAction();
