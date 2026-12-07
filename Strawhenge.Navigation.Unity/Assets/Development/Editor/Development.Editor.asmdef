@@ -2,7 +2,8 @@
     "name": "Development.Editor",
     "rootNamespace": "Development.Editor",
     "references": [
-        "GUID:6485dd6017c94e648ad529e1d76bdcae"
+        "GUID:6485dd6017c94e648ad529e1d76bdcae",
+        "GUID:51a048c062397fb4a9b7fd901d625132"
     ],
     "includePlatforms": [
         "Editor"

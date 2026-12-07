@@ -1,7 +1,5 @@
-using Strawhenge.Common.Unity;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using ILogger = Strawhenge.Common.Logging.ILogger;
 
 namespace Development
 {
@@ -43,9 +41,6 @@ namespace Development
 
         [Header("Cursor")]
         [SerializeField] bool _lockCursor = true;
-
-        // Optional: without one, warnings go through a UnityLogger on this GameObject.
-        [SerializeField] LoggerScript _logger;
 
         readonly RaycastHit[] _hits = new RaycastHit[MaxCollisionHits];
 
@@ -105,7 +100,7 @@ namespace Development
         {
             if (_target == null)
             {
-                GetLogger().LogWarning("Camera has no target.");
+                Debug.LogWarning("Camera has no target.", this);
                 enabled = false;
                 return;
             }
@@ -216,8 +211,6 @@ namespace Development
         }
 
         Vector3 GetTargetPivot() => _target.position + Vector3.up * _pivotHeight;
-
-        ILogger GetLogger() => _logger != null ? _logger.Logger : new UnityLogger(gameObject);
 
         static float NormalizeAngle(float angle) => angle > 180f ? angle - 360f : angle;
 
