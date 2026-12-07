@@ -185,6 +185,7 @@ Follow the existing style. The ReSharper settings are in `Strawhenge.Navigation.
 - Don't edit `Library/`, `Temp/`, `Logs/`, `obj/`, `UserSettings/` or the generated `*.csproj`/`*.sln` files. They're regenerated (and git-ignored).
 - Hand-edit YAML assets (`.unity`, `.controller`, `.asset`) only when you have to, and keep the change minimal.
 - Nothing can be compiled or run outside the Unity Editor here. After a change, ask the user to let Unity recompile, check the Console and run the tests (see Testing). For manual checks, use `Assets/Development/Scenes/Main.unity`. The `DestinationScript` inspector has play-mode buttons (GoToExactly / GoToApproximately / IsLocationAccessible / Cancel), and the `LocomotionScript` inspector shows its controller's private fields live. The `WarpScript` inspector has play-mode Warp buttons, and the `FacingScript` inspector has play-mode buttons to set and clear facing targets. The `RagdollScript` inspector has Ragdoll On / Off buttons, and `DevelopmentDestinationPauseScript` a Paused checkbox, for testing pauses; the `DestinationScript` inspector shows the pauses held.
+- Development scripts log with `Debug.Log*` directly: no `LoggerScript` fields or `UnityLogger` there (the `ILogger` rule is for package code).
 - Package code must not reference anything in `Assets/Development`. Dependencies flow Development → Package only.
 
 ### Dev scene test actions

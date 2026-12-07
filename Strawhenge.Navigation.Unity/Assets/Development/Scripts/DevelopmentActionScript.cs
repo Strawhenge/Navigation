@@ -1,9 +1,7 @@
-using Strawhenge.Common.Unity;
 using Strawhenge.Common.Unity.Helpers;
 using Strawhenge.Navigation.Unity;
 using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
-using ILogger = Strawhenge.Common.Logging.ILogger;
 
 namespace Development
 {
@@ -34,7 +32,6 @@ namespace Development
         [SerializeField] float _timeout = 5f;
 
         Animator _animator;
-        ILogger _log;
         LocomotionHold _hold;
         DestinationPause _pause;
         float _elapsed;
@@ -51,7 +48,6 @@ namespace Development
         void Awake()
         {
             _animator = GetComponent<Animator>();
-            _log = new UnityLogger(gameObject);
 
             ComponentRefHelper.EnsureRootHierarchyComponent(ref _locomotion, nameof(_locomotion), this);
 
@@ -68,8 +64,8 @@ namespace Development
             if (_elapsed < _timeout)
                 return;
 
-            _log.LogWarning($"'{Current}' didn't end within {_timeout} s - giving it up. " +
-                            $"Is {nameof(DevelopmentActionStateMachineBehaviour)} on its state?");
+            Debug.LogWarning($"'{Current}' didn't end within {_timeout} s - giving it up. " +
+                             $"Is {nameof(DevelopmentActionStateMachineBehaviour)} on its state?", this);
             EndHeldAction();
         }
 
@@ -93,7 +89,7 @@ namespace Development
         {
             if (Current != null)
             {
-                _log.LogWarning($"'{Current}' is still playing.");
+                Debug.LogWarning($"'{Current}' is still playing.", this);
                 return;
             }
 

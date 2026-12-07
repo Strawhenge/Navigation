@@ -1,4 +1,3 @@
-using Strawhenge.Common.Unity;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -101,7 +100,7 @@ namespace Development
         {
             if (_target == null)
             {
-                new UnityLogger(gameObject).LogWarning("Camera has no target.");
+                Debug.LogWarning("Camera has no target.", this);
                 enabled = false;
                 return;
             }

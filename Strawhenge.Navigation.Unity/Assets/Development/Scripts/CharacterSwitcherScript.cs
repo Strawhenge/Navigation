@@ -1,4 +1,3 @@
-using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -27,7 +26,7 @@ namespace Development
 
             if (_characters == null || _characters.Length == 0)
             {
-                new UnityLogger(gameObject).LogWarning($"No '{nameof(_characters)}' to switch between.");
+                Debug.LogWarning($"No '{nameof(_characters)}' to switch between.", this);
                 enabled = false;
                 return;
             }
