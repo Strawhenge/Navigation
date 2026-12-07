@@ -33,9 +33,6 @@ namespace Development
                  "(seconds), so it can't hold the character for good.")]
         [SerializeField] float _timeout = 5f;
 
-        // Optional: without one, warnings go through a UnityLogger on this GameObject.
-        [SerializeField] LoggerScript _logger;
-
         Animator _animator;
         ILogger _log;
         LocomotionHold _hold;
@@ -54,7 +51,7 @@ namespace Development
         void Awake()
         {
             _animator = GetComponent<Animator>();
-            _log = _logger != null ? _logger.Logger : new UnityLogger(gameObject);
+            _log = new UnityLogger(gameObject);
 
             ComponentRefHelper.EnsureRootHierarchyComponent(ref _locomotion, nameof(_locomotion), this);
 
