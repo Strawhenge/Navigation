@@ -461,7 +461,7 @@ namespace Strawhenge.Navigation.Unity
             _pendingLandingTime = 0f;
         }
 
-        // The movement source no longer wants the pivot (e.g. the character can't navigate, or it timed out).
+        // The movement source no longer wants the pivot (e.g. its trip was paused, or it timed out).
         // Undo what was set on the Animator for it, including root motion if the animation has started.
         void OnPivotCancelled()
         {

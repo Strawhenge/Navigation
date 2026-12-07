@@ -11,12 +11,12 @@ using Strawhenge.Common.Unity.Serialization;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
-    // When the character can't navigate (e.g. it's ragdolled), a phase that can't otherwise be interrupted is
+    // When a trip is paused (e.g. the character is ragdolled), a phase that can't otherwise be interrupted is
     // abandoned straight away rather than finished: the Animator won't play a pivot or landing for a ragdoll,
     // and a jump or drop would keep moving the character by hand. These use a pivot, the one such phase a
     // NavMesh built in code can reach; jumps and drops go through the same code in DestinationController.
     // Pivots used to keep the agent enabled until AnimatorWaitTimeout, then log a false timeout warning.
-    public class DestinationContextPivotTests
+    public class DestinationPausePivotTests
     {
         const int StationaryPivotId = 1;
         const float Speed = 3f;
@@ -33,7 +33,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
         NavMeshDataInstance _navMesh;
         NavMeshAgent _navMeshAgent;
-        FakeDestinationContext _context;
+        DestinationPause _pause;
         DestinationController _controller;
         FakeLogger _logger;
         int _deactivatedCount;
@@ -62,12 +62,11 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [UnityTest]
-        public IEnumerator Pivot_is_abandoned_when_the_character_cannot_navigate()
+        public IEnumerator Pivot_is_abandoned_when_the_trip_is_paused()
         {
             yield return StartPivot();
 
-            _context.CanNavigate = false;
-            _controller.Update(Time.deltaTime);
+            _pause = _controller.Pause();
 
             Assert.IsFalse(_navMeshAgent.enabled, "The agent should be disabled as soon as the pause starts.");
             Assert.IsTrue(_controller.IsActive, "The trip should still be active while paused.");
@@ -79,8 +78,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             yield return StartPivot();
 
-            _context.CanNavigate = false;
-            _controller.Update(Time.deltaTime);
+            _pause = _controller.Pause();
 
             Assert.AreEqual(1, _pivotCancelledCount, "The abandoned pivot should be cancelled once.");
         }
@@ -93,8 +91,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             _controller.Cancel();
             Assume(_controller.IsActive, "the controller should stay active while a cancelled pivot plays");
 
-            _context.CanNavigate = false;
-            _controller.Update(Time.deltaTime);
+            _pause = _controller.Pause();
 
             Assert.AreEqual(1, _pivotCancelledCount, "The abandoned pivot should be cancelled once.");
         }
@@ -105,37 +102,35 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             yield return StartPivot();
 
-            _context.CanNavigate = false;
-            _controller.Update(Time.deltaTime);
+            _pause = _controller.Pause();
 
             _controller.CompletePivot();
             _controller.Update(Time.deltaTime);
 
-            Assert.IsFalse(_navMeshAgent.enabled, "The trip should stay paused while the character can't navigate.");
+            Assert.IsFalse(_navMeshAgent.enabled, "The trip should stay paused.");
             CollectionAssert.IsEmpty(_results, "The trip shouldn't be called back.");
         }
 
         // DestinationPivotTests shows this warning is logged for a pivot nobody completes.
         [UnityTest]
-        public IEnumerator No_pivot_timeout_warning_while_the_character_cannot_navigate()
+        public IEnumerator No_pivot_timeout_warning_while_paused()
         {
             yield return StartPivot();
 
-            _context.CanNavigate = false;
+            _pause = _controller.Pause();
             yield return Tick(AnimatorWaitTimeout * 3);
 
-            Assert.IsEmpty(_logger.Warnings, "Nothing should time out while the character can't navigate.");
+            Assert.IsEmpty(_logger.Warnings, "Nothing should time out while paused.");
         }
 
         [UnityTest]
-        public IEnumerator Trip_restarts_with_its_pivot_and_arrives_once_the_character_can_navigate()
+        public IEnumerator Trip_restarts_with_its_pivot_and_arrives_once_the_pause_is_released()
         {
             yield return StartPivot();
 
-            _context.CanNavigate = false;
-            _controller.Update(Time.deltaTime);
+            _pause = _controller.Pause();
 
-            _context.CanNavigate = true;
+            _pause.Release();
             yield return TickUntil(() => _pivotIds.Count > 1);
 
             CollectionAssert.AreEqual(
@@ -158,15 +153,14 @@ namespace Strawhenge.Navigation.Unity.Tests
 
         // Its request has already been called back, so there's nothing to carry on with afterwards.
         [UnityTest]
-        public IEnumerator Cancelled_pivot_stops_the_controller_when_the_character_cannot_navigate()
+        public IEnumerator Cancelled_pivot_stops_the_controller_when_paused()
         {
             yield return StartPivot();
 
             _controller.Cancel();
             Assume(_controller.IsActive, "the controller should stay active while a cancelled pivot plays");
 
-            _context.CanNavigate = false;
-            _controller.Update(Time.deltaTime);
+            _pause = _controller.Pause();
 
             Assert.IsFalse(_controller.IsActive, "The controller should stop.");
             Assert.AreEqual(1, _deactivatedCount, "Deactivated should be raised once.");
@@ -176,10 +170,10 @@ namespace Strawhenge.Navigation.Unity.Tests
                 _results,
                 "The cancelled request shouldn't be called back again.");
 
-            _context.CanNavigate = true;
+            _pause.Release();
             yield return Tick(AnimatorWaitTimeout * 3);
 
-            Assert.IsFalse(_controller.IsActive, "Nothing should restart once the character can navigate.");
+            Assert.IsFalse(_controller.IsActive, "Nothing should restart once the pause is released.");
         }
 
         IEnumerator StartPivot()
@@ -228,9 +222,8 @@ namespace Strawhenge.Navigation.Unity.Tests
                 }
             };
 
-            _context = new FakeDestinationContext();
             _logger = new FakeLogger();
-            _controller = new DestinationController(_context, agent, _logger, settings);
+            _controller = new DestinationController(agent, _logger, settings);
             _controller.PivotRequested += id => _pivotIds.Add(id.Id);
             _controller.Deactivated += () => _deactivatedCount++;
             _controller.PivotCancelled += () => _pivotCancelledCount++;

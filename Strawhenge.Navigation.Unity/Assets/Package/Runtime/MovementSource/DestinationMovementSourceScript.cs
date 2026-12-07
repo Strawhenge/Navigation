@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity
 {
-    public class DestinationMovementSourceScript : MovementSourceScript
+    public partial class DestinationMovementSourceScript : MovementSourceScript
     {
         [SerializeField] DestinationScript _destination;
 

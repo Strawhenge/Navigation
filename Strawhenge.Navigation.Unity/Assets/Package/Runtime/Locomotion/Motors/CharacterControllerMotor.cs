@@ -2,7 +2,11 @@ using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity
 {
-    public sealed class CharacterControllerMotor : ICharacterMotor
+    // Root motion (from a RootMotionRelayScript) goes through the CharacterController, so it collides: all of it,
+    // except while locomotion is held with gravity, when only its horizontal part and turn do, and gravity owns the
+    // height. Without a relay the Animator's own root motion moves it through the CharacterController all the same,
+    // height included.
+    public sealed class CharacterControllerMotor : ICharacterMotor, IRootMotionHandler
     {
         // How far up inside the capsule the ground probe starts, so it finds ground it's already touching, and how
         // much smaller than the capsule it is, so it doesn't catch walls.
@@ -20,6 +24,9 @@ namespace Strawhenge.Navigation.Unity
         Vector3 _positionAfterMove;
         bool _groundedAfterMove;
         bool _hasMoved;
+
+        // As the last step said: locomotion is held (LocomotionStep.IsHeld), with gravity.
+        bool _isHeldWithGravity;
 
         public CharacterControllerMotor(
             CharacterController characterController,
@@ -81,6 +88,11 @@ namespace Strawhenge.Navigation.Unity
 
         public MotorMoveResult Move(LocomotionStep step, float deltaTime)
         {
+            _isHeldWithGravity = step.IsHeld && step.HeldWithGravity;
+
+            if (step.IsHeld)
+                return MoveHeld(step, deltaTime);
+
             // Only when it changed: each write notifies the whole hierarchy and syncs its colliders.
             if (step.Rotation != _transform.rotation)
                 _transform.rotation = step.Rotation;
@@ -99,6 +111,43 @@ namespace Strawhenge.Navigation.Unity
 
             return new MotorMoveResult(
                 blockedSideways: (collisionFlags & CollisionFlags.Sides) != 0);
+        }
+
+        // Something else moves and turns the character: with gravity, only the drop (pushing into the ground while
+        // grounded, so isGrounded stays true); without, nothing.
+        MotorMoveResult MoveHeld(LocomotionStep step, float deltaTime)
+        {
+            if (!step.HeldWithGravity)
+                return default;
+
+            var velocity = new Vector3(0f, step.Velocity.y, 0f);
+
+            if (IsGrounded && velocity.y <= 0f)
+                velocity.y = _settings.GroundedPush;
+
+            var collisionFlags = _characterController.Move(velocity * deltaTime);
+
+            _positionAfterMove = _transform.position;
+            _groundedAfterMove = _characterController.isGrounded;
+            _hasMoved = true;
+
+            return new MotorMoveResult(
+                blockedSideways: (collisionFlags & CollisionFlags.Sides) != 0);
+        }
+
+        // A frame of the Animator's root motion, through the CharacterController. Not taken while off (the
+        // CharacterController is disabled then, and something else moves the character): the Animator applies it.
+        public bool TryApplyRootMotion(Vector3 deltaPosition, Quaternion deltaRotation)
+        {
+            if (!_characterController.enabled)
+                return false;
+
+            if (_isHeldWithGravity)
+                deltaPosition.y = 0f;
+
+            _transform.rotation = deltaRotation * _transform.rotation;
+            _characterController.Move(deltaPosition);
+            return true;
         }
 
         // At least enough to follow any walkable slope (and crest) at this speed: a fixed push can't keep up going

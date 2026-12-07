@@ -253,7 +253,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             var agent = new Agent(_navMeshAgent, modes, new AgentPriorityManager());
 
-            _controller = new DestinationController(NullDestinationContext.Instance, agent, new FakeLogger());
+            _controller = new DestinationController(agent, new FakeLogger());
         }
     }
 }

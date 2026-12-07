@@ -46,6 +46,9 @@ namespace Strawhenge.Navigation.Unity
         // Held for root motion: kinematic and uninterpolated, with the transform leading.
         bool _isHeld;
 
+        // As the last step said: locomotion is held without gravity, so root motion owns the height too.
+        bool _rootMotionOwnsHeight;
+
         public RigidbodyMotor(Rigidbody rigidbody, CapsuleCollider capsule, IRigidbodyMotorSettings settings)
         {
             _rigidbody = rigidbody;
@@ -134,8 +137,12 @@ namespace Strawhenge.Navigation.Unity
                 return default;
 
             _hasMovedThisStep = true;
+            _rootMotionOwnsHeight = step.IsHeld && !step.HeldWithGravity;
 
-            // Moves own the body: root motion only plays while it isn't moved (pivots).
+            if (step.IsHeld)
+                return MoveHeld(step, deltaTime);
+
+            // Moves own the body: root motion only plays while it isn't moved (pivots, holds).
             if (_isHeld)
                 Release();
 
@@ -181,6 +188,40 @@ namespace Strawhenge.Navigation.Unity
             return new MotorMoveResult(blockedSideways);
         }
 
+        // Locomotion is held: something else moves and turns the character, through root motion (TryApplyRootMotion),
+        // so the body is held as for a pivot. With gravity, the character is moved down by the drop asked for,
+        // stopping on the ground below; without, not at all.
+        MotorMoveResult MoveHeld(LocomotionStep step, float deltaTime)
+        {
+            if (!_isHeld)
+                Hold();
+
+            _velocity = Vector3.zero;
+            _blockedSideways = false;
+
+            var drop = -step.Velocity.y * deltaTime;
+
+            if (!step.HeldWithGravity || drop <= 0f)
+            {
+                _wasGrounded = step.HeldWithGravity && CheckGround(out _, out _);
+                return default;
+            }
+
+            if (FindGround(drop, out _, out var gap))
+            {
+                drop = gap;
+                _wasGrounded = true;
+            }
+            else
+            {
+                _wasGrounded = false;
+            }
+
+            _root.position += Vector3.down * drop;
+            _rigidbody.position = _root.position;
+            return default;
+        }
+
         // Called each physics step after LocomotionScript's. A step without a move (a pivot playing) leaves the
         // character where locomotion has it, as LocomotionStep.ShouldMove asks: a dynamic body is stopped, and a
         // held one is left to its root motion.
@@ -195,8 +236,9 @@ namespace Strawhenge.Navigation.Unity
             _hasMovedThisStep = false;
         }
 
-        // A frame of the Animator's root motion (a pivot's turn and steps), applied to the transform straight away.
-        // The first holds the body until the next move. Not taken while off.
+        // A frame of the Animator's root motion (a pivot's turn and steps, or whatever moves the character while
+        // locomotion is held), applied to the transform straight away: horizontally, and vertically too only while
+        // held without gravity. The first holds the body until the next move that isn't held. Not taken while off.
         public bool TryApplyRootMotion(Vector3 deltaPosition, Quaternion deltaRotation)
         {
             if (!_isActive)
@@ -205,8 +247,11 @@ namespace Strawhenge.Navigation.Unity
             if (!_isHeld)
                 Hold();
 
+            if (!_rootMotionOwnsHeight)
+                deltaPosition.y = 0f;
+
             _root.SetPositionAndRotation(
-                _root.position + new Vector3(deltaPosition.x, 0f, deltaPosition.z),
+                _root.position + deltaPosition,
                 deltaRotation * _root.rotation);
 
             return true;

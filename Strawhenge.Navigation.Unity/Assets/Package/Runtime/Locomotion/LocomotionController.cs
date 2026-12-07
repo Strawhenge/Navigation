@@ -93,6 +93,13 @@ namespace Strawhenge.Navigation.Unity
         // The jump profile whose wind-up is awaited (while _isAwaitingJumpTrigger).
         FootVariantId _jumpId;
 
+        // IsAirborne as last reported by IsAirborneChanged.
+        bool _wasAirborne;
+
+        // LocomotionHold handles held (see Hold), and how many of them turned gravity off.
+        int _holdCount;
+        int _gravityOffHoldCount;
+
         // Standing still and not strafing, turning to face FacingTarget (see TryHandleFacingTurn), and how long the
         // target has been past FacingTurnStartAngle before that.
         bool _isFacingTurn;
@@ -134,14 +141,27 @@ namespace Strawhenge.Navigation.Unity
 
         public event Action<int> LandingRequested;
 
-        // A requested landing was given up before it was completed, as the character was warped, so whatever plays
-        // it should drop it. Landings that time out are completed instead.
+        // A requested landing was given up before it was completed, as the character was warped or held, so
+        // whatever plays it should drop it. Landings that time out are completed instead.
         public event Action LandingCancelled;
+
+        // IsHeld changed.
+        public event Action<bool> HeldChanged;
 
         // Follows LocomotionScript being enabled and disabled.
         public event Action<bool> IsActiveChanged;
 
+        // IsAirborne changed. Raised after a whole step (or a warp), never part-way through one, so a handler can
+        // turn locomotion off. Not raised by turning locomotion on or off: read IsAirborne then.
+        public event Action<bool> IsAirborneChanged;
+
         public bool IsActive => _isActive;
+
+        // A LocomotionHold is held (see Hold).
+        public bool IsHeld => _holdCount > 0;
+
+        // How many holds are held, for the inspector (a hold that's never released keeps locomotion held).
+        internal int HoldCount => _holdCount;
 
         // The velocity of the last step that moved, kept through steps that don't (a pivot playing): Pivoting and
         // the animation sync expect the velocity coming in. Kept here so motors only report their last move.
@@ -166,9 +186,10 @@ namespace Strawhenge.Navigation.Unity
 
         public bool Strafe { get; set; }
 
-        // Jumping, or falling once the character has dropped FallDistance. Not just off the ground: stepping down
-        // stairs or a small bump, and coyote time, are still on the ground as far as control goes.
-        bool IsAirborne => _isJumping || _isFalling;
+        // Jumping, or falling once the character has dropped FallDistance, while locomotion is on. Not just off the
+        // ground: stepping down stairs or a small bump, and coyote time, are still on the ground as far as control
+        // goes. LocomotionToggleScript holds Destination paused while it's true, so a trip resumes once landed.
+        public bool IsAirborne => _isActive && (_isJumping || _isFalling);
 
         // The same threshold GetVelocity has always used for following the input rather than the facing.
         bool HasMoveInput => _input.sqrMagnitude > 0.01f;
@@ -198,6 +219,7 @@ namespace Strawhenge.Navigation.Unity
             // Something else may have moved the character while locomotion was off: a fall counts from here.
             _groundedY = _motor.Position.y;
             _fallDistance = 0f;
+            _wasAirborne = IsAirborne;
 
             IsActiveChanged?.Invoke(true);
         }
@@ -214,6 +236,7 @@ namespace Strawhenge.Navigation.Unity
             _velocity = Vector3.zero;
             _momentum = Vector3.zero;
             _fallDistance = 0f;
+            _wasAirborne = false;
             ResetFacingTurn();
             _motor.SetActive(false);
             IsActiveChanged?.Invoke(false);
@@ -266,6 +289,101 @@ namespace Strawhenge.Navigation.Unity
 
             if (wasFalling)
                 FallEnded?.Invoke();
+
+            NotifyIsAirborneChanged();
+        }
+
+        // Holds locomotion until the handle is released, and any other holds too: something else moves and turns
+        // the character meanwhile (an emote or attack, say), and locomotion stays on (its motor too, so the
+        // character still collides) but doesn't move it sideways or turn it, and ignores input, jumps and facing.
+        // With gravity it still moves it down: falls raise FallBegan / FallEnded, but request no landings. Several
+        // systems can each hold it. The first hold cancels anything waiting on the Animator (PivotCancelled /
+        // LandingCancelled / JumpTriggerCancelled), and CurrentVelocity reads zero. With useGravity false (any hold
+        // can turn gravity off) whatever moves the character owns its height too, so a jump or fall in progress
+        // ends (JumpEnded / FallEnded) and nothing moves it down. Once the last hold is released, locomotion carries
+        // on from wherever the character is, and falls count from there. Holds outlast turning locomotion off.
+        //
+        // Release every handle taken, including when the holder is disabled or destroyed: one that's never
+        // released keeps locomotion held (the LocomotionScript inspector shows how many are held).
+        public LocomotionHold Hold(bool useGravity = true)
+        {
+            var hold = new LocomotionHold(this, useGravity);
+            var wasHeld = IsHeld;
+            var hadGravity = _gravityOffHoldCount == 0;
+
+            _holdCount++;
+            if (!useGravity)
+                _gravityOffHoldCount++;
+
+            var wasPivoting = false;
+            var wasLanding = false;
+            var wasAwaitingJumpTrigger = false;
+            var wasJumping = false;
+            var wasFalling = false;
+
+            if (!wasHeld)
+            {
+                wasPivoting = _isPivoting;
+                wasLanding = _isLanding;
+                wasAwaitingJumpTrigger = _isAwaitingJumpTrigger;
+
+                CancelAnimatorWaits();
+                ResetFacingTurn();
+
+                _horizontalSpeed = 0f;
+                _velocity = Vector3.zero;
+                _momentum = Vector3.zero;
+            }
+
+            if (hadGravity && !useGravity)
+            {
+                wasJumping = _isJumping;
+                wasFalling = _isFalling;
+
+                _isJumping = false;
+                _isFalling = false;
+                _verticalSpeed = 0f;
+            }
+
+            // Raised last, so a handler finds locomotion already held.
+            if (wasPivoting)
+                PivotCancelled?.Invoke();
+
+            if (wasLanding)
+                LandingCancelled?.Invoke();
+
+            if (wasAwaitingJumpTrigger)
+                JumpTriggerCancelled?.Invoke();
+
+            if (wasJumping)
+                JumpEnded?.Invoke();
+
+            if (wasFalling)
+                FallEnded?.Invoke();
+
+            if (!wasHeld)
+                HeldChanged?.Invoke(true);
+
+            NotifyIsAirborneChanged();
+            return hold;
+        }
+
+        internal void Release(LocomotionHold hold)
+        {
+            _holdCount--;
+            if (!hold.UseGravity)
+                _gravityOffHoldCount--;
+
+            if (IsHeld)
+                return;
+
+            // Whatever moved the character may have taken it anywhere: carry on from there.
+            _groundedY = _motor.Position.y;
+            _fallDistance = 0f;
+            _wasGrounded = false;
+            _targetRotation = _motor.Rotation;
+
+            HeldChanged?.Invoke(false);
         }
 
         internal void Step(float deltaTime)
@@ -274,12 +392,29 @@ namespace Strawhenge.Navigation.Unity
 
             if (step.ShouldMove)
                 EndStep(_motor.Move(step, deltaTime));
+
+            NotifyIsAirborneChanged();
         }
 
         // Explicit, so the stepping only shows to the motors given the stepper, not on the controller's API.
         LocomotionStep ILocomotionStepper.BeginStep(float deltaTime) => BeginStep(deltaTime);
 
-        void ILocomotionStepper.EndStep(MotorMoveResult result) => EndStep(result);
+        void ILocomotionStepper.EndStep(MotorMoveResult result)
+        {
+            EndStep(result);
+            NotifyIsAirborneChanged();
+        }
+
+        void NotifyIsAirborneChanged()
+        {
+            var isAirborne = IsAirborne;
+
+            if (isAirborne == _wasAirborne)
+                return;
+
+            _wasAirborne = isAirborne;
+            IsAirborneChanged?.Invoke(isAirborne);
+        }
 
         // When ShouldMove is false (inactive, or a pivot is playing), the motor must leave the character
         // where it is and keep Rotation; CurrentVelocity keeps the last move's velocity. EndStep isn't needed.
@@ -291,6 +426,10 @@ namespace Strawhenge.Navigation.Unity
             // Read once, so every part of the step sees the same value (and a motor that works it out on
             // demand does that once).
             _isGrounded = _motor.IsGrounded;
+
+                // Something else moves the character (see Hold).
+            if (IsHeld)
+                return BeginHeldStep(deltaTime);
 
             HandleAnimatorWaitTimeouts(deltaTime);
             HandleFalling(deltaTime);
@@ -312,12 +451,30 @@ namespace Strawhenge.Navigation.Unity
             return LocomotionStep.Moving(GetVelocity(rotation, isAirborne), rotation, jumpStarted);
         }
 
+        // Held (see Hold): something else moves and turns the character. With gravity, locomotion still moves it
+        // down: falls raise FallBegan / FallEnded, but no landings are requested (Land). Without, it doesn't move
+        // it at all. Either way the motor is told (LocomotionStep.IsHeld), every step.
+        LocomotionStep BeginHeldStep(float deltaTime)
+        {
+            var useGravity = _gravityOffHoldCount == 0;
+
+            if (useGravity)
+            {
+                HandleFalling(deltaTime);
+                CalculateVerticalSpeed(deltaTime);
+            }
+
+            _isAwaitingEndStep = true;
+            return LocomotionStep.Held(_verticalSpeed, _motor.Rotation, useGravity);
+        }
+
         void EndStep(MotorMoveResult result)
         {
             if (!_isAwaitingEndStep) return;
             _isAwaitingEndStep = false;
 
-            _velocity = _motor.Velocity;
+            // Held, whatever moves the character owns its velocity: the animation sync sees none.
+            _velocity = IsHeld ? Vector3.zero : _motor.Velocity;
             ManageCollisions(result);
         }
 
@@ -346,7 +503,7 @@ namespace Strawhenge.Navigation.Unity
         // does nothing.
         public void Jump()
         {
-            if (_isJumping || _isPivoting || _isLanding || _isAwaitingJumpTrigger ||
+            if (IsHeld || _isJumping || _isPivoting || _isLanding || _isAwaitingJumpTrigger ||
                 _timeSinceGrounded > _settings.CoyoteTime)
                 return;
 
@@ -1058,6 +1215,10 @@ namespace Strawhenge.Navigation.Unity
 
         void Land(int landId)
         {
+            // Whatever holds locomotion is playing its own animation.
+            if (IsHeld)
+                return;
+
             _isLanding = true;
             _landingId = landId;
             _landingWaitTime = 0f;

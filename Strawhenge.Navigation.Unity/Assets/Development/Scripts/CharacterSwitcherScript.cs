@@ -1,4 +1,3 @@
-using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -14,9 +13,6 @@ namespace Development
         [SerializeField] ThirdPersonCameraScript _camera;
         [SerializeField] bool _showLabel = true;
 
-        // Optional: without one, warnings go through a UnityLogger on this GameObject.
-        [SerializeField] LoggerScript _logger;
-
         int _index;
 
         // In Awake, so the camera has its target before its Start checks for one.
@@ -30,8 +26,7 @@ namespace Development
 
             if (_characters == null || _characters.Length == 0)
             {
-                var logger = _logger != null ? _logger.Logger : new UnityLogger(gameObject);
-                logger.LogWarning($"No '{nameof(_characters)}' to switch between.");
+                Debug.LogWarning($"No '{nameof(_characters)}' to switch between.", this);
                 enabled = false;
                 return;
             }

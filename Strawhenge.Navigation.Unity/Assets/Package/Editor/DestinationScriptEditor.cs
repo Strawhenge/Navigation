@@ -65,12 +65,24 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             EditorGUI.EndDisabledGroup();
 
+            if (Application.isPlaying)
+            {
+                var controller = _target.DestinationController;
+                EditorGUILayout.Separator();
+                EditorGUILayout.HelpBox(
+                    $"Pauses held: {controller.PauseCount}. Paused: {controller.IsPaused}. Active: {controller.IsActive}.",
+                    MessageType.None);
+            }
+
             if (_info != null)
             {
                 EditorGUILayout.Separator();
                 EditorGUILayout.HelpBox(_info, MessageType.Info);
             }
         }
+
+        // Keeps the pause state up to date.
+        public override bool RequiresConstantRepaint() => Application.isPlaying;
 
         void Callback(DestinationResult result)
         {
