@@ -8,11 +8,14 @@ namespace Development
     // Put on the character's root. Switches the character between animated and ragdoll. The ragdoll is every
     // Rigidbody below this object (as the Ragdoll Wizard sets it up), with the colliders on the same
     // GameObjects. While animated, the bodies are kinematic and their colliders are off, so they don't block
-    // the CharacterController or get hit by the destination's ledge check.
+    // the CharacterController or get hit by the destination's ledge check. While ragdolled, the root follows the
+    // body, so what's on it (the NavMeshObstacle, the camera's target) stays with the character.
     public class RagdollScript : MonoBehaviour
     {
         const float GroundProbeHeight = 1f;
         const float GroundProbeDistance = 3f;
+        const int GroundProbeBufferSize = 16;
+        const float MinFollowDistance = 0.001f;
 
         [SerializeField] Animator _animator;
 
@@ -28,6 +31,9 @@ namespace Development
 
         readonly List<Rigidbody> _bodies = new();
         readonly List<Collider> _colliders = new();
+        readonly List<Vector3> _bodyPositions = new();
+        readonly List<Quaternion> _bodyRotations = new();
+        readonly RaycastHit[] _groundHits = new RaycastHit[GroundProbeBufferSize];
 
         public event Action RagdollChanged;
 
@@ -54,6 +60,12 @@ namespace Development
                 ResolveHips();
 
             SetBodiesActive(false);
+        }
+
+        void FixedUpdate()
+        {
+            if (IsRagdolled && _hips != null)
+                FollowBody();
         }
 
         public void RagdollOn()
@@ -94,6 +106,38 @@ namespace Development
             RagdollChanged?.Invoke();
         }
 
+        // Moves the root to the ground below the hips, or to the hips while there's no ground near (a fall), keeping
+        // its rotation. The bones are its children, so moving it would carry the ragdoll along: their poses are put
+        // back afterwards, parents first (the order GetComponentsInChildren lists them), as moving a parent moves its
+        // children. The bodies' own poses are set too, so interpolation doesn't blend from where they were carried.
+        void FollowBody()
+        {
+            var hipsPosition = _hips.position;
+            var target = TryFindGround(hipsPosition, out var ground) ? ground : hipsPosition;
+
+            if ((target - transform.position).sqrMagnitude < MinFollowDistance * MinFollowDistance)
+                return;
+
+            _bodyPositions.Clear();
+            _bodyRotations.Clear();
+
+            foreach (var body in _bodies)
+            {
+                _bodyPositions.Add(body.position);
+                _bodyRotations.Add(body.rotation);
+            }
+
+            transform.position = target;
+
+            for (var i = 0; i < _bodies.Count; i++)
+            {
+                var body = _bodies[i];
+                body.transform.SetPositionAndRotation(_bodyPositions[i], _bodyRotations[i]);
+                body.position = _bodyPositions[i];
+                body.rotation = _bodyRotations[i];
+            }
+        }
+
         void SetBodiesActive(bool active)
         {
             foreach (var body in _bodies)
@@ -103,20 +147,38 @@ namespace Development
                 collider.enabled = active;
         }
 
-        // The ragdoll's colliders are already off, so the probe can't hit the character.
-        Vector3 FindGround(Vector3 position)
+        Vector3 FindGround(Vector3 position) =>
+            TryFindGround(position, out var ground) ? ground : position;
+
+        // The nearest hit below that isn't part of the character: while ragdolled its colliders are on, and the
+        // probe would otherwise land on its own legs.
+        bool TryFindGround(Vector3 position, out Vector3 ground)
         {
             var origin = position + (Vector3.up * GroundProbeHeight);
 
-            return Physics.Raycast(
+            var count = Physics.RaycastNonAlloc(
                 origin,
                 Vector3.down,
-                out var hit,
+                _groundHits,
                 GroundProbeHeight + GroundProbeDistance,
                 _groundLayers,
-                QueryTriggerInteraction.Ignore)
-                ? hit.point
-                : position;
+                QueryTriggerInteraction.Ignore);
+
+            var nearest = float.MaxValue;
+            ground = position;
+
+            for (var i = 0; i < count; i++)
+            {
+                var hit = _groundHits[i];
+
+                if (hit.distance >= nearest || hit.transform.IsChildOf(transform))
+                    continue;
+
+                nearest = hit.distance;
+                ground = hit.point;
+            }
+
+            return nearest < float.MaxValue;
         }
 
         void ResolveHips()
