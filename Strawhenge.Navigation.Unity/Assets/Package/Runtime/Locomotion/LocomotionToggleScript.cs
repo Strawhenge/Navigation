@@ -4,11 +4,19 @@ using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity
 {
-    public sealed class LocomotionToggleScript : MonoBehaviour
+    // Turns LocomotionScript on while Destination isn't moving the character (no trip, or the trip is paused), and
+    // the conditions allow it; off otherwise. So while a trip is paused, Locomotion is the character's body:
+    // gravity, falls and landings. While Locomotion is airborne it holds Destination paused too, so a trip resumes
+    // only once the character has landed. Re-checks when a trip starts or ends, is paused or resumed, when
+    // Locomotion goes airborne or lands, and when the conditions change.
+    public sealed partial class LocomotionToggleScript : MonoBehaviour
     {
         [SerializeField] LocomotionScript _locomotion;
         [SerializeField] DestinationScript _destination;
         [SerializeField] BaseLocomotionToggleConditionsScript _conditions;
+
+        DestinationPause _airbornePause;
+        bool _isRefreshingAirbornePause;
 
         void Awake()
         {
@@ -17,9 +25,14 @@ namespace Strawhenge.Navigation.Unity
 
             if (_destination != null)
             {
-                _destination.DestinationController.Activated += OnStateChanged;
-                _destination.DestinationController.Deactivated += OnStateChanged;
+                var destination = _destination.DestinationController;
+                destination.Activated += OnStateChanged;
+                destination.Deactivated += OnStateChanged;
+                destination.PausedChanged += OnStateChanged;
             }
+
+            if (_locomotion != null)
+                _locomotion.LocomotionController.IsAirborneChanged += OnIsAirborneChanged;
 
             if (_conditions != null)
                 _conditions.StateChanged += OnStateChanged;
@@ -28,25 +41,76 @@ namespace Strawhenge.Navigation.Unity
         // The events only report changes, so apply the starting state once every Awake has run.
         void Start() => OnStateChanged();
 
+        // A pause left held would keep trips paused for good.
+        void OnDisable() => ReleaseAirbornePause();
+
         void OnDestroy()
         {
             if (_destination != null)
             {
-                _destination.DestinationController.Activated -= OnStateChanged;
-                _destination.DestinationController.Deactivated -= OnStateChanged;
+                var destination = _destination.DestinationController;
+                destination.Activated -= OnStateChanged;
+                destination.Deactivated -= OnStateChanged;
+                destination.PausedChanged -= OnStateChanged;
             }
+
+            if (_locomotion != null)
+                _locomotion.LocomotionController.IsAirborneChanged -= OnIsAirborneChanged;
 
             if (_conditions != null)
                 _conditions.StateChanged -= OnStateChanged;
         }
 
+        void OnIsAirborneChanged(bool isAirborne) => OnStateChanged();
+
         void OnStateChanged()
         {
+            if (_locomotion == null)
+                return;
+
+            // Turned off as a trip resumes, before Preparing enables the agent on the trip's next update.
             _locomotion.enabled = LocomotionShouldBeActive();
+            RefreshAirbornePause();
         }
 
         bool LocomotionShouldBeActive() =>
-            (_destination == null || !_destination.DestinationController.IsActive) &&
+            (_destination == null ||
+             !_destination.DestinationController.IsActive ||
+             _destination.DestinationController.IsPaused) &&
             (_conditions == null || _conditions.LocomotionShouldBeActive());
+
+        // Taking or releasing the pause raises PausedChanged, which comes back here: the nested call only sets
+        // whether Locomotion is on.
+        void RefreshAirbornePause()
+        {
+            if (_destination == null || _isRefreshingAirbornePause)
+                return;
+
+            var isAirborne = _locomotion.enabled && _locomotion.LocomotionController.IsAirborne;
+
+            if (isAirborne && _airbornePause == null)
+            {
+                _isRefreshingAirbornePause = true;
+                _airbornePause = _destination.DestinationController.Pause();
+                _isRefreshingAirbornePause = false;
+            }
+            else if (!isAirborne)
+            {
+                ReleaseAirbornePause();
+            }
+        }
+
+        void ReleaseAirbornePause()
+        {
+            if (_airbornePause == null)
+                return;
+
+            var pause = _airbornePause;
+            _airbornePause = null;
+
+            _isRefreshingAirbornePause = true;
+            pause.Release();
+            _isRefreshingAirbornePause = false;
+        }
     }
 }

@@ -93,6 +93,9 @@ namespace Strawhenge.Navigation.Unity
         // The jump profile whose wind-up is awaited (while _isAwaitingJumpTrigger).
         FootVariantId _jumpId;
 
+        // IsAirborne as last reported by IsAirborneChanged.
+        bool _wasAirborne;
+
         // Standing still and not strafing, turning to face FacingTarget (see TryHandleFacingTurn), and how long the
         // target has been past FacingTurnStartAngle before that.
         bool _isFacingTurn;
@@ -141,6 +144,10 @@ namespace Strawhenge.Navigation.Unity
         // Follows LocomotionScript being enabled and disabled.
         public event Action<bool> IsActiveChanged;
 
+        // IsAirborne changed. Raised after a whole step (or a warp), never part-way through one, so a handler can
+        // turn locomotion off. Not raised by turning locomotion on or off: read IsAirborne then.
+        public event Action<bool> IsAirborneChanged;
+
         public bool IsActive => _isActive;
 
         // The velocity of the last step that moved, kept through steps that don't (a pivot playing): Pivoting and
@@ -166,9 +173,10 @@ namespace Strawhenge.Navigation.Unity
 
         public bool Strafe { get; set; }
 
-        // Jumping, or falling once the character has dropped FallDistance. Not just off the ground: stepping down
-        // stairs or a small bump, and coyote time, are still on the ground as far as control goes.
-        bool IsAirborne => _isJumping || _isFalling;
+        // Jumping, or falling once the character has dropped FallDistance, while locomotion is on. Not just off the
+        // ground: stepping down stairs or a small bump, and coyote time, are still on the ground as far as control
+        // goes. LocomotionToggleScript holds Destination paused while it's true, so a trip resumes once landed.
+        public bool IsAirborne => _isActive && (_isJumping || _isFalling);
 
         // The same threshold GetVelocity has always used for following the input rather than the facing.
         bool HasMoveInput => _input.sqrMagnitude > 0.01f;
@@ -198,6 +206,7 @@ namespace Strawhenge.Navigation.Unity
             // Something else may have moved the character while locomotion was off: a fall counts from here.
             _groundedY = _motor.Position.y;
             _fallDistance = 0f;
+            _wasAirborne = IsAirborne;
 
             IsActiveChanged?.Invoke(true);
         }
@@ -214,6 +223,7 @@ namespace Strawhenge.Navigation.Unity
             _velocity = Vector3.zero;
             _momentum = Vector3.zero;
             _fallDistance = 0f;
+            _wasAirborne = false;
             ResetFacingTurn();
             _motor.SetActive(false);
             IsActiveChanged?.Invoke(false);
@@ -266,6 +276,8 @@ namespace Strawhenge.Navigation.Unity
 
             if (wasFalling)
                 FallEnded?.Invoke();
+
+            NotifyIsAirborneChanged();
         }
 
         internal void Step(float deltaTime)
@@ -274,12 +286,29 @@ namespace Strawhenge.Navigation.Unity
 
             if (step.ShouldMove)
                 EndStep(_motor.Move(step, deltaTime));
+
+            NotifyIsAirborneChanged();
         }
 
         // Explicit, so the stepping only shows to the motors given the stepper, not on the controller's API.
         LocomotionStep ILocomotionStepper.BeginStep(float deltaTime) => BeginStep(deltaTime);
 
-        void ILocomotionStepper.EndStep(MotorMoveResult result) => EndStep(result);
+        void ILocomotionStepper.EndStep(MotorMoveResult result)
+        {
+            EndStep(result);
+            NotifyIsAirborneChanged();
+        }
+
+        void NotifyIsAirborneChanged()
+        {
+            var isAirborne = IsAirborne;
+
+            if (isAirborne == _wasAirborne)
+                return;
+
+            _wasAirborne = isAirborne;
+            IsAirborneChanged?.Invoke(isAirborne);
+        }
 
         // When ShouldMove is false (inactive, or a pivot is playing), the motor must leave the character
         // where it is and keep Rotation; CurrentVelocity keeps the last move's velocity. EndStep isn't needed.
