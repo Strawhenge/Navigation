@@ -1,18 +1,24 @@
 using Strawhenge.Navigation.Unity.Destination;
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity
 {
+    // Active while a trip is in progress and not paused: while paused something else (Locomotion, say) moves the
+    // character, so MovementSourceManagerScript picks that, and the animation sync follows it.
     public class DestinationMovementSource : IMovementSource
     {
         readonly DestinationController _destinationController;
-        readonly List<(Action<bool> Original, Action Activated, Action Deactivated)> _isActiveChangedHandlers = new();
+        bool _isActive;
 
         public DestinationMovementSource(DestinationController destinationController)
         {
             _destinationController = destinationController;
+            _isActive = IsActive;
+
+            _destinationController.Activated += RefreshIsActive;
+            _destinationController.Deactivated += RefreshIsActive;
+            _destinationController.PausedChanged += RefreshIsActive;
         }
 
         public event Action<FootVariantId> JumpTriggerRequested
@@ -75,39 +81,12 @@ namespace Strawhenge.Navigation.Unity
             remove => _destinationController.JumpTriggerCancelled -= value;
         }
 
-        public event Action<bool> IsActiveChanged
-        {
-            add
-            {
-                if (value == null)
-                    return;
-
-                Action onActivated = () => value(true);
-                Action onDeactivated = () => value(false);
-
-                _isActiveChangedHandlers.Add((value, onActivated, onDeactivated));
-                _destinationController.Activated += onActivated;
-                _destinationController.Deactivated += onDeactivated;
-            }
-            remove
-            {
-                if (value == null)
-                    return;
-
-                var index = _isActiveChangedHandlers.FindLastIndex(h => h.Original == value);
-                if (index < 0)
-                    return;
-
-                var handlers = _isActiveChangedHandlers[index];
-                _destinationController.Activated -= handlers.Activated;
-                _destinationController.Deactivated -= handlers.Deactivated;
-                _isActiveChangedHandlers.RemoveAt(index);
-            }
-        }
+        // Raised only when IsActive changes: a trip starting or ending, or being paused or resumed.
+        public event Action<bool> IsActiveChanged;
 
         public Vector3 CurrentVelocity => _destinationController.CurrentVelocity;
 
-        public bool IsActive => _destinationController.IsActive;
+        public bool IsActive => _destinationController.IsActive && !_destinationController.IsPaused;
 
         public bool IsStrafing => _destinationController.IsStrafing;
 
@@ -124,6 +103,17 @@ namespace Strawhenge.Navigation.Unity
         public void CompleteLanding()
         {
             _destinationController.CompleteLanding();
+        }
+
+        void RefreshIsActive()
+        {
+            var isActive = IsActive;
+
+            if (isActive == _isActive)
+                return;
+
+            _isActive = isActive;
+            IsActiveChanged?.Invoke(isActive);
         }
     }
 }
