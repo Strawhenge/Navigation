@@ -295,7 +295,8 @@ namespace Strawhenge.Navigation.Unity
 
         // Holds locomotion until the handle is released, and any other holds too: something else moves and turns
         // the character meanwhile (an emote or attack, say), and locomotion stays on (its motor too, so the
-        // character still collides) but doesn't move or turn it, and ignores input, jumps and facing. Several
+        // character still collides) but doesn't move it sideways or turn it, and ignores input, jumps and facing.
+        // With gravity it still moves it down: falls raise FallBegan / FallEnded, but request no landings. Several
         // systems can each hold it. The first hold cancels anything waiting on the Animator (PivotCancelled /
         // LandingCancelled / JumpTriggerCancelled), and CurrentVelocity reads zero. With useGravity false (any hold
         // can turn gravity off) whatever moves the character owns its height too, so a jump or fall in progress
