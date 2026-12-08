@@ -51,7 +51,7 @@ namespace Development
                 _controls.SetPlayer(character);
 
             if (_camera != null)
-                _camera.SetTarget(character.transform);
+                _camera.SetTarget(Root(character));
         }
 
         void OnGUI()
@@ -61,10 +61,18 @@ namespace Development
 
             var character = _characters[_index];
             var label = character != null
-                ? $"{character.name} ({_index + 1}/{_characters.Length})"
+                ? $"{Root(character).name} ({_index + 1}/{_characters.Length})"
                 : "(missing character)";
 
             GUI.Label(new Rect(10, 10, 500, 25), label);
+        }
+
+        // The character's root, the GameObject its motor is on: LocomotionScript can be on a child of it (the
+        // Locomotion child, as the character setup tool lays it out).
+        static Transform Root(LocomotionScript character)
+        {
+            var motor = character.GetComponentInParent<CharacterMotorScript>();
+            return motor != null ? motor.transform : character.transform;
         }
     }
 }

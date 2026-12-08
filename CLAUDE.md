@@ -61,7 +61,10 @@ Navigation/                              <- git root
         │                                   animation clips settings (one per controller)
         ├── Prefabs/                     <- Y Bot (Base) and its CharacterController / Rigidbody variants: ragdoll,
         │                                   destination context and locomotion conditions wired up; Y Bot (CharacterController)
-        │                                   [AnimOverrides]: the CharacterController variant on Overrides.overrideController
+        │                                   [AnimOverrides]: the CharacterController variant on Overrides.overrideController.
+        │                                   The variants are laid out by the character setup tool: the motor, agent and
+        │                                   obstacle on the root (with the Animator and the Development scripts, from Base),
+        │                                   the rest on Navigation and its Locomotion and Destination children
         └── ThirdParty/                  <- private git submodule (Strawhenge/Navigation-Development): Mixamo/Animations, Mixamo/Y Bot.fbx,
                                             Kevin Iglesias/Human Animations (the Human Basic Motions clips Development uses,
                                             plus the HumanM / HumanF models and mask their import settings copy from)
