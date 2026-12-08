@@ -3,26 +3,37 @@ using Strawhenge.Navigation.Unity.Destination;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace Strawhenge.Navigation.Unity.Editor.Tests
 {
     // The character setup tool puts the motor, NavMeshAgent and NavMeshObstacle on the character's root and the
     // package's other scripts on a child, with every reference between them set, adding only what's missing.
+    //
+    // Each test builds its character in a new, empty scene, beside whatever is open, and closes it afterwards, so
+    // nothing is left in the open scene.
     public class CharacterSetupGeneratorTests
     {
         const string ChildName = CharacterSetupArgs.DefaultChildName;
 
         readonly List<Object> _created = new();
 
+        Scene _previousActiveScene;
+        Scene _scene;
         GameObject _root;
         Animator _animator;
 
         [SetUp]
         public void SetUp()
         {
+            _previousActiveScene = SceneManager.GetActiveScene();
+            _scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            SceneManager.SetActiveScene(_scene);
+
             _root = Track(new GameObject("Character"));
 
             var model = new GameObject("Model");
@@ -33,6 +44,10 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         [TearDown]
         public void TearDown()
         {
+            // The generator registers what it adds with Undo. Left in the editor's undo history, those records point
+            // at objects destroyed below, which Unity then reports as Transform errors.
+            Undo.ClearAll();
+
             foreach (var created in _created)
             {
                 if (created != null)
@@ -40,6 +55,11 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             }
 
             _created.Clear();
+
+            if (_previousActiveScene.IsValid())
+                SceneManager.SetActiveScene(_previousActiveScene);
+
+            EditorSceneManager.CloseScene(_scene, removeScene: true);
         }
 
         [Test]
