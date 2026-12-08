@@ -9,6 +9,7 @@ namespace Strawhenge.Navigation.Unity
     {
         // For the character setup tool, which sets them.
         internal const string DestinationFieldName = nameof(_destination);
+        internal const string LoggerFieldName = nameof(_logger);
 
         [SerializeField] DestinationScript _destination;
 

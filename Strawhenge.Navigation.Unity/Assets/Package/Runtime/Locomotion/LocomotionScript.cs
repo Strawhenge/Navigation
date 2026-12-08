@@ -11,6 +11,7 @@ namespace Strawhenge.Navigation.Unity
         // For the character setup tool, which sets them.
         internal const string MotorFieldName = nameof(_motor);
         internal const string SettingsFieldName = nameof(_settings);
+        internal const string LoggerFieldName = nameof(_logger);
 
         [SerializeField] CharacterMotorScript _motor;
 

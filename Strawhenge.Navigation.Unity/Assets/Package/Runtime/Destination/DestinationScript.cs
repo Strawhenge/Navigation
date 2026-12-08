@@ -12,6 +12,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         internal const string NavMeshObstacleFieldName = nameof(_navMeshObstacle);
         internal const string ModesFieldName = nameof(_modes);
         internal const string SettingsFieldName = nameof(_settings);
+        internal const string LoggerFieldName = nameof(_logger);
 
         [SerializeField] NavMeshAgent _navMeshAgent;
         [SerializeField] NavMeshAgentModesScriptableObject _modes;

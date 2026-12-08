@@ -8,8 +8,9 @@ namespace Strawhenge.Navigation.Unity
     // LocomotionToggleScript; Destination goes first if both are). With neither, it moves the character's transform,
     // which is safe then: an inactive motor has turned off its CharacterController, or made its Rigidbody kinematic.
     //
-    // Goes beside LocomotionScript and DestinationScript, on the character's root or a child of it. Either can be
-    // missing (an object with Destination only, or neither).
+    // Goes on the character's root or a child of it. Either LocomotionScript or DestinationScript can be missing (an
+    // object with Destination only, or neither); if not set, they're looked for on this GameObject only (the
+    // character setup tool sets them).
     public sealed partial class WarpScript : MonoBehaviour
     {
         // For the character setup tool, which sets them.

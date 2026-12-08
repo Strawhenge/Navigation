@@ -1,5 +1,6 @@
 ﻿using Strawhenge.Navigation.Unity.Destination;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -11,8 +12,10 @@ namespace Strawhenge.Navigation.Unity.Editor
     // Sets up a character from its root GameObject, the one that moves. For Locomotion, the motor (with its
     // CharacterController, or Rigidbody and CapsuleCollider) and, for Destination, the NavMeshAgent and
     // NavMeshObstacle go on the root, as they move it or move with it. The package's other scripts go on a child
-    // (ChildName), so the root stays small, and a RootMotionRelayScript on the Animator's GameObject where the motor
-    // needs one. Every reference between them is set, so no script has to look for one.
+    // (ChildName), so the root stays small, with Locomotion's and Destination's each on a child of that, so they're
+    // easy to find, and a RootMotionRelayScript on the Animator's GameObject where the motor needs one. Every
+    // reference between them is set, so no script has to look for one, and the logger, if given, on every script
+    // with a logger field.
     //
     // It can be run again: a component already on the character (on the root, the child, or anywhere below, as in
     // characters set up before the child existed) is kept and wired, and only what's missing is added. References
@@ -26,9 +29,9 @@ namespace Strawhenge.Navigation.Unity.Editor
         readonly bool _apply;
         readonly CharacterSetupResult _result = new();
 
-        // Found or created when something first goes on it; null in a preview that would create it.
-        GameObject _child;
-        bool _isChildResolved;
+        // The children found or created, by path from the root, when something first goes on them; null in a preview
+        // that would create them.
+        readonly Dictionary<string, GameObject> _children = new();
 
         CharacterSetupGenerator(GameObject root, CharacterSetupArgs args, bool apply)
         {
@@ -70,9 +73,18 @@ namespace Strawhenge.Navigation.Unity.Editor
                     obstacle = Ensure<NavMeshObstacle>(_root, SetUpObstacle);
             }
 
-            var locomotion = _args.Locomotion ? EnsureOnCharacter<LocomotionScript>() : null;
-            var destination = _args.Destination ? EnsureOnCharacter<DestinationScript>() : null;
-            var toggle = _args.Locomotion && _args.Destination ? EnsureOnCharacter<LocomotionToggleScript>() : null;
+            var locomotion = _args.Locomotion
+                ? EnsureOnCharacter<LocomotionScript>(CharacterSetupArgs.LocomotionChildName)
+                : null;
+
+            var destination = _args.Destination
+                ? EnsureOnCharacter<DestinationScript>(CharacterSetupArgs.DestinationChildName)
+                : null;
+
+            var toggle = _args.Locomotion && _args.Destination
+                ? EnsureOnCharacter<LocomotionToggleScript>(CharacterSetupArgs.LocomotionChildName)
+                : null;
+
             var facing = _args.Facing ? EnsureOnCharacter<FacingScript>() : null;
             var warp = _args.Warp ? EnsureOnCharacter<WarpScript>() : null;
 
@@ -93,6 +105,11 @@ namespace Strawhenge.Navigation.Unity.Editor
             Set(warp, WarpScript.CharacterFieldName, _root.transform);
             Set(warp, WarpScript.LocomotionFieldName, locomotion);
             Set(warp, WarpScript.DestinationFieldName, destination);
+
+            Set(locomotion, LocomotionScript.LoggerFieldName, _args.Logger);
+            Set(destination, DestinationScript.LoggerFieldName, _args.Logger);
+            Set(toggle, LocomotionToggleScript.LoggerFieldName, _args.Logger);
+            Set(facing, FacingScript.LoggerFieldName, _args.Logger);
 
             if (_args.Animator != null)
                 SetUpAnimation(motor, locomotion, destination);
@@ -134,11 +151,11 @@ namespace Strawhenge.Navigation.Unity.Editor
         void SetUpAnimation(CharacterMotorScript motor, LocomotionScript locomotion, DestinationScript destination)
         {
             var destinationSource = _args.Destination
-                ? EnsureOnCharacter<DestinationMovementSourceScript>()
+                ? EnsureOnCharacter<DestinationMovementSourceScript>(CharacterSetupArgs.DestinationChildName)
                 : null;
 
             var locomotionSource = _args.Locomotion
-                ? EnsureOnCharacter<LocomotionMovementSourceScript>()
+                ? EnsureOnCharacter<LocomotionMovementSourceScript>(CharacterSetupArgs.LocomotionChildName)
                 : null;
 
             var manager = EnsureOnCharacter<MovementSourceManagerScript>();
@@ -151,6 +168,10 @@ namespace Strawhenge.Navigation.Unity.Editor
             Set(sync, MovementAnimationSyncScript.AnimatorFieldName, _args.Animator);
             Set(sync, MovementAnimationSyncScript.MovementSourceManagerFieldName, manager);
             SetAsset(sync, MovementAnimationSyncScript.ClipsSettingsFieldName, _args.ClipsSettings);
+
+            Set(destinationSource, DestinationMovementSourceScript.LoggerFieldName, _args.Logger);
+            Set(locomotionSource, LocomotionMovementSourceScript.LoggerFieldName, _args.Logger);
+            Set(sync, MovementAnimationSyncScript.LoggerFieldName, _args.Logger);
 
             if (!NeedsRelay(motor))
                 return;
@@ -244,8 +265,8 @@ namespace Strawhenge.Navigation.Unity.Editor
         }
 
         // One anywhere on the character is kept (characters set up before the child existed have them on the root or
-        // the Animator's GameObject); else it's added to the child.
-        T EnsureOnCharacter<T>() where T : Component
+        // the Animator's GameObject); else it's added to the child, or to the child of it named by group.
+        T EnsureOnCharacter<T>(string group = null) where T : Component
         {
             var existing = _root.GetComponentInChildren<T>(includeInactive: true);
             if (existing != null)
@@ -254,7 +275,7 @@ namespace Strawhenge.Navigation.Unity.Editor
                 return existing;
             }
 
-            return Add<T>(ResolveChild(), _args.ChildName);
+            return Add<T>(ResolveChild(group), group ?? _args.ChildName);
         }
 
         // Null in a preview. One that's set up is registered with Undo once it is, so undoing just removes it and
@@ -276,37 +297,46 @@ namespace Strawhenge.Navigation.Unity.Editor
             return added;
         }
 
-        GameObject ResolveChild()
+        // The child of the root (ChildName), or the child of that named by group: one already there is used, else
+        // it's made when something first goes on it.
+        GameObject ResolveChild(string group)
         {
-            if (_isChildResolved)
-                return _child;
+            var child = Resolve(_root, _root.name, _args.ChildName);
 
-            _isChildResolved = true;
+            return group == null
+                ? child
+                : Resolve(child, _args.ChildName, group);
+        }
 
-            var existing = _root.transform.Find(_args.ChildName);
+        // Null in a preview that would make it (its parent may not be there yet either).
+        GameObject Resolve(GameObject parent, string parentName, string name)
+        {
+            var path = parentName + "/" + name;
+            if (_children.TryGetValue(path, out var resolved))
+                return resolved;
+
+            var existing = parent != null ? parent.transform.Find(name) : null;
             if (existing != null)
-            {
-                _child = existing.gameObject;
-                return _child;
-            }
+                return _children[path] = existing.gameObject;
 
-            _result.Add($"'{_args.ChildName}', a child of '{_root.name}'");
+            _result.Add($"'{name}', a child of '{parentName}'");
+            return _children[path] = _apply ? CreateChild(parent, name) : null;
+        }
 
-            if (!_apply)
-                return null;
+        // Made in the root's scene (a prefab's, in Prefab Mode), never the active one, and registered with Undo by
+        // ObjectFactory. Parented through Undo too: parented behind its back, undoing finds the parent's children
+        // changed, which Unity reports as an error. Then aligned with its parent, on the root's layer.
+        GameObject CreateChild(GameObject parent, string name)
+        {
+            var child = ObjectFactory.CreateGameObject(_root.scene, HideFlags.None, name);
+            Undo.SetTransformParent(child.transform, parent.transform, UndoName);
 
-            // Made in the root's scene (a prefab's, in Prefab Mode), never the active one, and registered with Undo
-            // by ObjectFactory. Parented through Undo too: parented behind its back, undoing finds the root's children
-            // changed, which Unity reports as an error. Then aligned with the root, on its layer.
-            _child = ObjectFactory.CreateGameObject(_root.scene, HideFlags.None, _args.ChildName);
-            Undo.SetTransformParent(_child.transform, _root.transform, UndoName);
-
-            var childTransform = _child.transform;
+            var childTransform = child.transform;
             childTransform.localPosition = Vector3.zero;
             childTransform.localRotation = Quaternion.identity;
             childTransform.localScale = Vector3.one;
-            _child.layer = _root.layer;
-            return _child;
+            child.layer = _root.layer;
+            return child;
         }
 
         // Left as it is when already set to something else.

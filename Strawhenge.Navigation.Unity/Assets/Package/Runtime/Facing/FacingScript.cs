@@ -11,13 +11,15 @@ namespace Strawhenge.Navigation.Unity
     // ends: the controllers read the target every step, so a moving target needs nothing more. See their
     // FacingTarget for how each uses it.
     //
-    // Goes on the character's root, beside LocomotionScript and DestinationScript. Either can be missing. Its
-    // inspector can set and clear targets in play mode.
+    // Goes on the character's root or a child of it. Either LocomotionScript or DestinationScript can be missing; if
+    // not set, they're looked for on this GameObject only (the character setup tool sets them). Its inspector can
+    // set and clear targets in play mode.
     public sealed partial class FacingScript : MonoBehaviour
     {
         // For the character setup tool, which sets them.
         internal const string LocomotionFieldName = nameof(_locomotion);
         internal const string DestinationFieldName = nameof(_destination);
+        internal const string LoggerFieldName = nameof(_logger);
 
         [Tooltip("Found on this GameObject if not set. Optional.")]
         [SerializeField] LocomotionScript _locomotion;

@@ -1,4 +1,5 @@
-﻿using Strawhenge.Navigation.Unity.Destination;
+﻿using Strawhenge.Common.Unity;
+using Strawhenge.Navigation.Unity.Destination;
 using UnityEditor;
 using UnityEngine;
 
@@ -65,13 +66,17 @@ namespace Strawhenge.Navigation.Unity.Editor
         [Tooltip("Optional: what the character's animation clips are like (their speeds and cycle timing).")]
         [SerializeField] AnimationClipsSettingsScriptableObject _clipsSettings;
 
-        [Tooltip("The child of the root the scripts go on. One already there with this name is used.")]
+        [Tooltip("The child of the root the scripts go on, with Locomotion's and Destination's on children of it. " +
+                 "One already there with this name is used.")]
         [SerializeField] string _childName = CharacterSetupArgs.DefaultChildName;
+
+        [Tooltip("Optional: set on every script with a logger field. Found on the root when it's chosen.")]
+        [SerializeField] LoggerScript _logger;
 
         SerializedObject _serializedWizard;
 
-        // The root the Animator was last found on, so it's found again only when the root changes.
-        GameObject _animatorFoundOn;
+        // The root the Animator and logger were last found on, so they're found again only when the root changes.
+        GameObject _foundOn;
 
         [MenuItem("Strawhenge/Navigation/" + Name + "...")]
         static void ShowWizard() => Open(Selection.activeGameObject);
@@ -101,6 +106,7 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             Field(nameof(_root));
             Field(nameof(_childName));
+            Field(nameof(_logger));
 
             if (Group(nameof(_locomotion), LocomotionLabel))
                 Fields(nameof(_motor), nameof(_locomotionSettings));
@@ -190,15 +196,17 @@ namespace Strawhenge.Navigation.Unity.Editor
             DestinationSettings = _destinationSettings,
             AgentModes = _agentModes,
             ClipsSettings = _clipsSettings,
+            Logger = _logger,
             ChildName = _childName == null ? null : _childName.Trim()
         };
 
         void Validate()
         {
-            if (_animatorFoundOn != _root)
+            if (_foundOn != _root)
             {
-                _animatorFoundOn = _root;
+                _foundOn = _root;
                 _animator = _root != null ? _root.GetComponentInChildren<Animator>(includeInactive: true) : null;
+                _logger = _root != null && _root.TryGetComponent(out LoggerScript logger) ? logger : null;
             }
 
             errorString = FindProblem();

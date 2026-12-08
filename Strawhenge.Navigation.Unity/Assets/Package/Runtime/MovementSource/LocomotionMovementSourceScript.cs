@@ -8,6 +8,7 @@ namespace Strawhenge.Navigation.Unity
     {
         // For the character setup tool, which sets them.
         internal const string LocomotionFieldName = nameof(_locomotion);
+        internal const string LoggerFieldName = nameof(_logger);
 
         [SerializeField] LocomotionScript _locomotion;
 

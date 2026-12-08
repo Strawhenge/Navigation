@@ -1,4 +1,5 @@
-﻿using Strawhenge.Navigation.Unity.Destination;
+﻿using Strawhenge.Common.Unity;
+using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity.Editor
@@ -8,6 +9,10 @@ namespace Strawhenge.Navigation.Unity.Editor
     sealed class CharacterSetupArgs
     {
         public const string DefaultChildName = "Navigation";
+
+        // Children of that child, grouping Locomotion's and Destination's scripts.
+        public const string LocomotionChildName = "Locomotion";
+        public const string DestinationChildName = "Destination";
 
         // For Locomotion. Ignored if the root already has a motor.
         public CharacterSetupMotor Motor { get; set; }
@@ -39,7 +44,11 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         public AnimationClipsSettingsScriptableObject ClipsSettings { get; set; }
 
-        // The child of the root the package's scripts go on (all but the motor, NavMeshAgent and NavMeshObstacle).
+        // Set on every script with a logger field. Optional: without one, they log through a UnityLogger.
+        public LoggerScript Logger { get; set; }
+
+        // The child of the root the package's scripts go on (all but the motor, NavMeshAgent and NavMeshObstacle),
+        // Locomotion's and Destination's on children of it.
         public string ChildName { get; set; } = DefaultChildName;
     }
 }

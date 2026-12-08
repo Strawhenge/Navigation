@@ -16,6 +16,7 @@ namespace Strawhenge.Navigation.Unity
         internal const string AnimatorFieldName = nameof(_animator);
         internal const string MovementSourceManagerFieldName = nameof(_movementSourceManager);
         internal const string ClipsSettingsFieldName = nameof(_clipsSettings);
+        internal const string LoggerFieldName = nameof(_logger);
 
         [Tooltip("The character's Animator. If not set, the one on this GameObject, else one found below this or " +
                  "under the character's root.")]
