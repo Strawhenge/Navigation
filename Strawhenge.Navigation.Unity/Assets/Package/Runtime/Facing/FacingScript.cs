@@ -15,6 +15,10 @@ namespace Strawhenge.Navigation.Unity
     // inspector can set and clear targets in play mode.
     public sealed partial class FacingScript : MonoBehaviour
     {
+        // For the character setup tool, which sets them.
+        internal const string LocomotionFieldName = nameof(_locomotion);
+        internal const string DestinationFieldName = nameof(_destination);
+
         [Tooltip("Found on this GameObject if not set. Optional.")]
         [SerializeField] LocomotionScript _locomotion;
 

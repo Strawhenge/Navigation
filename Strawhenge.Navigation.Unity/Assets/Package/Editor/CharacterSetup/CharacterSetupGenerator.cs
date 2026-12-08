@@ -1,0 +1,363 @@
+﻿using Strawhenge.Navigation.Unity.Destination;
+using System;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+using Object = UnityEngine.Object;
+
+namespace Strawhenge.Navigation.Unity.Editor
+{
+    // Sets up a character from its root GameObject, the one that moves. The motor (with its CharacterController, or
+    // Rigidbody and CapsuleCollider) and, for Destination, the NavMeshAgent and NavMeshObstacle go on the root, as
+    // they move it or move with it. The package's other scripts go on a child (ChildName), so the root stays small,
+    // and a RootMotionRelayScript on the Animator's GameObject. Every reference between them is set, so no script
+    // has to look for one.
+    //
+    // It can be run again: a component already on the character (on the root, the child, or anywhere below, as in
+    // characters set up before the child existed) is kept and wired, and only what's missing is added. References
+    // and settings already set are left as they are, and reported.
+    sealed class CharacterSetupGenerator
+    {
+        internal const string UndoName = "Set Up Navigation Character";
+
+        readonly GameObject _root;
+        readonly CharacterSetupArgs _args;
+        readonly bool _apply;
+        readonly CharacterSetupResult _result = new();
+
+        // Found or created when something first goes on it; null in a preview that would create it.
+        GameObject _child;
+        bool _isChildResolved;
+
+        CharacterSetupGenerator(GameObject root, CharacterSetupArgs args, bool apply)
+        {
+            _root = root;
+            _args = args;
+            _apply = apply;
+        }
+
+        // What Generate would add and keep, changing nothing.
+        internal static CharacterSetupResult Preview(GameObject root, CharacterSetupArgs args) =>
+            new CharacterSetupGenerator(root, args, apply: false).Run();
+
+        // As one undoable step.
+        internal static CharacterSetupResult Generate(GameObject root, CharacterSetupArgs args)
+        {
+            Undo.IncrementCurrentGroup();
+            var undoGroup = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName(UndoName);
+
+            var result = new CharacterSetupGenerator(root, args, apply: true).Run();
+
+            Undo.CollapseUndoOperations(undoGroup);
+            return result;
+        }
+
+        CharacterSetupResult Run()
+        {
+            var motor = EnsureMotor();
+
+            NavMeshAgent agent = null;
+            NavMeshObstacle obstacle = null;
+
+            if (_args.Destination)
+            {
+                agent = Ensure<NavMeshAgent>(_root, SetUpAgent);
+
+                if (_args.Obstacle)
+                    obstacle = Ensure<NavMeshObstacle>(_root, SetUpObstacle);
+            }
+
+            var locomotion = _args.Locomotion ? EnsureOnCharacter<LocomotionScript>() : null;
+            var destination = _args.Destination ? EnsureOnCharacter<DestinationScript>() : null;
+            var toggle = _args.Locomotion && _args.Destination ? EnsureOnCharacter<LocomotionToggleScript>() : null;
+            var facing = _args.Facing ? EnsureOnCharacter<FacingScript>() : null;
+            var warp = _args.Warp ? EnsureOnCharacter<WarpScript>() : null;
+
+            Set(locomotion, LocomotionScript.MotorFieldName, motor);
+            SetAsset(locomotion, LocomotionScript.SettingsFieldName, _args.LocomotionSettings);
+
+            Set(destination, DestinationScript.NavMeshAgentFieldName, agent);
+            Set(destination, DestinationScript.NavMeshObstacleFieldName, obstacle);
+            Set(destination, DestinationScript.ModesFieldName, _args.AgentModes);
+            SetAsset(destination, DestinationScript.SettingsFieldName, _args.DestinationSettings);
+
+            Set(toggle, LocomotionToggleScript.LocomotionFieldName, locomotion);
+            Set(toggle, LocomotionToggleScript.DestinationFieldName, destination);
+
+            Set(facing, FacingScript.LocomotionFieldName, locomotion);
+            Set(facing, FacingScript.DestinationFieldName, destination);
+
+            Set(warp, WarpScript.CharacterFieldName, _root.transform);
+            Set(warp, WarpScript.LocomotionFieldName, locomotion);
+            Set(warp, WarpScript.DestinationFieldName, destination);
+
+            if (_args.Animator != null)
+                SetUpAnimation(motor, locomotion, destination);
+
+            return _result;
+        }
+
+        // A character has one motor: one already on the root is kept, whichever it is.
+        CharacterMotorScript EnsureMotor()
+        {
+            if (_root.TryGetComponent(out CharacterMotorScript existing))
+            {
+                _result.Keep(Describe(existing));
+
+                var wanted = _args.Motor == CharacterSetupMotor.Rigidbody
+                    ? typeof(RigidbodyMotorScript)
+                    : typeof(CharacterControllerMotorScript);
+
+                if (existing.GetType() != wanted)
+                    _result.Note($"Kept its {existing.GetType().Name} rather than adding a {wanted.Name}.");
+
+                return existing;
+            }
+
+            // Their RequireComponents would add these anyway; added first so they're reported.
+            if (_args.Motor == CharacterSetupMotor.Rigidbody)
+            {
+                Ensure<Rigidbody>(_root);
+                Ensure<CapsuleCollider>(_root);
+                return Ensure<RigidbodyMotorScript>(_root);
+            }
+
+            Ensure<CharacterController>(_root);
+            return Ensure<CharacterControllerMotorScript>(_root);
+        }
+
+        // Destination's movement source goes first: while a trip is on, it's the one moving the character.
+        void SetUpAnimation(CharacterMotorScript motor, LocomotionScript locomotion, DestinationScript destination)
+        {
+            var destinationSource = destination != null
+                ? EnsureOnCharacter<DestinationMovementSourceScript>()
+                : null;
+
+            var locomotionSource = locomotion != null
+                ? EnsureOnCharacter<LocomotionMovementSourceScript>()
+                : null;
+
+            var manager = EnsureOnCharacter<MovementSourceManagerScript>();
+            var sync = EnsureOnCharacter<MovementAnimationSyncScript>();
+
+            Set(destinationSource, DestinationMovementSourceScript.DestinationFieldName, destination);
+            Set(locomotionSource, LocomotionMovementSourceScript.LocomotionFieldName, locomotion);
+            SetMovementSources(manager, destinationSource, locomotionSource);
+
+            Set(sync, MovementAnimationSyncScript.AnimatorFieldName, _args.Animator);
+            Set(sync, MovementAnimationSyncScript.MovementSourceManagerFieldName, manager);
+            SetAsset(sync, MovementAnimationSyncScript.ClipsSettingsFieldName, _args.ClipsSettings);
+
+            if (!_args.RootMotionRelay)
+                return;
+
+            var relay = Ensure<RootMotionRelayScript>(_args.Animator.gameObject);
+            Set(relay, RootMotionRelayScript.MotorFieldName, motor);
+        }
+
+        // Stays off while the character isn't on a trip: Destination turns it on for one.
+        void SetUpAgent(NavMeshAgent agent)
+        {
+            Undo.RecordObject(agent, UndoName);
+
+            if (TryGetCapsule(out var radius, out var height, out var center))
+            {
+                agent.radius = radius;
+                agent.height = height;
+
+                // Puts the capsule's bottom on the NavMesh.
+                agent.baseOffset = height / 2f - center.y;
+            }
+
+            agent.enabled = false;
+        }
+
+        // Carving stays off: a hole under the character would break its next trip's start.
+        void SetUpObstacle(NavMeshObstacle obstacle)
+        {
+            Undo.RecordObject(obstacle, UndoName);
+
+            obstacle.shape = NavMeshObstacleShape.Capsule;
+            obstacle.carving = false;
+
+            if (TryGetCapsule(out var radius, out var height, out var center))
+            {
+                obstacle.radius = radius;
+                obstacle.height = height;
+                obstacle.center = center;
+            }
+        }
+
+        // The motor's collider: the CharacterController, or the Rigidbody motor's CapsuleCollider.
+        bool TryGetCapsule(out float radius, out float height, out Vector3 center)
+        {
+            if (_root.TryGetComponent(out CharacterController characterController))
+            {
+                radius = characterController.radius;
+                height = characterController.height;
+                center = characterController.center;
+                return true;
+            }
+
+            if (_root.TryGetComponent(out CapsuleCollider capsule))
+            {
+                radius = capsule.radius;
+                height = capsule.height;
+                center = capsule.center;
+                return true;
+            }
+
+            radius = default;
+            height = default;
+            center = default;
+            return false;
+        }
+
+        // On the given GameObject; one already there is kept.
+        T Ensure<T>(GameObject target, Action<T> setUp = null) where T : Component
+        {
+            if (target.TryGetComponent(out T existing))
+            {
+                _result.Keep(Describe(existing));
+                return existing;
+            }
+
+            var added = Add<T>(target, target.name);
+
+            if (added != null)
+                setUp?.Invoke(added);
+
+            return added;
+        }
+
+        // One anywhere on the character is kept (characters set up before the child existed have them on the root or
+        // the Animator's GameObject); else it's added to the child.
+        T EnsureOnCharacter<T>() where T : Component
+        {
+            var existing = _root.GetComponentInChildren<T>(includeInactive: true);
+            if (existing != null)
+            {
+                _result.Keep(Describe(existing));
+                return existing;
+            }
+
+            return Add<T>(ResolveChild(), _args.ChildName);
+        }
+
+        // Null in a preview.
+        T Add<T>(GameObject target, string targetName) where T : Component
+        {
+            _result.Add($"{typeof(T).Name} on '{targetName}'");
+            return _apply ? Undo.AddComponent<T>(target) : null;
+        }
+
+        GameObject ResolveChild()
+        {
+            if (_isChildResolved)
+                return _child;
+
+            _isChildResolved = true;
+
+            var existing = _root.transform.Find(_args.ChildName);
+            if (existing != null)
+            {
+                _child = existing.gameObject;
+                return _child;
+            }
+
+            _result.Add($"'{_args.ChildName}', a child of '{_root.name}'");
+
+            if (!_apply)
+                return null;
+
+            // Aligned with the root (local position, rotation and scale reset), on its layer.
+            _child = new GameObject(_args.ChildName);
+            GameObjectUtility.SetParentAndAlign(_child, _root);
+            Undo.RegisterCreatedObjectUndo(_child, UndoName);
+            return _child;
+        }
+
+        // Left as it is when already set to something else.
+        void Set(Component target, string fieldName, Object value)
+        {
+            if (!_apply || target == null || value == null)
+                return;
+
+            var serializedTarget = new SerializedObject(target);
+            var property = serializedTarget.FindProperty(fieldName);
+
+            if (property.objectReferenceValue == value)
+                return;
+
+            if (property.objectReferenceValue != null)
+            {
+                _result.Note(
+                    $"{Describe(target)}: {ObjectNames.NicifyVariableName(fieldName)} " +
+                    $"('{property.objectReferenceValue.name}').");
+                return;
+            }
+
+            property.objectReferenceValue = value;
+            serializedTarget.ApplyModifiedProperties();
+        }
+
+        // A SerializedSource<,,> settings field, set to the asset only while it's set to nothing.
+        void SetAsset(Component target, string fieldName, ScriptableObject asset)
+        {
+            if (!_apply || target == null || asset == null)
+                return;
+
+            var serializedTarget = new SerializedObject(target);
+            var source = serializedTarget.FindProperty(fieldName);
+            var type = source.FindPropertyRelative(SerializedSourceFields.Type);
+            var scriptableObject = source.FindPropertyRelative(SerializedSourceFields.ScriptableObject);
+
+            if (type.intValue == SerializedSourceFields.ScriptableObjectType &&
+                scriptableObject.objectReferenceValue == asset)
+                return;
+
+            if (type.intValue != SerializedSourceFields.NoneType)
+            {
+                _result.Note($"{Describe(target)}: {ObjectNames.NicifyVariableName(fieldName)}.");
+                return;
+            }
+
+            type.intValue = SerializedSourceFields.ScriptableObjectType;
+            scriptableObject.objectReferenceValue = asset;
+            serializedTarget.ApplyModifiedProperties();
+        }
+
+        // Left as they are when the manager already has some.
+        void SetMovementSources(MovementSourceManagerScript manager, params MovementSourceScript[] sources)
+        {
+            if (!_apply || manager == null)
+                return;
+
+            var wanted = sources.Where(x => x != null).ToArray();
+            var serializedManager = new SerializedObject(manager);
+            var array = serializedManager.FindProperty(MovementSourceManagerScript.MovementSourceScriptsFieldName);
+
+            if (array.arraySize > 0)
+            {
+                var current = Enumerable.Range(0, array.arraySize)
+                    .Select(i => array.GetArrayElementAtIndex(i).objectReferenceValue);
+
+                if (!current.SequenceEqual(wanted))
+                    _result.Note($"{Describe(manager)}: its movement sources.");
+
+                return;
+            }
+
+            array.arraySize = wanted.Length;
+
+            for (var i = 0; i < wanted.Length; i++)
+                array.GetArrayElementAtIndex(i).objectReferenceValue = wanted[i];
+
+            serializedManager.ApplyModifiedProperties();
+        }
+
+        static string Describe(Component component) => $"{component.GetType().Name} on '{component.gameObject.name}'";
+    }
+}

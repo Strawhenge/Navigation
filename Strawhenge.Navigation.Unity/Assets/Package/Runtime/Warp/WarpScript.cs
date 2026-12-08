@@ -12,6 +12,11 @@ namespace Strawhenge.Navigation.Unity
     // missing (an object with Destination only, or neither).
     public sealed partial class WarpScript : MonoBehaviour
     {
+        // For the character setup tool, which sets them.
+        internal const string CharacterFieldName = nameof(_character);
+        internal const string LocomotionFieldName = nameof(_locomotion);
+        internal const string DestinationFieldName = nameof(_destination);
+
         [Tooltip("The transform moved while neither Destination nor Locomotion is: the character's root. If not " +
                  "set, the motor's or NavMeshAgent's, found on this GameObject or its parents, else this one.")]
         [SerializeField] Transform _character;

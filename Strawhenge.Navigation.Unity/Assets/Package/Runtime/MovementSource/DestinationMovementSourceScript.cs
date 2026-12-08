@@ -7,6 +7,9 @@ namespace Strawhenge.Navigation.Unity
 {
     public partial class DestinationMovementSourceScript : MovementSourceScript
     {
+        // For the character setup tool, which sets them.
+        internal const string DestinationFieldName = nameof(_destination);
+
         [SerializeField] DestinationScript _destination;
 
         // Optional: without one, warnings go through a UnityLogger on this GameObject.

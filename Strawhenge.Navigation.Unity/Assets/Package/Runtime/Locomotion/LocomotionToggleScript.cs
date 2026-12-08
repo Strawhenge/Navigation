@@ -12,6 +12,10 @@ namespace Strawhenge.Navigation.Unity
     // Locomotion goes airborne or lands, and when the conditions change.
     public sealed partial class LocomotionToggleScript : MonoBehaviour
     {
+        // For the character setup tool, which sets them.
+        internal const string LocomotionFieldName = nameof(_locomotion);
+        internal const string DestinationFieldName = nameof(_destination);
+
         [SerializeField] LocomotionScript _locomotion;
         [SerializeField] DestinationScript _destination;
         [SerializeField] BaseLocomotionToggleConditionsScript _conditions;

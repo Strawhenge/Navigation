@@ -6,6 +6,9 @@ namespace Strawhenge.Navigation.Unity
 {
     public partial class LocomotionMovementSourceScript : MovementSourceScript
     {
+        // For the character setup tool, which sets them.
+        internal const string LocomotionFieldName = nameof(_locomotion);
+
         [SerializeField] LocomotionScript _locomotion;
 
         // Optional: without one, warnings go through a UnityLogger on this GameObject.
