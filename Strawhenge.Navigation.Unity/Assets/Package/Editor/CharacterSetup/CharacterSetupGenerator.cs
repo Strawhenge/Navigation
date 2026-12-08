@@ -296,9 +296,16 @@ namespace Strawhenge.Navigation.Unity.Editor
                 return null;
 
             // Made in the root's scene (a prefab's, in Prefab Mode), never the active one, and registered with Undo
-            // by ObjectFactory. Aligned with the root (local position, rotation and scale reset), on its layer.
+            // by ObjectFactory. Parented through Undo too: parented behind its back, undoing finds the root's children
+            // changed, which Unity reports as an error. Then aligned with the root, on its layer.
             _child = ObjectFactory.CreateGameObject(_root.scene, HideFlags.None, _args.ChildName);
-            GameObjectUtility.SetParentAndAlign(_child, _root);
+            Undo.SetTransformParent(_child.transform, _root.transform, UndoName);
+
+            var childTransform = _child.transform;
+            childTransform.localPosition = Vector3.zero;
+            childTransform.localRotation = Quaternion.identity;
+            childTransform.localScale = Vector3.one;
+            _child.layer = _root.layer;
             return _child;
         }
 
