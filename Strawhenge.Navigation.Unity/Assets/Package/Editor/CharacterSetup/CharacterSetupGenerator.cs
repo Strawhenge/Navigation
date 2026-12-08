@@ -8,11 +8,11 @@ using Object = UnityEngine.Object;
 
 namespace Strawhenge.Navigation.Unity.Editor
 {
-    // Sets up a character from its root GameObject, the one that moves. The motor (with its CharacterController, or
-    // Rigidbody and CapsuleCollider) and, for Destination, the NavMeshAgent and NavMeshObstacle go on the root, as
-    // they move it or move with it. The package's other scripts go on a child (ChildName), so the root stays small,
-    // and a RootMotionRelayScript on the Animator's GameObject. Every reference between them is set, so no script
-    // has to look for one.
+    // Sets up a character from its root GameObject, the one that moves. For Locomotion, the motor (with its
+    // CharacterController, or Rigidbody and CapsuleCollider) and, for Destination, the NavMeshAgent and
+    // NavMeshObstacle go on the root, as they move it or move with it. The package's other scripts go on a child
+    // (ChildName), so the root stays small, and a RootMotionRelayScript on the Animator's GameObject where the motor
+    // needs one. Every reference between them is set, so no script has to look for one.
     //
     // It can be run again: a component already on the character (on the root, the child, or anywhere below, as in
     // characters set up before the child existed) is kept and wired, and only what's missing is added. References
@@ -56,7 +56,8 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         CharacterSetupResult Run()
         {
-            var motor = EnsureMotor();
+            // Only Locomotion uses it; Destination moves the character through the NavMeshAgent.
+            var motor = _args.Locomotion ? EnsureMotor() : null;
 
             NavMeshAgent agent = null;
             NavMeshObstacle obstacle = null;
@@ -151,11 +152,29 @@ namespace Strawhenge.Navigation.Unity.Editor
             Set(sync, MovementAnimationSyncScript.MovementSourceManagerFieldName, manager);
             SetAsset(sync, MovementAnimationSyncScript.ClipsSettingsFieldName, _args.ClipsSettings);
 
-            if (!_args.RootMotionRelay)
+            if (!NeedsRelay(motor))
                 return;
 
             var relay = Ensure<RootMotionRelayScript>(_args.Animator.gameObject);
             Set(relay, RootMotionRelayScript.MotorFieldName, motor);
+        }
+
+        // The motor takes root motion through the relay. The Rigidbody motor needs it for pivots (a choice, as
+        // characters without pivots don't). The CharacterController motor needs it only when the Animator isn't on its
+        // GameObject: Unity's own root motion goes through a CharacterController beside the Animator, but moves the
+        // Animator's own GameObject otherwise. In a preview the motor may not be there yet: the one chosen is used.
+        bool NeedsRelay(CharacterMotorScript motor)
+        {
+            if (!_args.Locomotion)
+                return false;
+
+            var isCharacterController = motor != null
+                ? motor is CharacterControllerMotorScript
+                : _args.Motor == CharacterSetupMotor.CharacterController;
+
+            return isCharacterController
+                ? _args.Animator.gameObject != _root
+                : _args.RootMotionRelay;
         }
 
         // Stays off while the character isn't on a trip: Destination turns it on for one.

@@ -9,6 +9,7 @@ namespace Strawhenge.Navigation.Unity.Editor
     {
         public const string DefaultChildName = "Navigation";
 
+        // For Locomotion. Ignored if the root already has a motor.
         public CharacterSetupMotor Motor { get; set; }
 
         public bool Locomotion { get; set; } = true;
@@ -26,7 +27,8 @@ namespace Strawhenge.Navigation.Unity.Editor
         // source manager or MovementAnimationSyncScript.
         public Animator Animator { get; set; }
 
-        // A RootMotionRelayScript on the Animator's GameObject, so the motor takes pivots' and holds' root motion.
+        // A RootMotionRelayScript on the Animator's GameObject, so the Rigidbody motor turns during pivots. The
+        // CharacterController motor gets one only when the Animator isn't on its GameObject, where it needs one.
         public bool RootMotionRelay { get; set; } = true;
 
         public LocomotionSettingsScriptableObject LocomotionSettings { get; set; }

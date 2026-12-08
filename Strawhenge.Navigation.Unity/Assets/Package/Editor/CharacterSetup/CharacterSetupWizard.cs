@@ -5,23 +5,33 @@ using UnityEngine;
 namespace Strawhenge.Navigation.Unity.Editor
 {
     // Sets up a character (CharacterSetupGenerator) on the root GameObject chosen, listing what it will add before
-    // it does. Can be run again on a character already set up: it only adds what's missing.
+    // it does. Can be run again on a character already set up: it only adds what's missing. Locomotion, Destination
+    // and Animation are each a group, whose options show only while it's ticked.
     class CharacterSetupWizard : ScriptableWizard
     {
         const string Name = "Set Up Character";
+
+        static readonly GUIContent LocomotionLabel = new(
+            "Locomotion", "Direct control: input, or an NPC's own steering. Moved by a motor on the root.");
+
+        static readonly GUIContent DestinationLabel = new(
+            "Destination",
+            "Going to a destination on the NavMesh. With Locomotion too, LocomotionToggleScript switches between " +
+            "them.");
+
+        static readonly GUIContent AnimationLabel = new(
+            "Animation",
+            "Drive the character's Animator from its movement: the movement sources, their manager and " +
+            "MovementAnimationSyncScript.");
 
         [Tooltip("The character's root: the GameObject that moves. The motor, NavMeshAgent and NavMeshObstacle go " +
                  "on it, and the other scripts on a child.")]
         [SerializeField] GameObject _root;
 
-        [Tooltip("Ignored if the root already has a motor.")]
+        [Tooltip("What moves the character for Locomotion. Ignored if the root already has a motor.")]
         [SerializeField] CharacterSetupMotor _motor;
 
-        [Tooltip("Direct control: input, or an NPC's own steering.")]
         [SerializeField] bool _locomotion = true;
-
-        [Tooltip("Going to a destination on the NavMesh. With Locomotion too, LocomotionToggleScript switches " +
-                 "between them.")]
         [SerializeField] bool _destination = true;
 
         [Tooltip("A NavMeshObstacle beside the NavMeshAgent, so other agents avoid the character while it isn't " +
@@ -34,15 +44,13 @@ namespace Strawhenge.Navigation.Unity.Editor
         [Tooltip("WarpScript, to put the character somewhere else straight away.")]
         [SerializeField] bool _warp = true;
 
-        [Tooltip("Drive the character's Animator from its movement: the movement sources, their manager and " +
-                 "MovementAnimationSyncScript.")]
         [SerializeField] bool _animation = true;
 
         [Tooltip("The character's Animator, on the root or below it. Found when the root is chosen.")]
         [SerializeField] Animator _animator;
 
-        [Tooltip("RootMotionRelayScript on the Animator's GameObject, so the motor takes pivots' and holds' root " +
-                 "motion.")]
+        [Tooltip("RootMotionRelayScript on the Animator's GameObject, so the Rigidbody motor turns during pivots. " +
+                 "Characters without pivots don't need one.")]
         [SerializeField] bool _rootMotionRelay = true;
 
         [Tooltip("Optional. Left out, the scripts use their defaults, with a warning, until set.")]
@@ -60,6 +68,8 @@ namespace Strawhenge.Navigation.Unity.Editor
         [Tooltip("The child of the root the scripts go on. One already there with this name is used.")]
         [SerializeField] string _childName = CharacterSetupArgs.DefaultChildName;
 
+        SerializedObject _serializedWizard;
+
         // The root the Animator was last found on, so it's found again only when the root changes.
         GameObject _animatorFoundOn;
 
@@ -76,7 +86,67 @@ namespace Strawhenge.Navigation.Unity.Editor
             wizard.Validate();
         }
 
+        // The CharacterController motor needs no choice: it's assumed to be on the Animator's GameObject, where
+        // Unity's own root motion goes through it.
+        bool ShowsRelayChoice => _locomotion && _motor == CharacterSetupMotor.Rigidbody;
+
+        void OnEnable() => _serializedWizard = new SerializedObject(this);
+
         void OnWizardUpdate() => Validate();
+
+        protected override bool DrawWizardGUI()
+        {
+            _serializedWizard.Update();
+            EditorGUI.BeginChangeCheck();
+
+            Field(nameof(_root));
+            Field(nameof(_childName));
+
+            if (Group(nameof(_locomotion), LocomotionLabel))
+                Fields(nameof(_motor), nameof(_locomotionSettings));
+
+            if (Group(nameof(_destination), DestinationLabel))
+                Fields(nameof(_obstacle), nameof(_destinationSettings), nameof(_agentModes));
+
+            if (Group(nameof(_animation), AnimationLabel))
+            {
+                Fields(nameof(_animator), nameof(_clipsSettings));
+
+                if (ShowsRelayChoice)
+                    Fields(nameof(_rootMotionRelay));
+            }
+
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Other", EditorStyles.boldLabel);
+            Fields(nameof(_facing), nameof(_warp));
+
+            var changed = EditorGUI.EndChangeCheck();
+            _serializedWizard.ApplyModifiedPropertiesWithoutUndo();
+            return changed;
+        }
+
+        // A bold toggle heading the group; true while it's ticked, so its options show.
+        bool Group(string toggleFieldName, GUIContent label)
+        {
+            var toggle = _serializedWizard.FindProperty(toggleFieldName);
+
+            EditorGUILayout.Space();
+            toggle.boolValue = EditorGUILayout.ToggleLeft(label, toggle.boolValue, EditorStyles.boldLabel);
+            return toggle.boolValue;
+        }
+
+        // Indented under a group's heading.
+        void Fields(params string[] fieldNames)
+        {
+            EditorGUI.indentLevel++;
+
+            foreach (var fieldName in fieldNames)
+                Field(fieldName);
+
+            EditorGUI.indentLevel--;
+        }
+
+        void Field(string fieldName) => EditorGUILayout.PropertyField(_serializedWizard.FindProperty(fieldName));
 
         void OnWizardCreate()
         {
