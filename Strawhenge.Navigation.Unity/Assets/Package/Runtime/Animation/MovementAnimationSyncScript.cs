@@ -6,11 +6,16 @@ using ILogger = Strawhenge.Common.Logging.ILogger;
 
 namespace Strawhenge.Navigation.Unity
 {
-    // Goes on the Animator's GameObject: PivotStateMachineBehaviour and LandingStateMachineBehaviour find it
-    // through their Animator.
-    [RequireComponent(typeof(Animator))]
+    // Drives the character's Animator from the active movement source. Can go anywhere on the character: on the
+    // Animator's GameObject, or on a child of the character's root. It adds a MovementAnimationRelayScript to the
+    // Animator's GameObject, through which the Animator's state machine behaviours (PivotStateMachineBehaviour,
+    // LandingStateMachineBehaviour, the cycle offset ones) and animation events (OnJumpLaunch) reach it.
     public partial class MovementAnimationSyncScript : MonoBehaviour
     {
+        [Tooltip("The character's Animator. If not set, the one on this GameObject, else one found below this or " +
+                 "under the character's root.")]
+        [SerializeField] Animator _animator;
+
         [SerializeField] MovementSourceManagerScript _movementSourceManager;
         [SerializeField] float _dampeningTime = 0.1f;
 
@@ -38,7 +43,6 @@ namespace Strawhenge.Navigation.Unity
         ILogger _warningLogger;
         CachedAnimationClipsSettings _cachedClipsSettings;
 
-        Animator _animator;
         Transform _leftFoot;
         Transform _rightFoot;
         PlantedFootTracker _plantedFoot;
@@ -73,9 +77,6 @@ namespace Strawhenge.Navigation.Unity
 
         void Awake()
         {
-            _animator = GetComponent<Animator>();
-            _controller = _animator.runtimeAnimatorController;
-
             _warningLogger = _loggerOverride ?? (_logger != null
                 ? _logger.Logger
                 : new UnityLogger(gameObject));
@@ -83,6 +84,16 @@ namespace Strawhenge.Navigation.Unity
             _cachedClipsSettings = new CachedAnimationClipsSettings(ResolveClipsSettings(), _warningLogger);
 
             _plantedFoot = new PlantedFootTracker(_plantedFootMargin);
+
+            // Nothing to drive: stays off, so Update and LateUpdate never run.
+            if (!TryResolveAnimator())
+            {
+                enabled = false;
+                return;
+            }
+
+            _controller = _animator.runtimeAnimatorController;
+            ConnectRelay();
 
             // Foot bones only exist on humanoid rigs; without them the planted foot isn't known, and pivots and jumps
             // play their main version.
@@ -114,6 +125,9 @@ namespace Strawhenge.Navigation.Unity
                 _cachedClipsSettings = new CachedAnimationClipsSettings(ResolveClipsSettings(), _warningLogger);
         }
 
+        // For the inspector, in edit mode too: the Animator set, else the one on this GameObject.
+        internal Animator ConfiguredAnimator => _animator != null ? _animator : GetComponent<Animator>();
+
         // The ID of the pivot playing, the version the Animator was given; null while none is.
         internal int? PlayingPivotId => _isPivotPlaying ? _playingPivotId : null;
 
@@ -128,6 +142,45 @@ namespace Strawhenge.Navigation.Unity
 
             cycleOffset = default;
             return false;
+        }
+
+        // Set, or on this GameObject (where it had to be before this could go elsewhere), without a warning. Else
+        // below this, or anywhere under the character's root (the motor's or NavMeshAgent's GameObject).
+        bool TryResolveAnimator()
+        {
+            if (_animator == null)
+                TryGetComponent(out _animator);
+
+            if (_animator != null)
+                return true;
+
+            _warningLogger.LogWarning($"'{nameof(_animator)}' not set - locating in the character.");
+
+            _animator = GetComponentInChildren<Animator>(includeInactive: true);
+
+            var root = CharacterRoot.Find(this);
+            if (_animator == null && root != null)
+                _animator = root.GetComponentInChildren<Animator>(includeInactive: true);
+
+            if (_animator != null)
+                return true;
+
+            _warningLogger.LogError($"'{nameof(Animator)}' not found in the character - nothing will be animated.");
+            return false;
+        }
+
+        // The Animator's state machine behaviours and animation events reach this through the
+        // MovementAnimationRelayScript on its GameObject, added here if it isn't there yet. An Animator takes one sync
+        // script: the first.
+        void ConnectRelay()
+        {
+            var relay = _animator.GetOrAddComponent<MovementAnimationRelayScript>();
+            if (relay.TrySetSync(this))
+                return;
+
+            _warningLogger.LogWarning(
+                $"Another {nameof(MovementAnimationSyncScript)} already drives Animator '{_animator.name}' - " +
+                "this one won't hear when its pivots and landings start and end, or get its OnJumpLaunch events.");
         }
 
         IAnimationClipsSettings ResolveClipsSettings()
@@ -187,10 +240,21 @@ namespace Strawhenge.Navigation.Unity
             }
         }
 
-        public void OnJumpLaunch()
+        // MovementAnimationRelayScript's OnJumpLaunch: the animation event on a jump wind-up's clip. Not called
+        // OnJumpLaunch here, as Unity calls an animation event's method on every component of the Animator's GameObject
+        // that has one, whatever its access: with this on that GameObject too, the jump would be launched twice.
+        internal void LaunchJump()
         {
             _isAwaitingJumpLaunch = false;
             _movementSourceManager?.TriggerJump();
+        }
+
+        // MovementAnimationRelayScript.OnDisable: the Animator's GameObject was deactivated. As when the Animator is
+        // turned off (Update), but straight away, so it's noticed even when it's turned on again within the frame.
+        internal void OnAnimatorDisabled()
+        {
+            CompleteAnimatorRequests();
+            _plantedFoot.Reset();
         }
 
         // Given another controller, the Animator starts again from its default state with its parameters reset: a

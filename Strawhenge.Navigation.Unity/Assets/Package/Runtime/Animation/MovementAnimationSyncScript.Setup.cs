@@ -1,3 +1,4 @@
+using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
 namespace Strawhenge.Navigation.Unity
@@ -24,5 +25,7 @@ namespace Strawhenge.Navigation.Unity
 
         internal void SetMovementSourceManager(MovementSourceManagerScript movementSourceManager) =>
             _movementSourceManager = movementSourceManager;
+
+        internal void SetAnimator(Animator animator) => _animator = animator;
     }
 }
