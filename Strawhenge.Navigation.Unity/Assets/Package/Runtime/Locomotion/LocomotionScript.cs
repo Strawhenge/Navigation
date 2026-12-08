@@ -75,12 +75,13 @@ namespace Strawhenge.Navigation.Unity
 
         LocomotionController Create()
         {
-            var motor = ResolveMotor();
-            _updateMode = motor.UpdateMode;
-
+            // First, so finding the motor warns through it.
             _controllerLogger = _loggerOverride ?? (_logger != null
                 ? _logger.Logger
                 : new UnityLogger(gameObject));
+
+            var motor = ResolveMotor();
+            _updateMode = motor.UpdateMode;
 
             var controller = new LocomotionController(
                 motor,
@@ -100,7 +101,7 @@ namespace Strawhenge.Navigation.Unity
         // the character's root, where the motor is.
         ICharacterMotor ResolveMotor()
         {
-            ParentComponentRefHelper.EnsureParentComponent(ref _motor, nameof(_motor), this);
+            ParentComponentRefHelper.EnsureParentComponent(ref _motor, nameof(_motor), this, _controllerLogger);
 
             return _motor != null
                 ? _motor.Motor

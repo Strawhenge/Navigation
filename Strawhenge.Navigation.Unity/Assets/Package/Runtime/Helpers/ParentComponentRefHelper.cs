@@ -1,36 +1,41 @@
 ﻿using UnityEngine;
+using ILogger = Strawhenge.Common.Logging.ILogger;
 
 namespace Strawhenge.Navigation.Unity
 {
-    // TODO: move to Common's ComponentRefHelper, then call it from there and delete this. Its signature and
-    // messages follow ComponentRefHelper's (Debug.Log*, not an ILogger) so the move is a rename at each call site.
+    // TODO: move to Common's ComponentRefHelper, then call it from there and delete this.
     static class ParentComponentRefHelper
     {
-        // Finds a component for a field that isn't set: on the context's GameObject and its children (active first,
+        // Finds a component for a field that isn't set: on searchFrom's GameObject and its children (active first,
         // then inactive), else on its parents, nearest first. Each parent's own GameObject only: never a parent's
         // other children. So a script on a character's child finds the motor or NavMeshAgent on the character's
         // root, but never another character's when characters share a container, as EnsureRootHierarchyComponent
-        // can (it searches everything under transform.root, which is then the container).
-        internal static void EnsureParentComponent<T>(ref T component, string fieldName, MonoBehaviour context)
+        // can (it searches everything under transform.root, which is then the container). Warns through logger
+        // when the field isn't set, and logs an error when nothing is found.
+        internal static void EnsureParentComponent<T>(
+            ref T component,
+            string fieldName,
+            Component searchFrom,
+            ILogger logger)
             where T : Component
         {
             if (component != null)
                 return;
 
-            Debug.LogWarning($"'{fieldName}' not set - locating in hierarchy and parents.", context);
+            logger.LogWarning($"'{fieldName}' not set - locating in hierarchy and parents.");
 
-            component = context.GetComponentInChildren<T>();
-
-            if (component == null)
-                component = context.GetComponentInChildren<T>(includeInactive: true);
+            component = searchFrom.GetComponentInChildren<T>();
 
             if (component == null)
-                component = FindInParents<T>(context.transform);
+                component = searchFrom.GetComponentInChildren<T>(includeInactive: true);
+
+            if (component == null)
+                component = FindInParents<T>(searchFrom.transform);
 
             if (component != null)
                 return;
 
-            Debug.LogError($"'{typeof(T).Name}' not found in hierarchy or parents.", context);
+            logger.LogError($"'{typeof(T).Name}' not found in hierarchy or parents.");
         }
 
         static T FindInParents<T>(Transform transform) where T : Component

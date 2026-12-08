@@ -1,5 +1,7 @@
+using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
+using ILogger = Strawhenge.Common.Logging.ILogger;
 
 namespace Strawhenge.Navigation.Unity
 {
@@ -14,12 +16,20 @@ namespace Strawhenge.Navigation.Unity
         [SerializeField] DestinationScript _destination;
         [SerializeField] BaseLocomotionToggleConditionsScript _conditions;
 
+        // Optional: without one, warnings go through a UnityLogger on this GameObject.
+        [SerializeField] LoggerScript _logger;
+
+        ILogger _unityLogger;
         DestinationPause _airbornePause;
         bool _isRefreshingAirbornePause;
 
+        ILogger Logger => _loggerOverride ?? (_logger != null
+            ? _logger.Logger
+            : _unityLogger ??= new UnityLogger(gameObject));
+
         void Awake()
         {
-            ParentComponentRefHelper.EnsureParentComponent(ref _locomotion, nameof(_locomotion), this);
+            ParentComponentRefHelper.EnsureParentComponent(ref _locomotion, nameof(_locomotion), this, Logger);
 
             // Optional (a character with Locomotion only), so not warned about: found beside Locomotion if not set.
             if (_destination == null && _locomotion != null)

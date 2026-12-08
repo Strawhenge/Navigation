@@ -64,8 +64,12 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         DestinationController Create()
         {
+            var logger = _loggerOverride;
+            if (logger == null)
+                logger = _logger != null ? _logger.Logger : new UnityLogger(gameObject);
+
             // Found in the parents too, so this can go on a child of the character's root, where the agent is.
-            ParentComponentRefHelper.EnsureParentComponent(ref _navMeshAgent, nameof(_navMeshAgent), this);
+            ParentComponentRefHelper.EnsureParentComponent(ref _navMeshAgent, nameof(_navMeshAgent), this, logger);
 
             INavMeshAgentModes modes = _modesOverride;
             if (modes == null && _modes != null)
@@ -82,10 +86,6 @@ namespace Strawhenge.Navigation.Unity.Destination
                 modes,
                 SingleAgentPriorityManager.Instance,
                 _navMeshObstacle);
-
-            var logger = _loggerOverride;
-            if (logger == null)
-                logger = _logger != null ? _logger.Logger : new UnityLogger(gameObject);
 
             return new DestinationController(agent, logger, ResolveSettings());
         }
