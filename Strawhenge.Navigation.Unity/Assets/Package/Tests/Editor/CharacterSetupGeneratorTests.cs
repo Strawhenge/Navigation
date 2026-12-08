@@ -171,6 +171,58 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.AreSame(motor, Field(Child().GetComponent<LocomotionScript>(), LocomotionScript.MotorFieldName));
         }
 
+        // Unity's own root motion goes through a CharacterController beside the Animator.
+        [Test]
+        public void No_relay_for_the_character_controller_motor_with_the_Animator_on_its_GameObject()
+        {
+            var root = Track(new GameObject("Character on one GameObject"));
+            var animator = root.AddComponent<Animator>();
+            var args = Args();
+            args.Animator = animator;
+
+            CharacterSetupGenerator.Generate(root, args);
+
+            Assert.IsNotNull(root.GetComponent<CharacterControllerMotorScript>(), "Setup failed: no motor.");
+            Assert.IsNull(root.GetComponent<RootMotionRelayScript>());
+        }
+
+        // Baseline for the test above. Unity's own root motion would move the Animator's GameObject, not the root.
+        [Test]
+        public void A_relay_for_the_character_controller_motor_with_the_Animator_on_a_child()
+        {
+            CharacterSetupGenerator.Generate(_root, Args());
+
+            Assert.IsNotNull(_animator.GetComponent<RootMotionRelayScript>());
+        }
+
+        [Test]
+        public void A_relay_for_the_rigidbody_motor_only_if_chosen()
+        {
+            var args = Args();
+            args.Motor = CharacterSetupMotor.Rigidbody;
+            args.RootMotionRelay = false;
+
+            CharacterSetupGenerator.Generate(_root, args);
+            Assert.IsNull(_animator.GetComponent<RootMotionRelayScript>(), "No relay should be added when not chosen.");
+
+            args.RootMotionRelay = true;
+            CharacterSetupGenerator.Generate(_root, args);
+            Assert.IsNotNull(_animator.GetComponent<RootMotionRelayScript>(), "The relay should be added when chosen.");
+        }
+
+        [Test]
+        public void Without_locomotion_sizes_the_agent_to_a_character_controller_already_there()
+        {
+            var characterController = _root.AddComponent<CharacterController>();
+            characterController.radius = 0.3f;
+            var args = Args();
+            args.Locomotion = false;
+
+            CharacterSetupGenerator.Generate(_root, args);
+
+            Assert.AreEqual(0.3f, _root.GetComponent<NavMeshAgent>().radius, 0.001f);
+        }
+
         [Test]
         public void Keeps_a_motor_already_on_the_root()
         {
@@ -200,6 +252,8 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             var child = Child();
             Assert.IsNotNull(child.GetComponent<DestinationScript>(), "Setup failed: no DestinationScript.");
             Assert.IsNull(_root.GetComponent<NavMeshObstacle>());
+            Assert.IsNull(_root.GetComponent<CharacterMotorScript>(), "Only Locomotion uses a motor.");
+            Assert.IsNull(_root.GetComponent<CharacterController>());
             Assert.IsNull(child.GetComponent<LocomotionScript>());
             Assert.IsNull(child.GetComponent<LocomotionToggleScript>());
             Assert.IsNull(child.GetComponent<FacingScript>());
