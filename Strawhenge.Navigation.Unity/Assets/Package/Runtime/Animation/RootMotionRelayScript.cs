@@ -48,23 +48,23 @@ namespace Strawhenge.Navigation.Unity
             if (!_animator.applyRootMotion)
                 return;
 
-            ApplyRootMotion(_animator.deltaPosition, _animator.deltaRotation);
+            if (!TryApplyRootMotion(_animator.deltaPosition, _animator.deltaRotation))
+                _animator.ApplyBuiltinRootMotion();
         }
 
-        // A frame's root motion: the motor's if it takes it, else what the Animator would do with it, applied to the
-        // character's root when the Animator is on a child of it.
-        internal void ApplyRootMotion(Vector3 deltaPosition, Quaternion deltaRotation)
+        // A frame's root motion, to the motor if it takes it, else to the character's root when the Animator is on a
+        // child of it. False when neither takes it: the Animator's own root motion is what's wanted then, as it moves
+        // its GameObject, the root. (Only OnAnimatorMove may apply that, so it's left to the caller.)
+        internal bool TryApplyRootMotion(Vector3 deltaPosition, Quaternion deltaRotation)
         {
             if (_handler != null && _handler.TryApplyRootMotion(deltaPosition, deltaRotation))
-                return;
+                return true;
 
             if (_root == null)
-            {
-                _animator.ApplyBuiltinRootMotion();
-                return;
-            }
+                return false;
 
             _root.SetPositionAndRotation(_root.position + deltaPosition, deltaRotation * _root.rotation);
+            return true;
         }
     }
 }

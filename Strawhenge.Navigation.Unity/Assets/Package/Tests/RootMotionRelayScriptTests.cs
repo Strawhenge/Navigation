@@ -16,9 +16,6 @@ namespace Strawhenge.Navigation.Unity.Tests
         static readonly Vector3 DeltaPosition = new(1f, 0f, 2f);
         static readonly Quaternion DeltaRotation = Quaternion.Euler(0f, 90f, 0f);
 
-        const string BuiltinRootMotionOutsideOnAnimatorMove =
-            "Calling ApplyBuiltinRootMotion can only be done during OnAnimatorMove";
-
         readonly List<Object> _created = new();
 
         [UnityTearDown]
@@ -47,7 +44,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             root.SetActive(true);
             yield return null;
 
-            relay.ApplyRootMotion(DeltaPosition, DeltaRotation);
+            Assert.IsTrue(relay.TryApplyRootMotion(DeltaPosition, DeltaRotation), "The relay should apply it.");
 
             AssertMovedByTheDelta(root.transform);
             AssertStillOnTheRoot(model.transform);
@@ -64,15 +61,14 @@ namespace Strawhenge.Navigation.Unity.Tests
             root.SetActive(true);
             yield return null;
 
-            relay.ApplyRootMotion(DeltaPosition, DeltaRotation);
+            Assert.IsTrue(relay.TryApplyRootMotion(DeltaPosition, DeltaRotation), "The relay should apply it.");
 
             AssertMovedByTheDelta(root.transform);
             AssertStillOnTheRoot(model.transform);
         }
 
-        // The Animator's own root motion moves its GameObject, the root here, as before. Called here outside
-        // OnAnimatorMove, ApplyBuiltinRootMotion only warns that it can't be: the warning is how the test sees it was
-        // called. The delta given isn't applied by hand.
+        // The Animator's own root motion moves its GameObject, the root here, as before: the relay doesn't take it, so
+        // OnAnimatorMove applies the built-in root motion.
         [UnityTest]
         public IEnumerator Leaves_it_to_the_Animator_with_the_Animator_on_the_root()
         {
@@ -83,8 +79,8 @@ namespace Strawhenge.Navigation.Unity.Tests
             root.SetActive(true);
             yield return null;
 
-            LogAssert.Expect(LogType.Warning, BuiltinRootMotionOutsideOnAnimatorMove);
-            relay.ApplyRootMotion(DeltaPosition, DeltaRotation);
+            Assert.IsFalse(
+                relay.TryApplyRootMotion(DeltaPosition, DeltaRotation), "It should be left to the Animator.");
 
             Assert.Less(root.transform.position.magnitude, 0.01f, "The root shouldn't be moved by the delta given.");
         }
