@@ -95,7 +95,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var navigation = CreateChild(root);
             var locomotion = AddLocomotion(navigation);
             var destination = AddDestination(navigation);
-            navigation.AddComponent<LocomotionToggleScript>();
+            navigation.AddComponent<LocomotionToggleScript>().SetLogger(new FakeLogger());
             root.SetActive(true);
             yield return Wait(SettleTime);
             Assert.IsTrue(locomotion.enabled, "Locomotion should be on without a trip.");
@@ -123,7 +123,9 @@ namespace Strawhenge.Navigation.Unity.Tests
             AddLocomotion(navigation);
             AddDestination(navigation);
             var locomotionSource = navigation.AddComponent<LocomotionMovementSourceScript>();
+            locomotionSource.SetLogger(new FakeLogger());
             var destinationSource = navigation.AddComponent<DestinationMovementSourceScript>();
+            destinationSource.SetLogger(new FakeLogger());
             root.SetActive(true);
             yield return null;
 
@@ -138,9 +140,11 @@ namespace Strawhenge.Navigation.Unity.Tests
             var obj = new GameObject("Navigation");
             _created.Add(obj);
             var source = obj.AddComponent<LocomotionMovementSourceScript>();
+            var logger = new FakeLogger(expectErrors: true);
+            source.SetLogger(logger);
 
-            LogAssert.Expect(LogType.Error, "'LocomotionScript' not found in hierarchy or parents.");
             Assert.AreSame(NullMovementSource.Instance, source.MovementSource);
+            CollectionAssert.AreEqual(new[] { "'LocomotionScript' not found in hierarchy or parents." }, logger.Errors);
         }
 
         void CreateGround()

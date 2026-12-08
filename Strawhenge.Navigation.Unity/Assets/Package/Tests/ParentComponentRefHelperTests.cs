@@ -7,10 +7,12 @@ using Object = UnityEngine.Object;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
-    // ParentComponentRefHelper.EnsureParentComponent finds a component for a field that isn't set: on the script's
-    // GameObject and its children, else on its parents, nearest first, but never on a parent's other children.
+    // ParentComponentRefHelper.EnsureParentComponent finds a component for a field that isn't set: on the GameObject
+    // it searches from and its children, else on its parents, nearest first, but never on a parent's other children.
     public class ParentComponentRefHelperTests
     {
+        const string FieldName = "_collider";
+        const string NotSetWarning = "'_collider' not set - locating in hierarchy and parents.";
         const string NotFoundError = "'BoxCollider' not found in hierarchy or parents.";
 
         readonly List<Object> _created = new();
@@ -31,13 +33,27 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [Test]
-        public void Keeps_a_reference_that_is_set()
+        public void Keeps_a_reference_that_is_set_without_logging()
         {
             var self = Create("Self");
             self.AddComponent<BoxCollider>();
             var set = Create("Other").AddComponent<BoxCollider>();
+            var logger = new FakeLogger();
 
-            Assert.AreSame(set, Find(self, set));
+            Assert.AreSame(set, Find(self, logger, set));
+            Assert.IsEmpty(logger.Messages, "Nothing should be logged for a reference that's set.");
+        }
+
+        [Test]
+        public void Warns_that_the_field_is_not_set()
+        {
+            var self = Create("Self");
+            self.AddComponent<BoxCollider>();
+            var logger = new FakeLogger();
+
+            Find(self, logger);
+
+            CollectionAssert.AreEqual(new[] { NotSetWarning }, logger.Warnings);
         }
 
         [Test]
@@ -46,7 +62,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var self = Create("Self");
             var collider = self.AddComponent<BoxCollider>();
 
-            Assert.AreSame(collider, Find(self));
+            Assert.AreSame(collider, Find(self, new FakeLogger()));
         }
 
         [Test]
@@ -55,7 +71,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var self = Create("Self");
             var collider = Create("Child", self).AddComponent<BoxCollider>();
 
-            Assert.AreSame(collider, Find(self));
+            Assert.AreSame(collider, Find(self, new FakeLogger()));
         }
 
         [Test]
@@ -66,7 +82,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var collider = child.AddComponent<BoxCollider>();
             child.SetActive(false);
 
-            Assert.AreSame(collider, Find(self));
+            Assert.AreSame(collider, Find(self, new FakeLogger()));
         }
 
         [Test]
@@ -76,7 +92,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var collider = root.AddComponent<BoxCollider>();
             var self = Create("Self", Create("Middle", root));
 
-            Assert.AreSame(collider, Find(self));
+            Assert.AreSame(collider, Find(self, new FakeLogger()));
         }
 
         [Test]
@@ -88,7 +104,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var collider = middle.AddComponent<BoxCollider>();
             var self = Create("Self", middle);
 
-            Assert.AreSame(collider, Find(self));
+            Assert.AreSame(collider, Find(self, new FakeLogger()));
         }
 
         [Test]
@@ -99,7 +115,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var self = Create("Self", root);
             var collider = Create("Child", self).AddComponent<BoxCollider>();
 
-            Assert.AreSame(collider, Find(self));
+            Assert.AreSame(collider, Find(self, new FakeLogger()));
         }
 
         // Characters under a shared container: B's script mustn't be given A's component. Finds_one_on_a_parent is
@@ -110,16 +126,16 @@ namespace Strawhenge.Navigation.Unity.Tests
             var container = Create("Container");
             Create("Character A", container).AddComponent<BoxCollider>();
             var self = Create("Navigation", Create("Character B", container));
+            var logger = new FakeLogger(expectErrors: true);
 
-            LogAssert.Expect(LogType.Error, NotFoundError);
-            Assert.IsNull(Find(self));
+            Assert.IsNull(Find(self, logger));
+            CollectionAssert.AreEqual(new[] { NotFoundError }, logger.Errors);
         }
 
-        static BoxCollider Find(GameObject self, BoxCollider set = null)
+        static BoxCollider Find(GameObject self, FakeLogger logger, BoxCollider set = null)
         {
             var collider = set;
-            var script = self.AddComponent<LookupTestScript>();
-            ParentComponentRefHelper.EnsureParentComponent(ref collider, "_collider", script);
+            ParentComponentRefHelper.EnsureParentComponent(ref collider, FieldName, self.transform, logger);
             return collider;
         }
 
