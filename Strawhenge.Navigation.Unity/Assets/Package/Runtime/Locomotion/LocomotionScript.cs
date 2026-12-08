@@ -8,6 +8,11 @@ namespace Strawhenge.Navigation.Unity
     // Wires up and steps a LocomotionController, which holds the logic, and the motor that moves the character.
     public sealed partial class LocomotionScript : MonoBehaviour
     {
+        // For the character setup tool, which sets them.
+        internal const string MotorFieldName = nameof(_motor);
+        internal const string SettingsFieldName = nameof(_settings);
+        internal const string LoggerFieldName = nameof(_logger);
+
         [SerializeField] CharacterMotorScript _motor;
 
         [SerializeField] SerializedSource<

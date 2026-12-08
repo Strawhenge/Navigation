@@ -12,6 +12,12 @@ namespace Strawhenge.Navigation.Unity
     // LandingStateMachineBehaviour, the cycle offset ones) and animation events (OnJumpLaunch) reach it.
     public partial class MovementAnimationSyncScript : MonoBehaviour
     {
+        // For the character setup tool, which sets them.
+        internal const string AnimatorFieldName = nameof(_animator);
+        internal const string MovementSourceManagerFieldName = nameof(_movementSourceManager);
+        internal const string ClipsSettingsFieldName = nameof(_clipsSettings);
+        internal const string LoggerFieldName = nameof(_logger);
+
         [Tooltip("The character's Animator. If not set, the one on this GameObject, else one found below this or " +
                  "under the character's root.")]
         [SerializeField] Animator _animator;
