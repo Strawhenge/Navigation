@@ -1,5 +1,7 @@
 ﻿using NUnit.Framework;
+using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity.Destination;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
@@ -12,7 +14,8 @@ using Object = UnityEngine.Object;
 namespace Strawhenge.Navigation.Unity.Editor.Tests
 {
     // The character setup tool puts the motor, NavMeshAgent and NavMeshObstacle on the character's root and the
-    // package's other scripts on a child, with every reference between them set, adding only what's missing.
+    // package's other scripts on a child (Locomotion's and Destination's on children of it), with every reference
+    // between them set, adding only what's missing.
     //
     // Each test builds its character in a preview scene (as Prefab Mode uses: not in the Hierarchy, and needing no
     // scene saved), closed afterwards, so nothing is left in the open scene.
@@ -56,33 +59,37 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         }
 
         [Test]
-        public void Puts_the_motor_and_agent_on_the_root_and_the_scripts_on_a_child()
+        public void Puts_the_motor_and_agent_on_the_root_and_the_scripts_on_children()
         {
             CharacterSetupGenerator.Generate(_root, Args());
-
-            Assert.IsNotNull(_root.GetComponent<CharacterController>(), "The root should have a CharacterController.");
-            Assert.IsNotNull(_root.GetComponent<CharacterControllerMotorScript>(), "The root should have the motor.");
-            Assert.IsNotNull(_root.GetComponent<NavMeshAgent>(), "The root should have a NavMeshAgent.");
-            Assert.IsNotNull(_root.GetComponent<NavMeshObstacle>(), "The root should have a NavMeshObstacle.");
-
-            var child = Child();
-            Assert.IsNotNull(child, $"The root should have a child named '{ChildName}'.");
-            Assert.IsNotNull(child.GetComponent<LocomotionScript>());
-            Assert.IsNotNull(child.GetComponent<DestinationScript>());
-            Assert.IsNotNull(child.GetComponent<LocomotionToggleScript>());
-            Assert.IsNotNull(child.GetComponent<FacingScript>());
-            Assert.IsNotNull(child.GetComponent<WarpScript>());
-            Assert.IsNotNull(child.GetComponent<MovementSourceManagerScript>());
-            Assert.IsNotNull(child.GetComponent<LocomotionMovementSourceScript>());
-            Assert.IsNotNull(child.GetComponent<DestinationMovementSourceScript>());
-            Assert.IsNotNull(child.GetComponent<MovementAnimationSyncScript>());
-            Assert.IsNotNull(_animator.GetComponent<RootMotionRelayScript>(), "The Animator should have the relay.");
 
             Assert.AreEqual(
                 new[] { typeof(Transform), typeof(CharacterController), typeof(CharacterControllerMotorScript),
                     typeof(NavMeshAgent), typeof(NavMeshObstacle) },
-                _root.GetComponents<Component>().Select(x => x.GetType()).ToArray(),
+                Types(_root),
                 "The root should have only the motor, its CharacterController, the agent and the obstacle.");
+
+            var navigation = Child();
+            Assert.IsNotNull(navigation, $"The root should have a child named '{ChildName}'.");
+            Assert.AreEqual(
+                new[] { typeof(Transform), typeof(FacingScript), typeof(WarpScript),
+                    typeof(MovementSourceManagerScript), typeof(MovementAnimationSyncScript) },
+                Types(navigation));
+
+            var locomotion = Group(CharacterSetupArgs.LocomotionChildName);
+            Assert.IsNotNull(locomotion, $"'{ChildName}' should have a child named 'Locomotion'.");
+            Assert.AreEqual(
+                new[] { typeof(Transform), typeof(LocomotionScript), typeof(LocomotionToggleScript),
+                    typeof(LocomotionMovementSourceScript) },
+                Types(locomotion));
+
+            var destination = Group(CharacterSetupArgs.DestinationChildName);
+            Assert.IsNotNull(destination, $"'{ChildName}' should have a child named 'Destination'.");
+            Assert.AreEqual(
+                new[] { typeof(Transform), typeof(DestinationScript), typeof(DestinationMovementSourceScript) },
+                Types(destination));
+
+            Assert.IsNotNull(_animator.GetComponent<RootMotionRelayScript>(), "The Animator should have the relay.");
         }
 
         [Test]
@@ -90,11 +97,10 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         {
             CharacterSetupGenerator.Generate(_root, Args());
 
-            var child = Child();
             var motor = _root.GetComponent<CharacterControllerMotorScript>();
-            var locomotion = child.GetComponent<LocomotionScript>();
-            var destination = child.GetComponent<DestinationScript>();
-            var manager = child.GetComponent<MovementSourceManagerScript>();
+            var locomotion = Find<LocomotionScript>();
+            var destination = Find<DestinationScript>();
+            var manager = Find<MovementSourceManagerScript>();
 
             Assert.AreSame(motor, Field(locomotion, LocomotionScript.MotorFieldName));
             var agent = _root.GetComponent<NavMeshAgent>();
@@ -102,25 +108,25 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.AreSame(agent, Field(destination, DestinationScript.NavMeshAgentFieldName));
             Assert.AreSame(obstacle, Field(destination, DestinationScript.NavMeshObstacleFieldName));
 
-            var toggle = child.GetComponent<LocomotionToggleScript>();
+            var toggle = Find<LocomotionToggleScript>();
             Assert.AreSame(locomotion, Field(toggle, LocomotionToggleScript.LocomotionFieldName));
             Assert.AreSame(destination, Field(toggle, LocomotionToggleScript.DestinationFieldName));
 
-            var facing = child.GetComponent<FacingScript>();
+            var facing = Find<FacingScript>();
             Assert.AreSame(locomotion, Field(facing, FacingScript.LocomotionFieldName));
             Assert.AreSame(destination, Field(facing, FacingScript.DestinationFieldName));
 
-            var warp = child.GetComponent<WarpScript>();
+            var warp = Find<WarpScript>();
             Assert.AreSame(_root.transform, Field(warp, WarpScript.CharacterFieldName));
             Assert.AreSame(locomotion, Field(warp, WarpScript.LocomotionFieldName));
             Assert.AreSame(destination, Field(warp, WarpScript.DestinationFieldName));
 
-            var locomotionSource = child.GetComponent<LocomotionMovementSourceScript>();
-            var destinationSource = child.GetComponent<DestinationMovementSourceScript>();
+            var locomotionSource = Find<LocomotionMovementSourceScript>();
+            var destinationSource = Find<DestinationMovementSourceScript>();
             Assert.AreSame(locomotion, Field(locomotionSource, LocomotionMovementSourceScript.LocomotionFieldName));
             Assert.AreSame(destination, Field(destinationSource, DestinationMovementSourceScript.DestinationFieldName));
 
-            var sync = child.GetComponent<MovementAnimationSyncScript>();
+            var sync = Find<MovementAnimationSyncScript>();
             Assert.AreSame(_animator, Field(sync, MovementAnimationSyncScript.AnimatorFieldName));
             Assert.AreSame(manager, Field(sync, MovementAnimationSyncScript.MovementSourceManagerFieldName));
 
@@ -134,14 +140,13 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         {
             CharacterSetupGenerator.Generate(_root, Args());
 
-            var child = Child();
             CollectionAssert.AreEqual(
                 new Object[]
                 {
-                    child.GetComponent<DestinationMovementSourceScript>(),
-                    child.GetComponent<LocomotionMovementSourceScript>()
+                    Find<DestinationMovementSourceScript>(),
+                    Find<LocomotionMovementSourceScript>()
                 },
-                MovementSources(child.GetComponent<MovementSourceManagerScript>()));
+                MovementSources(Find<MovementSourceManagerScript>()));
         }
 
         [Test]
@@ -181,7 +186,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.IsNotNull(_root.GetComponent<Rigidbody>());
             Assert.IsNotNull(_root.GetComponent<CapsuleCollider>());
             Assert.IsNull(_root.GetComponent<CharacterController>(), "There should be no CharacterController.");
-            Assert.AreSame(motor, Field(Child().GetComponent<LocomotionScript>(), LocomotionScript.MotorFieldName));
+            Assert.AreSame(motor, Field(Find<LocomotionScript>(), LocomotionScript.MotorFieldName));
         }
 
         // Unity's own root motion goes through a CharacterController beside the Animator.
@@ -246,7 +251,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             var result = CharacterSetupGenerator.Generate(_root, args);
 
             Assert.IsNull(_root.GetComponent<RigidbodyMotorScript>(), "A second motor shouldn't be added.");
-            Assert.AreSame(motor, Field(Child().GetComponent<LocomotionScript>(), LocomotionScript.MotorFieldName));
+            Assert.AreSame(motor, Field(Find<LocomotionScript>(), LocomotionScript.MotorFieldName));
             Assert.AreEqual(1, result.Notes.Count, "Keeping the other motor should be reported.");
         }
 
@@ -262,17 +267,16 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
 
             CharacterSetupGenerator.Generate(_root, args);
 
-            var child = Child();
-            Assert.IsNotNull(child.GetComponent<DestinationScript>(), "Setup failed: no DestinationScript.");
+            Assert.IsNotNull(Find<DestinationScript>(), "Setup failed: no DestinationScript.");
             Assert.IsNull(_root.GetComponent<NavMeshObstacle>());
             Assert.IsNull(_root.GetComponent<CharacterMotorScript>(), "Only Locomotion uses a motor.");
             Assert.IsNull(_root.GetComponent<CharacterController>());
-            Assert.IsNull(child.GetComponent<LocomotionScript>());
-            Assert.IsNull(child.GetComponent<LocomotionToggleScript>());
-            Assert.IsNull(child.GetComponent<FacingScript>());
-            Assert.IsNull(child.GetComponent<WarpScript>());
-            Assert.IsNull(child.GetComponent<MovementSourceManagerScript>());
-            Assert.IsNull(child.GetComponent<MovementAnimationSyncScript>());
+            Assert.IsNull(Find<LocomotionScript>());
+            Assert.IsNull(Find<LocomotionToggleScript>());
+            Assert.IsNull(Find<FacingScript>());
+            Assert.IsNull(Find<WarpScript>());
+            Assert.IsNull(Find<MovementSourceManagerScript>());
+            Assert.IsNull(Find<MovementAnimationSyncScript>());
             Assert.IsNull(_animator.GetComponent<RootMotionRelayScript>());
         }
 
@@ -284,11 +288,10 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
 
             CharacterSetupGenerator.Generate(_root, args);
 
-            var child = Child();
-            Assert.IsNull(child.GetComponent<DestinationMovementSourceScript>());
+            Assert.IsNull(Find<DestinationMovementSourceScript>());
             CollectionAssert.AreEqual(
-                new Object[] { child.GetComponent<LocomotionMovementSourceScript>() },
-                MovementSources(child.GetComponent<MovementSourceManagerScript>()));
+                new Object[] { Find<LocomotionMovementSourceScript>() },
+                MovementSources(Find<MovementSourceManagerScript>()));
         }
 
         [Test]
@@ -302,10 +305,9 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
 
             CharacterSetupGenerator.Generate(_root, args);
 
-            var child = Child();
-            var locomotion = child.GetComponent<LocomotionScript>();
-            var destination = child.GetComponent<DestinationScript>();
-            var sync = child.GetComponent<MovementAnimationSyncScript>();
+            var locomotion = Find<LocomotionScript>();
+            var destination = Find<DestinationScript>();
+            var sync = Find<MovementAnimationSyncScript>();
             AssertAsset(args.LocomotionSettings, locomotion, LocomotionScript.SettingsFieldName);
             AssertAsset(args.DestinationSettings, destination, DestinationScript.SettingsFieldName);
             AssertAsset(args.ClipsSettings, sync, MovementAnimationSyncScript.ClipsSettingsFieldName);
@@ -333,10 +335,11 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
 
             var result = CharacterSetupGenerator.Generate(_root, Args());
 
-            Assert.IsNull(Child().GetComponent<LocomotionScript>(), "A second LocomotionScript shouldn't be added.");
+            Assert.AreEqual(1, _root.GetComponentsInChildren<LocomotionScript>().Length,
+                "A second LocomotionScript shouldn't be added.");
             var motor = _root.GetComponent<CharacterControllerMotorScript>();
             Assert.AreSame(motor, Field(locomotion, LocomotionScript.MotorFieldName));
-            Assert.AreSame(locomotion, Field(Child().GetComponent<WarpScript>(), WarpScript.LocomotionFieldName));
+            Assert.AreSame(locomotion, Field(Find<WarpScript>(), WarpScript.LocomotionFieldName));
             CollectionAssert.Contains(result.Kept, "LocomotionScript on 'Character'");
         }
 
@@ -366,7 +369,41 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             CharacterSetupGenerator.Generate(_root, Args());
 
             Assert.AreEqual(2, _root.transform.childCount, "No other child should be added.");
-            Assert.IsNotNull(navigation.GetComponent<LocomotionScript>());
+            Assert.IsNotNull(navigation.GetComponent<WarpScript>());
+            Assert.IsNotNull(navigation.GetComponentInChildren<LocomotionScript>());
+        }
+
+        // Only those with something on them: a character without Locomotion has no Locomotion child.
+        [Test]
+        public void Makes_the_Locomotion_and_Destination_children_only_for_the_choices()
+        {
+            var args = Args();
+            args.Locomotion = false;
+
+            CharacterSetupGenerator.Generate(_root, args);
+
+            Assert.IsNotNull(Group(CharacterSetupArgs.DestinationChildName), "Setup failed: no Destination child.");
+            Assert.IsNull(Group(CharacterSetupArgs.LocomotionChildName));
+        }
+
+        [Test]
+        public void Sets_the_logger_on_every_script_with_a_logger_field()
+        {
+            var args = Args();
+            args.Logger = _root.AddComponent<LoggerScript>();
+
+            CharacterSetupGenerator.Generate(_root, args);
+
+            Assert.AreSame(args.Logger, Field(Find<LocomotionScript>(), LocomotionScript.LoggerFieldName));
+            Assert.AreSame(args.Logger, Field(Find<DestinationScript>(), DestinationScript.LoggerFieldName));
+            Assert.AreSame(args.Logger, Field(Find<LocomotionToggleScript>(), LocomotionToggleScript.LoggerFieldName));
+            Assert.AreSame(args.Logger, Field(Find<FacingScript>(), FacingScript.LoggerFieldName));
+            Assert.AreSame(args.Logger,
+                Field(Find<LocomotionMovementSourceScript>(), LocomotionMovementSourceScript.LoggerFieldName));
+            Assert.AreSame(args.Logger,
+                Field(Find<DestinationMovementSourceScript>(), DestinationMovementSourceScript.LoggerFieldName));
+            Assert.AreSame(args.Logger,
+                Field(Find<MovementAnimationSyncScript>(), MovementAnimationSyncScript.LoggerFieldName));
         }
 
         [Test]
@@ -408,6 +445,19 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             obstacle.height = height;
             return obstacle.height;
         }
+
+        // Anywhere on the character.
+        T Find<T>() where T : Component => _root.GetComponentInChildren<T>(includeInactive: true);
+
+        // A child of the child (Locomotion's or Destination's).
+        GameObject Group(string name)
+        {
+            var navigation = Child();
+            var group = navigation != null ? navigation.transform.Find(name) : null;
+            return group != null ? group.gameObject : null;
+        }
+
+        static Type[] Types(GameObject obj) => obj.GetComponents<Component>().Select(x => x.GetType()).ToArray();
 
         GameObject Child()
         {
