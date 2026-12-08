@@ -166,8 +166,8 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             if (motor)
             {
-                var characterController = root.AddComponent<CharacterController>();
-                root.AddComponent<CharacterControllerMotorScript>().SetCharacterController(characterController);
+                // Adds the CharacterController it requires.
+                root.AddComponent<CharacterControllerMotorScript>();
             }
 
             if (navMeshAgent)

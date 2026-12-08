@@ -202,8 +202,8 @@ namespace Strawhenge.Navigation.Unity.Tests
             _root.SetActive(false);
             _created.Add(_root);
 
-            var characterController = _root.AddComponent<CharacterController>();
-            _root.AddComponent<CharacterControllerMotorScript>().SetCharacterController(characterController);
+            // Adds the CharacterController it requires.
+            _root.AddComponent<CharacterControllerMotorScript>();
 
             _model = new GameObject("Model");
             _model.transform.SetParent(_root.transform, worldPositionStays: false);

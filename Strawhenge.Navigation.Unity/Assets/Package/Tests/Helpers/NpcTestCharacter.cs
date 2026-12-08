@@ -20,9 +20,8 @@ namespace Strawhenge.Navigation.Unity.Tests
             character.transform.position = position;
             created.Add(character);
 
-            var characterController = character.AddComponent<CharacterController>();
+            // Adds the CharacterController it requires.
             var motor = character.AddComponent<CharacterControllerMotorScript>();
-            motor.SetCharacterController(characterController);
 
             var locomotion = character.AddComponent<LocomotionScript>();
             locomotion.SetMotor(motor);
