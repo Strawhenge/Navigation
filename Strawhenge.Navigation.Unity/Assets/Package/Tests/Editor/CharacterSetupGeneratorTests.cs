@@ -14,15 +14,14 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
     // The character setup tool puts the motor, NavMeshAgent and NavMeshObstacle on the character's root and the
     // package's other scripts on a child, with every reference between them set, adding only what's missing.
     //
-    // Each test builds its character in a new, empty scene, beside whatever is open, and closes it afterwards, so
-    // nothing is left in the open scene.
+    // Each test builds its character in a preview scene (as Prefab Mode uses: not in the Hierarchy, and needing no
+    // scene saved), closed afterwards, so nothing is left in the open scene.
     public class CharacterSetupGeneratorTests
     {
         const string ChildName = CharacterSetupArgs.DefaultChildName;
 
         readonly List<Object> _created = new();
 
-        Scene _previousActiveScene;
         Scene _scene;
         GameObject _root;
         Animator _animator;
@@ -30,9 +29,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         [SetUp]
         public void SetUp()
         {
-            _previousActiveScene = SceneManager.GetActiveScene();
-            _scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            SceneManager.SetActiveScene(_scene);
+            _scene = EditorSceneManager.NewPreviewScene();
 
             _root = Track(new GameObject("Character"));
 
@@ -55,11 +52,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             }
 
             _created.Clear();
-
-            if (_previousActiveScene.IsValid())
-                SceneManager.SetActiveScene(_previousActiveScene);
-
-            EditorSceneManager.CloseScene(_scene, removeScene: true);
+            EditorSceneManager.ClosePreviewScene(_scene);
         }
 
         [Test]
@@ -448,8 +441,12 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.AreSame(asset, scriptableObject.objectReferenceValue);
         }
 
+        // A GameObject goes into the preview scene; its children follow it there when parented.
         T Track<T>(T obj) where T : Object
         {
+            if (obj is GameObject gameObject)
+                SceneManager.MoveGameObjectToScene(gameObject, _scene);
+
             _created.Add(obj);
             return obj;
         }

@@ -295,10 +295,10 @@ namespace Strawhenge.Navigation.Unity.Editor
             if (!_apply)
                 return null;
 
-            // Aligned with the root (local position, rotation and scale reset), on its layer.
-            _child = new GameObject(_args.ChildName);
+            // Made in the root's scene (a prefab's, in Prefab Mode), never the active one, and registered with Undo
+            // by ObjectFactory. Aligned with the root (local position, rotation and scale reset), on its layer.
+            _child = ObjectFactory.CreateGameObject(_root.scene, HideFlags.None, _args.ChildName);
             GameObjectUtility.SetParentAndAlign(_child, _root);
-            Undo.RegisterCreatedObjectUndo(_child, UndoName);
             return _child;
         }
 
