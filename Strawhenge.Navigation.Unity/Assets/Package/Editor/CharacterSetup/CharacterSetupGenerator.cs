@@ -128,14 +128,15 @@ namespace Strawhenge.Navigation.Unity.Editor
             return Ensure<CharacterControllerMotorScript>(_root);
         }
 
-        // Destination's movement source goes first: while a trip is on, it's the one moving the character.
+        // A movement source for each of Locomotion and Destination chosen. Destination's goes first: while a trip is
+        // on, it's the one moving the character.
         void SetUpAnimation(CharacterMotorScript motor, LocomotionScript locomotion, DestinationScript destination)
         {
-            var destinationSource = destination != null
+            var destinationSource = _args.Destination
                 ? EnsureOnCharacter<DestinationMovementSourceScript>()
                 : null;
 
-            var locomotionSource = locomotion != null
+            var locomotionSource = _args.Locomotion
                 ? EnsureOnCharacter<LocomotionMovementSourceScript>()
                 : null;
 

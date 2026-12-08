@@ -151,7 +151,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.AreEqual(NavMeshObstacleShape.Capsule, obstacle.shape);
             Assert.IsFalse(obstacle.carving, "Carving should be off.");
             Assert.AreEqual(0.4f, obstacle.radius, 0.001f);
-            Assert.AreEqual(1.8f, obstacle.height, 0.001f);
+            Assert.AreEqual(ObstacleHeightReadBack(1.8f), obstacle.height, 0.001f);
             Assert.AreEqual(new Vector3(0f, 0.9f, 0f), obstacle.center);
         }
 
@@ -210,7 +210,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         }
 
         [Test]
-        public void Only_the_movement_sources_there_are_scripts_for_are_added()
+        public void Only_the_movement_sources_for_the_choices_are_added()
         {
             var args = Args();
             args.Destination = false;
@@ -330,6 +330,17 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         }
 
         CharacterSetupArgs Args() => new() { Animator = _animator };
+
+        // What NavMeshObstacle.height reads back for a capsule obstacle given this height. Unity keeps the obstacle's
+        // size as half extents, and its height getter returns half the height set, so compare with that rather than
+        // the height itself.
+        float ObstacleHeightReadBack(float height)
+        {
+            var obstacle = Track(new GameObject("Obstacle")).AddComponent<NavMeshObstacle>();
+            obstacle.shape = NavMeshObstacleShape.Capsule;
+            obstacle.height = height;
+            return obstacle.height;
+        }
 
         GameObject Child()
         {
