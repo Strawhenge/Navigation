@@ -78,6 +78,11 @@ namespace Strawhenge.Navigation.Unity.Editor
         // The root the Animator and logger were last found on, so they're found again only when the root changes.
         GameObject _foundOn;
 
+        // What it will add and what's already there, or what it does while the choices aren't valid. Drawn below the
+        // fields, above the button, rather than as the wizard's help string, which goes above them.
+        string _preview = string.Empty;
+        Vector2 _scroll;
+
         [MenuItem("Strawhenge/Navigation/" + Name + "...")]
         static void ShowWizard() => Open(Selection.activeGameObject);
 
@@ -104,6 +109,8 @@ namespace Strawhenge.Navigation.Unity.Editor
             _serializedWizard.Update();
             EditorGUI.BeginChangeCheck();
 
+            _scroll = EditorGUILayout.BeginScrollView(_scroll);
+
             Field(nameof(_root));
             Field(nameof(_childName));
             Field(nameof(_logger));
@@ -125,6 +132,11 @@ namespace Strawhenge.Navigation.Unity.Editor
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Other", EditorStyles.boldLabel);
             Fields(nameof(_facing), nameof(_warp));
+
+            EditorGUILayout.Space();
+            EditorGUILayout.HelpBox(_preview, MessageType.Info);
+
+            EditorGUILayout.EndScrollView();
 
             var changed = EditorGUI.EndChangeCheck();
             _serializedWizard.ApplyModifiedPropertiesWithoutUndo();
@@ -212,10 +224,10 @@ namespace Strawhenge.Navigation.Unity.Editor
             errorString = FindProblem();
             isValid = errorString.Length == 0;
 
-            helpString = isValid
+            _preview = isValid
                 ? CharacterSetupGenerator.Preview(_root, CreateArgs()).Describe("Will add:", "Already there:")
                 : "Sets up a character: the motor, NavMeshAgent and NavMeshObstacle on its root, and the other " +
-                  "scripts on a child, with every reference between them set.";
+                  "scripts on children, with every reference between them set.";
         }
 
         string FindProblem()
