@@ -126,6 +126,74 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.Less(Quaternion.Angle(rotation, obj.transform.rotation), 1f, "The facing should be kept.");
         }
 
+        // As the character setup tool lays it out: WarpScript on a child, the motor on the root.
+        [UnityTest]
+        public IEnumerator Moves_the_motors_transform_from_a_child()
+        {
+            var root = CreateRoot();
+            var characterController = root.AddComponent<CharacterController>();
+            root.AddComponent<CharacterControllerMotorScript>().SetCharacterController(characterController);
+            var navigation = CreateChild(root);
+            var warp = navigation.AddComponent<WarpScript>();
+            root.SetActive(true);
+            yield return null;
+
+            warp.Warp(Elsewhere);
+
+            Assert.AreEqual(Elsewhere, root.transform.position, "The root should be moved.");
+            Assert.AreEqual(Vector3.zero, navigation.transform.localPosition, "The child should stay on the root.");
+        }
+
+        // An object with Destination only, its NavMeshAgent on the root.
+        [UnityTest]
+        public IEnumerator Moves_the_NavMeshAgents_transform_from_a_child()
+        {
+            var root = CreateRoot();
+            root.AddComponent<NavMeshAgent>().enabled = false;
+            var navigation = CreateChild(root);
+            var warp = navigation.AddComponent<WarpScript>();
+            root.SetActive(true);
+            yield return null;
+
+            warp.Warp(Elsewhere);
+
+            Assert.AreEqual(Elsewhere, root.transform.position, "The root should be moved.");
+            Assert.AreEqual(Vector3.zero, navigation.transform.localPosition, "The child should stay on the root.");
+        }
+
+        [UnityTest]
+        public IEnumerator Moves_the_character_it_is_given()
+        {
+            var obj = new GameObject("Object");
+            _created.Add(obj);
+            var character = new GameObject("Character");
+            _created.Add(character);
+            var warp = obj.AddComponent<WarpScript>();
+            warp.SetCharacter(character.transform);
+            yield return null;
+
+            warp.Warp(Elsewhere);
+
+            Assert.AreEqual(Elsewhere, character.transform.position, "The character given should be moved.");
+            Assert.AreEqual(Vector3.zero, obj.transform.position, "The warp script's own transform should stay put.");
+        }
+
+        // Built inactive, so the child is added before any Awake runs.
+        GameObject CreateRoot()
+        {
+            var root = new GameObject("Character");
+            root.SetActive(false);
+            _created.Add(root);
+            return root;
+        }
+
+        static GameObject CreateChild(GameObject root)
+        {
+            var navigation = new GameObject("Navigation");
+            navigation.transform.SetParent(root.transform, worldPositionStays: false);
+            return navigation;
+        }
+
         static IEnumerator WaitUntil(Func<bool> condition)
         {
             var elapsed = 0f;
