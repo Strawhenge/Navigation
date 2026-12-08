@@ -1,5 +1,4 @@
 using Strawhenge.Common.Unity;
-using Strawhenge.Common.Unity.Helpers;
 using Strawhenge.Common.Unity.Serialization;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
@@ -97,10 +96,11 @@ namespace Strawhenge.Navigation.Unity
             return controller;
         }
 
-        // Without a motor the character stays where it is.
+        // Without a motor the character stays where it is. Found in the parents too, so this can go on a child of
+        // the character's root, where the motor is.
         ICharacterMotor ResolveMotor()
         {
-            ComponentRefHelper.EnsureHierarchyComponent(ref _motor, nameof(_motor), this);
+            ParentComponentRefHelper.EnsureParentComponent(ref _motor, nameof(_motor), this);
 
             return _motor != null
                 ? _motor.Motor

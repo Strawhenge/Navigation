@@ -7,9 +7,18 @@ namespace Strawhenge.Navigation.Unity
     {
         [SerializeField] DestinationScript _destination;
 
-        DestinationMovementSource _movementSource;
+        IMovementSource _movementSource;
 
-        public override IMovementSource MovementSource =>
-            _movementSource ??= new DestinationMovementSource(_destination.DestinationController);
+        public override IMovementSource MovementSource => _movementSource ??= Create();
+
+        // Found beside this, or in its parents, if not set. Without one, it never moves the character.
+        IMovementSource Create()
+        {
+            ParentComponentRefHelper.EnsureParentComponent(ref _destination, nameof(_destination), this);
+
+            return _destination != null
+                ? new DestinationMovementSource(_destination.DestinationController)
+                : NullMovementSource.Instance;
+        }
     }
 }

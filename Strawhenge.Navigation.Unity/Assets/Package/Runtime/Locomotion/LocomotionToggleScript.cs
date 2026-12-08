@@ -1,4 +1,3 @@
-using Strawhenge.Common.Unity.Helpers;
 using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
 
@@ -20,8 +19,11 @@ namespace Strawhenge.Navigation.Unity
 
         void Awake()
         {
-            ComponentRefHelper
-                .EnsureHierarchyComponent(ref _locomotion, nameof(_locomotion), this);
+            ParentComponentRefHelper.EnsureParentComponent(ref _locomotion, nameof(_locomotion), this);
+
+            // Optional (a character with Locomotion only), so not warned about: found beside Locomotion if not set.
+            if (_destination == null && _locomotion != null)
+                _locomotion.TryGetComponent(out _destination);
 
             if (_destination != null)
             {
