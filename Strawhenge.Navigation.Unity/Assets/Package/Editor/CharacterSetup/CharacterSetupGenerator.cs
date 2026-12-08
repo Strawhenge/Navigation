@@ -180,8 +180,6 @@ namespace Strawhenge.Navigation.Unity.Editor
         // Stays off while the character isn't on a trip: Destination turns it on for one.
         void SetUpAgent(NavMeshAgent agent)
         {
-            Undo.RecordObject(agent, UndoName);
-
             if (TryGetCapsule(out var radius, out var height, out var center))
             {
                 agent.radius = radius;
@@ -197,8 +195,6 @@ namespace Strawhenge.Navigation.Unity.Editor
         // Carving stays off: a hole under the character would break its next trip's start.
         void SetUpObstacle(NavMeshObstacle obstacle)
         {
-            Undo.RecordObject(obstacle, UndoName);
-
             obstacle.shape = NavMeshObstacleShape.Capsule;
             obstacle.carving = false;
 
@@ -244,12 +240,7 @@ namespace Strawhenge.Navigation.Unity.Editor
                 return existing;
             }
 
-            var added = Add<T>(target, target.name);
-
-            if (added != null)
-                setUp?.Invoke(added);
-
-            return added;
+            return Add(target, target.name, setUp);
         }
 
         // One anywhere on the character is kept (characters set up before the child existed have them on the root or
@@ -266,11 +257,23 @@ namespace Strawhenge.Navigation.Unity.Editor
             return Add<T>(ResolveChild(), _args.ChildName);
         }
 
-        // Null in a preview.
-        T Add<T>(GameObject target, string targetName) where T : Component
+        // Null in a preview. One that's set up is registered with Undo once it is, so undoing just removes it and
+        // redoing brings it back set up: a NavMeshAgent recorded as on, then turned off, would be on again for a
+        // moment while undoing, beside the NavMeshObstacle, which Unity warns about.
+        T Add<T>(GameObject target, string targetName, Action<T> setUp = null) where T : Component
         {
             _result.Add($"{typeof(T).Name} on '{targetName}'");
-            return _apply ? Undo.AddComponent<T>(target) : null;
+
+            if (!_apply)
+                return null;
+
+            if (setUp == null)
+                return Undo.AddComponent<T>(target);
+
+            var added = target.AddComponent<T>();
+            setUp(added);
+            Undo.RegisterCreatedObjectUndo(added, UndoName);
+            return added;
         }
 
         GameObject ResolveChild()
