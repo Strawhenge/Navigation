@@ -131,8 +131,8 @@ namespace Strawhenge.Navigation.Unity.Tests
         public IEnumerator Moves_the_motors_transform_from_a_child()
         {
             var root = CreateRoot();
-            var characterController = root.AddComponent<CharacterController>();
-            root.AddComponent<CharacterControllerMotorScript>().SetCharacterController(characterController);
+            // Adds the CharacterController it requires.
+            root.AddComponent<CharacterControllerMotorScript>();
             var navigation = CreateChild(root);
             var warp = navigation.AddComponent<WarpScript>();
             root.SetActive(true);

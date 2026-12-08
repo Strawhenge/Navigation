@@ -44,10 +44,8 @@ namespace Strawhenge.Navigation.Unity.Tests
                 return character.AddComponent<RigidbodyMotorScript>();
             }
 
-            var characterController = character.AddComponent<CharacterController>();
-            var characterControllerMotor = character.AddComponent<CharacterControllerMotorScript>();
-            characterControllerMotor.SetCharacterController(characterController);
-            return characterControllerMotor;
+            // Adds the CharacterController it requires.
+            return character.AddComponent<CharacterControllerMotorScript>();
         }
     }
 }
