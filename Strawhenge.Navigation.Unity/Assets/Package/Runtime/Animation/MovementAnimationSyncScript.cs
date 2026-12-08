@@ -465,8 +465,8 @@ namespace Strawhenge.Navigation.Unity
         // Undo what was set on the Animator for it, including root motion if the animation has started.
         void OnPivotCancelled()
         {
-            _isPivotPlaying = false;
             AbandonPendingPivot();
+            _isPivotPlaying = false;
         }
 
         void OnLandingCancelled()
@@ -547,8 +547,13 @@ namespace Strawhenge.Navigation.Unity
             }
         }
 
+        // Only undoes what was set for a pivot: with none requested or playing, root motion is someone else's
+        // (an emote or attack playing root motion) and is left as it is.
         void AbandonPendingPivot()
         {
+            if (!_pendingPivotId.HasValue && !_isPivotPlaying)
+                return;
+
             _pendingPivotId = null;
             _animator.SetBool(AnimatorParameters.Pivoting, false);
             _animator.applyRootMotion = false;
