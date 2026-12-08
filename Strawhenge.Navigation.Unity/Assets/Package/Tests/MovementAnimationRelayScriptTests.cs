@@ -7,10 +7,11 @@ using Object = UnityEngine.Object;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
-    // MovementAnimationSyncScript adds an AnimationEventsScript to its Animator's GameObject and assigns itself, so
-    // the Animator's state machine behaviours and animation events reach it wherever it is: here on a child of the
-    // character's root beside the model's, as the character setup tool lays it out, or on the Animator's GameObject.
-    public class AnimationEventsScriptTests
+    // MovementAnimationSyncScript adds a MovementAnimationRelayScript to its Animator's GameObject and assigns
+    // itself, so the Animator's state machine behaviours and animation events reach it wherever it is: here on a
+    // child of the character's root beside the model's, as the character setup tool lays it out, or on the
+    // Animator's GameObject.
+    public class MovementAnimationRelayScriptTests
     {
         const int PivotId = 1;
         const int LandingId = 2;
@@ -45,14 +46,14 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [UnityTest]
-        public IEnumerator Adds_the_events_script_to_the_Animator_and_assigns_itself()
+        public IEnumerator Adds_the_relay_to_the_Animator_and_assigns_itself()
         {
             var sync = CreateOnSibling(new FakeLogger());
             yield return null;
 
-            var events = _model.GetComponent<AnimationEventsScript>();
-            Assert.IsNotNull(events, "The Animator's GameObject should have an AnimationEventsScript.");
-            Assert.IsTrue(events.TryGetSync(out var assigned), "A sync script should be assigned.");
+            var relay = _model.GetComponent<MovementAnimationRelayScript>();
+            Assert.IsNotNull(relay, "The Animator's GameObject should have a MovementAnimationRelayScript.");
+            Assert.IsTrue(relay.TryGetSync(out var assigned), "A sync script should be assigned.");
             Assert.AreSame(sync, assigned);
         }
 
@@ -63,9 +64,9 @@ namespace Strawhenge.Navigation.Unity.Tests
             var sync = CreateOnSibling(logger, setAnimator: false);
             yield return null;
 
-            var events = _model.GetComponent<AnimationEventsScript>();
-            Assert.IsNotNull(events, "The Animator's GameObject should have an AnimationEventsScript.");
-            Assert.IsTrue(events.TryGetSync(out var assigned), "A sync script should be assigned.");
+            var relay = _model.GetComponent<MovementAnimationRelayScript>();
+            Assert.IsNotNull(relay, "The Animator's GameObject should have a MovementAnimationRelayScript.");
+            Assert.IsTrue(relay.TryGetSync(out var assigned), "A sync script should be assigned.");
             Assert.AreSame(sync, assigned);
             CollectionAssert.AreEqual(new[] { NotSetWarning }, logger.Warnings);
         }
@@ -78,12 +79,13 @@ namespace Strawhenge.Navigation.Unity.Tests
             CreateOnAnimatorsGameObject(logger);
             yield return null;
 
-            Assert.IsNotNull(_model.GetComponent<AnimationEventsScript>(), "Setup failed: no AnimationEventsScript.");
+            Assert.IsNotNull(
+                _model.GetComponent<MovementAnimationRelayScript>(), "Setup failed: no MovementAnimationRelayScript.");
             Assert.IsEmpty(logger.Warnings);
         }
 
         [UnityTest]
-        public IEnumerator Pivot_behaviour_reaches_it_through_the_events_script()
+        public IEnumerator Pivot_behaviour_reaches_it_through_the_relay()
         {
             CreateOnSibling(new FakeLogger());
             yield return null;
@@ -98,7 +100,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [UnityTest]
-        public IEnumerator Landing_behaviour_reaches_it_through_the_events_script()
+        public IEnumerator Landing_behaviour_reaches_it_through_the_relay()
         {
             CreateOnSibling(new FakeLogger());
             yield return null;
@@ -111,7 +113,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [UnityTest]
-        public IEnumerator Jump_launch_event_reaches_it_through_the_events_script()
+        public IEnumerator Jump_launch_event_reaches_it_through_the_relay()
         {
             CreateOnSibling(new FakeLogger());
             yield return null;
@@ -119,7 +121,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             _source.RequestJumpTrigger(JumpId);
             Assert.AreEqual(0, _source.TriggeredJumps, "Setup failed: the jump launched before its event.");
 
-            _model.GetComponent<AnimationEventsScript>().OnJumpLaunch();
+            _model.GetComponent<MovementAnimationRelayScript>().OnJumpLaunch();
 
             Assert.AreEqual(1, _source.TriggeredJumps, "The jump should launch on its event.");
         }
@@ -133,13 +135,13 @@ namespace Strawhenge.Navigation.Unity.Tests
             yield return null;
 
             _source.RequestJumpTrigger(JumpId);
-            _model.SendMessage(nameof(AnimationEventsScript.OnJumpLaunch));
+            _model.SendMessage(nameof(MovementAnimationRelayScript.OnJumpLaunch));
 
             Assert.AreEqual(1, _source.TriggeredJumps, "The jump should launch once.");
         }
 
         // Straight away, before any Update: deactivated and activated again within the frame is noticed too.
-        // Pivot_behaviour_reaches_it_through_the_events_script is the baseline (it doesn't complete before it ends).
+        // Pivot_behaviour_reaches_it_through_the_relay is the baseline (it doesn't complete before it ends).
         [UnityTest]
         public IEnumerator Deactivating_the_Animators_GameObject_completes_a_playing_pivot_straight_away()
         {
@@ -169,8 +171,8 @@ namespace Strawhenge.Navigation.Unity.Tests
             secondObject.SetActive(true);
             yield return null;
 
-            var events = _model.GetComponent<AnimationEventsScript>();
-            Assert.IsTrue(events.TryGetSync(out var assigned), "A sync script should be assigned.");
+            var relay = _model.GetComponent<MovementAnimationRelayScript>();
+            Assert.IsTrue(relay.TryGetSync(out var assigned), "A sync script should be assigned.");
             Assert.AreSame(first, assigned, "The first sync script should keep the Animator's events.");
             Assert.AreEqual(1, secondLogger.Warnings.Count, "The second sync script should warn.");
             StringAssert.StartsWith(

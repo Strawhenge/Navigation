@@ -7,7 +7,7 @@ using ILogger = Strawhenge.Common.Logging.ILogger;
 namespace Strawhenge.Navigation.Unity
 {
     // Drives the character's Animator from the active movement source. Can go anywhere on the character: on the
-    // Animator's GameObject, or on a child of the character's root. It adds an AnimationEventsScript to the
+    // Animator's GameObject, or on a child of the character's root. It adds a MovementAnimationRelayScript to the
     // Animator's GameObject, through which the Animator's state machine behaviours (PivotStateMachineBehaviour,
     // LandingStateMachineBehaviour, the cycle offset ones) and animation events (OnJumpLaunch) reach it.
     public partial class MovementAnimationSyncScript : MonoBehaviour
@@ -93,7 +93,7 @@ namespace Strawhenge.Navigation.Unity
             }
 
             _controller = _animator.runtimeAnimatorController;
-            TakeAnimationEvents();
+            ConnectRelay();
 
             // Foot bones only exist on humanoid rigs; without them the planted foot isn't known, and pivots and jumps
             // play their main version.
@@ -169,12 +169,13 @@ namespace Strawhenge.Navigation.Unity
             return false;
         }
 
-        // The Animator's state machine behaviours and animation events reach this through the AnimationEventsScript
-        // on its GameObject, added here if it isn't there yet. An Animator takes one sync script: the first.
-        void TakeAnimationEvents()
+        // The Animator's state machine behaviours and animation events reach this through the
+        // MovementAnimationRelayScript on its GameObject, added here if it isn't there yet. An Animator takes one sync
+        // script: the first.
+        void ConnectRelay()
         {
-            var events = _animator.GetOrAddComponent<AnimationEventsScript>();
-            if (events.TrySetSync(this))
+            var relay = _animator.GetOrAddComponent<MovementAnimationRelayScript>();
+            if (relay.TrySetSync(this))
                 return;
 
             _warningLogger.LogWarning(
@@ -239,17 +240,17 @@ namespace Strawhenge.Navigation.Unity
             }
         }
 
-        // AnimationEventsScript's OnJumpLaunch: the animation event on a jump wind-up's clip. Not called OnJumpLaunch
-        // here, as Unity calls an animation event's method on every component of the Animator's GameObject that has
-        // one, whatever its access: with this on that GameObject too, the jump would be launched twice.
+        // MovementAnimationRelayScript's OnJumpLaunch: the animation event on a jump wind-up's clip. Not called
+        // OnJumpLaunch here, as Unity calls an animation event's method on every component of the Animator's GameObject
+        // that has one, whatever its access: with this on that GameObject too, the jump would be launched twice.
         internal void LaunchJump()
         {
             _isAwaitingJumpLaunch = false;
             _movementSourceManager?.TriggerJump();
         }
 
-        // AnimationEventsScript.OnDisable: the Animator's GameObject was deactivated. As when the Animator is turned
-        // off (Update), but straight away, so it's noticed even when it's turned on again within the frame.
+        // MovementAnimationRelayScript.OnDisable: the Animator's GameObject was deactivated. As when the Animator is
+        // turned off (Update), but straight away, so it's noticed even when it's turned on again within the frame.
         internal void OnAnimatorDisabled()
         {
             CompleteAnimatorRequests();

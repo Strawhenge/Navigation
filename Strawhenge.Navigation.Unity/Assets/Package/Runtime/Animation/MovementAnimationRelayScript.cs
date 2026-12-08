@@ -7,7 +7,7 @@ namespace Strawhenge.Navigation.Unity
     // them on to the MovementAnimationSyncScript that drives the Animator, so that can go anywhere on the character,
     // such as on a child of its root. The sync script adds it at runtime and assigns itself: it isn't added by hand.
     [DisallowMultipleComponent]
-    public sealed class AnimationEventsScript : MonoBehaviour
+    public sealed class MovementAnimationRelayScript : MonoBehaviour
     {
         MovementAnimationSyncScript _sync;
 

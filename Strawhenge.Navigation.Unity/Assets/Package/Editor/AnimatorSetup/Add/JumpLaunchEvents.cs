@@ -5,12 +5,12 @@ using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity.Editor
 {
-    // The OnJumpLaunch animation event a jump wind-up's clip needs: the AnimationEventsScript that
+    // The OnJumpLaunch animation event a jump wind-up's clip needs: the MovementAnimationRelayScript that
     // MovementAnimationSyncScript adds to the Animator's GameObject launches the jump when it fires. Without it the
     // jump waits for the Animator wait timeout.
     static class JumpLaunchEvents
     {
-        public const string FunctionName = nameof(AnimationEventsScript.OnJumpLaunch);
+        public const string FunctionName = nameof(MovementAnimationRelayScript.OnJumpLaunch);
 
         public static bool Has(AnimationClip clip) =>
             AnimationUtility.GetAnimationEvents(clip).Any(x => x.functionName == FunctionName);
