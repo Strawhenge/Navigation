@@ -1,6 +1,7 @@
-using Strawhenge.Common.Unity.Helpers;
+using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
+using ILogger = Strawhenge.Common.Logging.ILogger;
 
 namespace Strawhenge.Navigation.Unity
 {
@@ -11,17 +12,33 @@ namespace Strawhenge.Navigation.Unity
     // Locomotion goes airborne or lands, and when the conditions change.
     public sealed partial class LocomotionToggleScript : MonoBehaviour
     {
+        // For the character setup tool, which sets them.
+        internal const string LocomotionFieldName = nameof(_locomotion);
+        internal const string DestinationFieldName = nameof(_destination);
+        internal const string LoggerFieldName = nameof(_logger);
+
         [SerializeField] LocomotionScript _locomotion;
         [SerializeField] DestinationScript _destination;
         [SerializeField] BaseLocomotionToggleConditionsScript _conditions;
 
+        // Optional: without one, warnings go through a UnityLogger on this GameObject.
+        [SerializeField] LoggerScript _logger;
+
+        ILogger _unityLogger;
         DestinationPause _airbornePause;
         bool _isRefreshingAirbornePause;
 
+        ILogger Logger => _loggerOverride ?? (_logger != null
+            ? _logger.Logger
+            : _unityLogger ??= new UnityLogger(gameObject));
+
         void Awake()
         {
-            ComponentRefHelper
-                .EnsureHierarchyComponent(ref _locomotion, nameof(_locomotion), this);
+            ParentComponentRefHelper.EnsureParentComponent(ref _locomotion, nameof(_locomotion), this, Logger);
+
+            // Optional (a character with Locomotion only), so not warned about: found beside Locomotion if not set.
+            if (_destination == null && _locomotion != null)
+                _locomotion.TryGetComponent(out _destination);
 
             if (_destination != null)
             {

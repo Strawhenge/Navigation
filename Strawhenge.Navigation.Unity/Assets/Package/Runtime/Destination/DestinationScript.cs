@@ -1,5 +1,4 @@
 using Strawhenge.Common.Unity;
-using Strawhenge.Common.Unity.Helpers;
 using Strawhenge.Common.Unity.Serialization;
 using UnityEngine;
 using UnityEngine.AI;
@@ -8,6 +7,13 @@ namespace Strawhenge.Navigation.Unity.Destination
 {
     public sealed partial class DestinationScript : MonoBehaviour
     {
+        // For the character setup tool, which sets them.
+        internal const string NavMeshAgentFieldName = nameof(_navMeshAgent);
+        internal const string NavMeshObstacleFieldName = nameof(_navMeshObstacle);
+        internal const string ModesFieldName = nameof(_modes);
+        internal const string SettingsFieldName = nameof(_settings);
+        internal const string LoggerFieldName = nameof(_logger);
+
         [SerializeField] NavMeshAgent _navMeshAgent;
         [SerializeField] NavMeshAgentModesScriptableObject _modes;
 
@@ -65,7 +71,12 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         DestinationController Create()
         {
-            ComponentRefHelper.EnsureRootHierarchyComponent(ref _navMeshAgent, nameof(_navMeshAgent), this);
+            var logger = _loggerOverride;
+            if (logger == null)
+                logger = _logger != null ? _logger.Logger : new UnityLogger(gameObject);
+
+            // Found in the parents too, so this can go on a child of the character's root, where the agent is.
+            ParentComponentRefHelper.EnsureParentComponent(ref _navMeshAgent, nameof(_navMeshAgent), this, logger);
 
             INavMeshAgentModes modes = _modesOverride;
             if (modes == null && _modes != null)
@@ -82,10 +93,6 @@ namespace Strawhenge.Navigation.Unity.Destination
                 modes,
                 SingleAgentPriorityManager.Instance,
                 _navMeshObstacle);
-
-            var logger = _loggerOverride;
-            if (logger == null)
-                logger = _logger != null ? _logger.Logger : new UnityLogger(gameObject);
 
             return new DestinationController(agent, logger, ResolveSettings());
         }

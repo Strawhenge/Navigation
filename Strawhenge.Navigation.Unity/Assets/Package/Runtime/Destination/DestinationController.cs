@@ -71,7 +71,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         // IsPaused changed.
         public event Action PausedChanged;
         // A jump reached its off-mesh link and a jump profile matched: it waits there for the profile's wind-up
-        // animation, until TriggerJump is called (MovementAnimationSyncScript.OnJumpLaunch does this), or the
+        // animation, until TriggerJump is called (the OnJumpLaunch animation event does this), or the
         // AnimatorWaitTimeout passes.
         public event Action<FootVariantId> JumpTriggerRequested;
         public event Action JumpBegan;

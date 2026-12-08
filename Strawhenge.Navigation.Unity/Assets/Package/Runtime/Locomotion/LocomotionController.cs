@@ -643,7 +643,8 @@ namespace Strawhenge.Navigation.Unity
                     {
                         _logger.LogWarning(
                             $"Jump ID {_jumpId} wasn't launched within {_animatorWaitTimeout} s - cancelling it. " +
-                            $"Check the jump animation calls {nameof(MovementAnimationSyncScript)}.OnJumpLaunch.");
+                            "Check the jump animation has an " +
+                            $"{nameof(MovementAnimationRelayScript.OnJumpLaunch)} event.");
                     }
 
                     // Cancelled rather than launched: a jump this long after the button press would be unexpected.

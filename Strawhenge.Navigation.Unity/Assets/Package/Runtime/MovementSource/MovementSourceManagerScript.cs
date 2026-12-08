@@ -6,6 +6,9 @@ namespace Strawhenge.Navigation.Unity
 {
     public sealed partial class MovementSourceManagerScript : MonoBehaviour
     {
+        // For the character setup tool, which sets them.
+        internal const string MovementSourceScriptsFieldName = nameof(_movementSourceScripts);
+
         [SerializeField] MovementSourceScript[] _movementSourceScripts;
 
         readonly List<IMovementSource> _movementSources = new();

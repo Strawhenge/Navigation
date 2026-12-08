@@ -1476,18 +1476,9 @@ GameObject:
   - component: {fileID: 4096637538250244149}
   - component: {fileID: 7942664149976357455}
   - component: {fileID: 4096637538250244153}
-  - component: {fileID: 4096637538250244148}
-  - component: {fileID: 4096637538250244150}
-  - component: {fileID: 4096637538250244152}
-  - component: {fileID: 4096637538250244154}
-  - component: {fileID: 4096637538250244157}
-  - component: {fileID: 4096637538250244159}
-  - component: {fileID: 4096637538250244156}
   - component: {fileID: 6274645500635373856}
   - component: {fileID: 4901668163869598422}
   - component: {fileID: 2630842745138120503}
-  - component: {fileID: 8094545601140302133}
-  - component: {fileID: 1465104553880671714}
   - component: {fileID: 1898431019005548905}
   - component: {fileID: 6904549214933735334}
   m_Layer: 0
@@ -1557,175 +1548,6 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
---- !u!114 &4096637538250244148
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3716031054509742735}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 158d2dd635cd2a940a711d139ff28cf6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _motor: {fileID: 0}
-  _settings:
-    _serialized:
-      _walkSpeed: 1.5
-      _runSpeed: 5
-      _sprintSpeed: 8
-      _strafeWalkSpeed: 0
-      _strafeRunSpeed: 0
-      _minimumMoveSpeed: 0
-      _acceleration: 10
-      _deceleration: 30
-      _turnSpeed: 360
-      _sharpTurnAngle: 40
-      _reversalAngle: 120
-      _stationaryPivotMaxSpeed: 1
-      _stationaryPivotDecisionTime: 0.15
-      _stationaryPivots: []
-      _startPivots: []
-      _movingPivots: []
-      _jumpHeight: 1
-      _coyoteTime: 0.2
-      _jumps: []
-      _strafeJumps: []
-      _jumpLandings: []
-      _gravity: -9.81
-      _fallStartSpeed: 2
-      _fallDistance: 1
-      _fallLandings: []
-      _allowAirborneRotation: 1
-      _airborneMovement: 0
-      _facingTurnStartAngle: 30
-      _facingTurnStopAngle: 5
-      _facingTurnDelay: 0
-    _scriptableObject: {fileID: 11400000, guid: a787ed6e6322d564c930586c134a40cd, type: 2}
-    _type: 2
-  _animatorWaitTimeout: 2
-  _logger: {fileID: 0}
---- !u!114 &4096637538250244150
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3716031054509742735}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e78eeba586c997f42af4214dcdac9b4f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _movementSourceManager: {fileID: 4096637538250244154}
-  _dampeningTime: 0.1
-  _clipsSettings:
-    _serialized:
-      _walkSpeed: 1.5
-      _runSpeed: 5
-      _sprintSpeed: 8
-      _strafeWalkSpeed: 1.898
-      _strafeRunSpeed: 3.795
-      _minimumWalkPlaybackSpeed: 0.33
-      _overrideStrafePhaseShift: 0
-      _strafePhaseShift: 0
-      _pivotCycleOffsets: []
-    _scriptableObject: {fileID: 11400000, guid: 2e25be15b34601d47817802461b9dbf8, type: 2}
-    _type: 2
-  _animationStartTimeout: 0.3
-  _plantedFootMargin: 0.1
-  _logger: {fileID: 0}
---- !u!114 &4096637538250244152
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3716031054509742735}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5ecc49cc1081ad14884d9dd5997fa565, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _navMeshAgent: {fileID: 4096637538250244153}
-  _modes: {fileID: 11400000, guid: 2e7b8373be68e3047a481495ae9b726b, type: 2}
-  _navMeshObstacle: {fileID: 6904549214933735334}
-  _logger: {fileID: 0}
-  _settings:
-    _serialized:
-      _jumpSpeed: 4
-      _fallHorizontalSpeed: 5
-      _fallAcceleration: 9.81
-      _groundLayers:
-        serializedVersion: 2
-        m_Bits: 4294967291
-      _approximateSearchDistance: 5
-      _stationaryPivots: []
-      _movingPivots: []
-      _jumps: []
-      _strafeJumps: []
-      _jumpLandings: []
-      _fallLandings: []
-      _animatorWaitTimeout: 2
-    _scriptableObject: {fileID: 11400000, guid: 742fe43837fa3894e9b5e161c3672192, type: 2}
-    _type: 2
---- !u!114 &4096637538250244154
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3716031054509742735}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 60cde6affb078d24e96b3e8d839c3e21, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _movementSourceScripts:
-  - {fileID: 4096637538250244159}
-  - {fileID: 4096637538250244156}
---- !u!114 &4096637538250244157
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3716031054509742735}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1c387b4fe2aa48129670838aea724ac7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _locomotion: {fileID: 4096637538250244148}
-  _destination: {fileID: 4096637538250244152}
-  _conditions: {fileID: 2630842745138120503}
---- !u!114 &4096637538250244159
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3716031054509742735}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: def23d79609b4d4b9adb05d572314875, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _locomotion: {fileID: 4096637538250244148}
---- !u!114 &4096637538250244156
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3716031054509742735}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2a639099698040e9af3adfdbce99c2ec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _destination: {fileID: 4096637538250244152}
 --- !u!114 &6274645500635373856
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1756,7 +1578,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0980cc72d73054f40b3148dd0248b00f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _destination: {fileID: 4096637538250244152}
+  _destination: {fileID: 0}
   _ragdoll: {fileID: 6274645500635373856}
   _paused: 0
 --- !u!114 &2630842745138120503
@@ -1772,36 +1594,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _ragdoll: {fileID: 6274645500635373856}
---- !u!114 &8094545601140302133
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3716031054509742735}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3069ad98a36257e4ba28a67b75facd9b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _locomotion: {fileID: 4096637538250244148}
-  _destination: {fileID: 4096637538250244152}
---- !u!114 &1465104553880671714
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3716031054509742735}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bce254d7092d798488a5e6957f58a2ec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _locomotion: {fileID: 4096637538250244148}
-  _destination: {fileID: 4096637538250244152}
-  _deadZone: 0.5
-  _logger: {fileID: 0}
 --- !u!114 &1898431019005548905
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1814,8 +1606,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44773eb2f252ab343a4b04f652a06fb9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _locomotion: {fileID: 4096637538250244148}
-  _destination: {fileID: 4096637538250244152}
+  _locomotion: {fileID: 0}
+  _destination: {fileID: 0}
+  _ragdoll: {fileID: 6274645500635373856}
   _timeout: 5
 --- !u!208 &6904549214933735334
 NavMeshObstacle:

@@ -56,10 +56,21 @@ namespace Development
             ComponentRefHelper.EnsureRootHierarchyComponent(ref _locomotion, nameof(_locomotion), this);
 
             if (_destination == null)
-                _destination = GetComponentInParent<DestinationScript>();
+                _destination = FindDestination();
 
             if (_ragdoll == null)
                 _ragdoll = GetComponentInParent<RagdollScript>();
+        }
+
+        // Anywhere on the character: under its root, the motor's GameObject (the character setup tool puts
+        // DestinationScript on a child of a child of it), else in the parents.
+        DestinationScript FindDestination()
+        {
+            var motor = GetComponentInParent<CharacterMotorScript>();
+
+            return motor != null
+                ? motor.GetComponentInChildren<DestinationScript>(includeInactive: true)
+                : GetComponentInParent<DestinationScript>();
         }
 
         void Update()

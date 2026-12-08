@@ -52,7 +52,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             var windUpClip = Clip("Begin Jump");
             AnimationUtility.SetAnimationEvents(windUpClip, new[]
             {
-                new AnimationEvent { functionName = nameof(MovementAnimationSyncScript.OnJumpLaunch) }
+                new AnimationEvent { functionName = nameof(MovementAnimationRelayScript.OnJumpLaunch) }
             });
             parts.WindUp.motion = windUpClip;
 

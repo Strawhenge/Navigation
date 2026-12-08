@@ -160,7 +160,8 @@ namespace Strawhenge.Navigation.Unity.Destination
             {
                 _logger.LogWarning(
                     $"Jump ID {_jumpId} wasn't launched within {_settings.AnimatorWaitTimeout} s - launching it " +
-                    $"anyway. Check the jump animation calls {nameof(MovementAnimationSyncScript)}.OnJumpLaunch.");
+                    "anyway. Check the jump animation has an " +
+                    $"{nameof(MovementAnimationRelayScript.OnJumpLaunch)} event.");
             }
 
             Launch();
