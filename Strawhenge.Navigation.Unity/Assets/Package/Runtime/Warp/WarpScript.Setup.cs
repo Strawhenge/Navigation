@@ -1,4 +1,5 @@
 using Strawhenge.Navigation.Unity.Destination;
+using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity
 {
@@ -8,5 +9,7 @@ namespace Strawhenge.Navigation.Unity
         internal void SetLocomotion(LocomotionScript locomotion) => _locomotion = locomotion;
 
         internal void SetDestination(DestinationScript destination) => _destination = destination;
+
+        internal void SetCharacter(Transform character) => _character = character;
     }
 }
