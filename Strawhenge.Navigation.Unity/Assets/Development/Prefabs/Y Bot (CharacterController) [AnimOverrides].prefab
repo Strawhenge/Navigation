@@ -63,6 +63,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Y Bot (CharacterController) [AnimOverrides]
       objectReference: {fileID: 0}
+    - target: {fileID: 5096920423320809092, guid: 4e5460401db416f4fa56e493564a1bf8, type: 3}
+      propertyPath: _clipsSettings._scriptableObject
+      value: 
+      objectReference: {fileID: 11400000, guid: 7d957426dfbc40146986385e1cf15884, type: 2}
     - target: {fileID: 6023960939549155067, guid: 4e5460401db416f4fa56e493564a1bf8, type: 3}
       propertyPath: m_Controller
       value: 
