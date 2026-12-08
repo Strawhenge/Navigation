@@ -178,6 +178,29 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.AreEqual(0, _first.CompletedPivots, "A cancelled pivot shouldn't complete.");
         }
 
+        // Something else (an emote or attack playing root motion) turned root motion on. The sync script only turns
+        // off the root motion it turned on for a pivot, so a source change with no pivot leaves it alone.
+        [Test]
+        public void Root_motion_turned_on_elsewhere_stays_on_when_the_source_changes()
+        {
+            _animator.applyRootMotion = true;
+
+            SwitchToSecondSource();
+
+            Assert.IsTrue(_animator.applyRootMotion, "Root motion turned on elsewhere should stay on.");
+        }
+
+        // As when locomotion is held for an action: the hold cancels any pivot, whether or not one was requested.
+        [Test]
+        public void Root_motion_turned_on_elsewhere_stays_on_when_no_pivot_is_cancelled()
+        {
+            _animator.applyRootMotion = true;
+
+            _first.CancelPivot();
+
+            Assert.IsTrue(_animator.applyRootMotion, "Root motion turned on elsewhere should stay on.");
+        }
+
         // Pivoting says a pivot is still wanted, so the controller can leave a pivot state as soon as it isn't
         // (cancelled off a ledge, or the source changed), rather than play the clip to its end.
         [Test]
