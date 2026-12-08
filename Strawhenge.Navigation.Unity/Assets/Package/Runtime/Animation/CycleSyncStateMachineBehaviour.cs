@@ -25,7 +25,7 @@ namespace Strawhenge.Navigation.Unity
                  "takes the opposite shift. The character's clips settings can set it instead.")]
         [SerializeField, Range(-1f, 1f)] float _phaseShift;
 
-        readonly AnimatorComponentCache<MovementAnimationSyncScript> _sync = new();
+        readonly AnimatorComponentCache<AnimationEventsScript> _events = new();
 
         internal CycleSyncState State => _state;
 
@@ -44,7 +44,7 @@ namespace Strawhenge.Navigation.Unity
         // every AnimatorOverrideController. It's the Locomotion side's shift; the Strafing side takes the opposite.
         float GetPhaseShift(Animator animator)
         {
-            if (!_sync.TryGet(animator, out var sync) || sync.StrafePhaseShift is not float strafePhaseShift)
+            if (!_events.TryGetSync(animator, out var sync) || sync.StrafePhaseShift is not float strafePhaseShift)
                 return _phaseShift;
 
             return _state == CycleSyncState.Locomotion

@@ -19,7 +19,7 @@ namespace Strawhenge.Navigation.Unity
                  "further on. The character's clips settings can set it instead, for each pivot.")]
         [SerializeField, Range(0f, 1f)] float _cycleOffset;
 
-        readonly AnimatorComponentCache<MovementAnimationSyncScript> _sync = new();
+        readonly AnimatorComponentCache<AnimationEventsScript> _events = new();
 
         public override void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
         {
@@ -32,7 +32,7 @@ namespace Strawhenge.Navigation.Unity
         // The character's clips settings can set the offset for the pivot playing, as the base controller's value is
         // shared by every AnimatorOverrideController.
         float GetCycleOffset(Animator animator) =>
-            _sync.TryGet(animator, out var sync) && sync.TryGetPlayingPivotCycleOffset(out var cycleOffset)
+            _events.TryGetSync(animator, out var sync) && sync.TryGetPlayingPivotCycleOffset(out var cycleOffset)
                 ? cycleOffset
                 : _cycleOffset;
     }

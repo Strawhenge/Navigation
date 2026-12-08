@@ -48,7 +48,7 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         RuntimeAnimatorController CurrentController()
         {
-            var animator = ((MovementAnimationSyncScript)target).GetComponent<Animator>();
+            var animator = ((MovementAnimationSyncScript)target).ConfiguredAnimator;
             return animator != null ? animator.runtimeAnimatorController : null;
         }
 

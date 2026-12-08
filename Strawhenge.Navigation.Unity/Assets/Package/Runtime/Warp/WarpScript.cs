@@ -1,6 +1,5 @@
 using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace Strawhenge.Navigation.Unity
 {
@@ -54,25 +53,15 @@ namespace Strawhenge.Navigation.Unity
             if (throughDestination || throughLocomotion)
                 return;
 
+            // What moves the character: the motor's or NavMeshAgent's GameObject. Without either (an object with
+            // neither), this one, as before. Not warned about, as it's optional.
             if (_character == null)
-                _character = FindCharacter();
+                _character = CharacterRoot.Find(this);
+
+            if (_character == null)
+                _character = transform;
 
             _character.SetPositionAndRotation(position, rotation ?? _character.rotation);
-        }
-
-        // What moves the character: the motor's or NavMeshAgent's GameObject. Without either (an object with
-        // neither), this one, as before. Not warned about, as it's optional.
-        Transform FindCharacter()
-        {
-            var motor = GetComponentInParent<CharacterMotorScript>();
-            if (motor != null)
-                return motor.transform;
-
-            var navMeshAgent = GetComponentInParent<NavMeshAgent>();
-            if (navMeshAgent != null)
-                return navMeshAgent.transform;
-
-            return transform;
         }
     }
 }
