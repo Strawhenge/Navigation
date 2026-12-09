@@ -1,0 +1,17 @@
+using UnityEngine;
+
+namespace Strawhenge.Navigation.Unity.Tests
+{
+    // A VelocityMovementSourceScript driven by hand: a settable velocity, and Begin / End in place of the events a
+    // real one activates and deactivates from.
+    class FakeVelocityMovementSourceScript : VelocityMovementSourceScript
+    {
+        public Vector3 CurrentVelocity { get; set; }
+
+        protected override Vector3 Velocity => CurrentVelocity;
+
+        public void Begin() => Activate();
+
+        public void End() => Deactivate();
+    }
+}
