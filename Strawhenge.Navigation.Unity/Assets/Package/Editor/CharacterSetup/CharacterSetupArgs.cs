@@ -42,8 +42,6 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         public NavMeshAgentModesScriptableObject AgentModes { get; set; }
 
-        public AnimationClipsSettingsScriptableObject ClipsSettings { get; set; }
-
         // Set on every script with a logger field. Optional: without one, they log through a UnityLogger.
         public LoggerScript Logger { get; set; }
 

@@ -63,9 +63,6 @@ namespace Strawhenge.Navigation.Unity.Editor
         [Tooltip("Optional: the area masks and costs for ordinary and leisurely trips.")]
         [SerializeField] NavMeshAgentModesScriptableObject _agentModes;
 
-        [Tooltip("Optional: what the character's animation clips are like (their speeds and cycle timing).")]
-        [SerializeField] AnimationClipsSettingsScriptableObject _clipsSettings;
-
         [Tooltip("The child of the root the scripts go on, with Locomotion's and Destination's on children of it. " +
                  "One already there with this name is used.")]
         [SerializeField] string _childName = CharacterSetupArgs.DefaultChildName;
@@ -123,7 +120,7 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             if (Group(nameof(_animation), AnimationLabel))
             {
-                Fields(nameof(_animator), nameof(_clipsSettings));
+                Fields(nameof(_animator));
 
                 if (ShowsRelayChoice)
                     Fields(nameof(_rootMotionRelay));
@@ -207,7 +204,6 @@ namespace Strawhenge.Navigation.Unity.Editor
             LocomotionSettings = _locomotionSettings,
             DestinationSettings = _destinationSettings,
             AgentModes = _agentModes,
-            ClipsSettings = _clipsSettings,
             Logger = _logger,
             ChildName = _childName == null ? null : _childName.Trim()
         };

@@ -7,13 +7,10 @@ namespace Strawhenge.Navigation.Unity
     public partial class MovementAnimationSyncScript
     {
         ILogger _loggerOverride;
-        IAnimationClipsSettings _clipsSettingsOverride;
         bool _hasRightFootPlantedOverride;
         bool? _rightFootPlantedOverride;
 
         internal void SetLogger(ILogger logger) => _loggerOverride = logger;
-
-        internal void SetClipsSettings(IAnimationClipsSettings clipsSettings) => _clipsSettingsOverride = clipsSettings;
 
         // In place of the planted foot tracked from the skeleton, which a test Animator doesn't have. Null: not known.
         // Can be called at any time.
