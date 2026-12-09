@@ -13,5 +13,7 @@ namespace Strawhenge.Navigation.Unity
         internal void SetLocomotion(LocomotionScript locomotion) => _locomotion = locomotion;
 
         internal void SetDestination(DestinationScript destination) => _destination = destination;
+
+        internal void SetRestrictions(MovementRestrictionsScript restrictions) => _restrictions = restrictions;
     }
 }

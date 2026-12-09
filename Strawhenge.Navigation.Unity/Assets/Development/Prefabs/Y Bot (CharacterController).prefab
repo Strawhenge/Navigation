@@ -94,6 +94,7 @@ GameObject:
   - component: {fileID: 5536148666441078168}
   - component: {fileID: 4935970884777060791}
   - component: {fileID: 5096920423320809092}
+  - component: {fileID: 195310374484902229}
   m_Layer: 0
   m_Name: Navigation
   m_TagString: Untagged
@@ -179,21 +180,24 @@ MonoBehaviour:
   _animator: {fileID: 6023960939549155067}
   _movementSourceManager: {fileID: 4935970884777060791}
   _dampeningTime: 0.1
-  _clipsSettings:
-    _serialized:
-      _walkSpeed: 1.5
-      _runSpeed: 5
-      _sprintSpeed: 8
-      _strafeWalkSpeed: 1.898
-      _strafeRunSpeed: 3.795
-      _minimumWalkPlaybackSpeed: 0.33
-      _overrideStrafePhaseShift: 0
-      _strafePhaseShift: 0
-      _pivotCycleOffsets: []
-    _scriptableObject: {fileID: 11400000, guid: 2e25be15b34601d47817802461b9dbf8, type: 2}
-    _type: 2
   _animationStartTimeout: 0.3
   _plantedFootMargin: 0.1
+  _logger: {fileID: 0}
+--- !u!114 &195310374484902229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 849976154698630742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cc041a5d05ceb2448ece509c5f9091b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _locomotion: {fileID: 7114310296195534543}
+  _destination: {fileID: 5265719948308351193}
+  _animator: {fileID: 6023960939549155067}
   _logger: {fileID: 0}
 --- !u!1 &1479055561081764100
 GameObject:
@@ -292,7 +296,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _locomotion: {fileID: 7114310296195534543}
   _destination: {fileID: 5265719948308351193}
-  _conditions: {fileID: 1810952761276810115}
+  _restrictions: {fileID: 195310374484902229}
   _logger: {fileID: 0}
 --- !u!114 &4165340633821443900
 MonoBehaviour:
@@ -323,6 +327,10 @@ PrefabInstance:
       propertyPath: _destination
       value: 
       objectReference: {fileID: 5265719948308351193}
+    - target: {fileID: 2630842745138120503, guid: f7e93d4233878394aa4b0ff51a9ae7cc, type: 3}
+      propertyPath: _restrictions
+      value: 
+      objectReference: {fileID: 195310374484902229}
     - target: {fileID: 3716031054509742735, guid: f7e93d4233878394aa4b0ff51a9ae7cc, type: 3}
       propertyPath: m_Name
       value: Y Bot (CharacterController)
@@ -435,17 +443,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _groundedPush: -2
---- !u!114 &1810952761276810115 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2630842745138120503, guid: f7e93d4233878394aa4b0ff51a9ae7cc, type: 3}
-  m_PrefabInstance: {fileID: 4441510724286923956}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1023043853833887291}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2839638479fa7b04fab8c4b82e1dead0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!95 &6023960939549155067 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 7942664149976357455, guid: f7e93d4233878394aa4b0ff51a9ae7cc, type: 3}

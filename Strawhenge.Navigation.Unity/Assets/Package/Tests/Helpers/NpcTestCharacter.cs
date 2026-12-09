@@ -12,8 +12,14 @@ namespace Strawhenge.Navigation.Unity.Tests
         // has them: a CharacterController motor and LocomotionScript (no input), and a NavMeshAgent and
         // DestinationScript. The capsule is 2 m tall and centred on the transform, and the agent's base offset puts
         // the transform 1 m above the NavMesh, so both stand the character on the ground. Built inactive and set up
-        // in full before Awake runs. Adds it to created for tear-down.
-        public static LocomotionToggleScript Create(Vector3 position, ICollection<Object> created)
+        // in full before Awake runs. Adds it to created for tear-down. With restrictions, a MovementRestrictionsScript
+        // the toggle reads; with an Animator too, one on the character (an empty controller) for holds to turn root
+        // motion on.
+        public static LocomotionToggleScript Create(
+            Vector3 position,
+            ICollection<Object> created,
+            bool restrictions = false,
+            bool animator = false)
         {
             var character = new GameObject("NPC");
             character.SetActive(false);
@@ -42,6 +48,23 @@ namespace Strawhenge.Navigation.Unity.Tests
             var toggle = character.AddComponent<LocomotionToggleScript>();
             toggle.SetLocomotion(locomotion);
             toggle.SetDestination(destination);
+
+            if (restrictions)
+            {
+                var restrictionsScript = character.AddComponent<MovementRestrictionsScript>();
+                restrictionsScript.SetLocomotion(locomotion);
+                restrictionsScript.SetDestination(destination);
+                restrictionsScript.SetLogger(new FakeLogger());
+                toggle.SetRestrictions(restrictionsScript);
+
+                if (animator)
+                {
+                    var animatorComponent = character.AddComponent<Animator>();
+                    animatorComponent.runtimeAnimatorController = TestAnimatorController.Create();
+                    created.Add(animatorComponent.runtimeAnimatorController);
+                    restrictionsScript.SetAnimator(animatorComponent);
+                }
+            }
 
             character.SetActive(true);
             return toggle;
