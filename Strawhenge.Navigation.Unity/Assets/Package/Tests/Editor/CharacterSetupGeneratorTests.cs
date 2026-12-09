@@ -301,16 +301,13 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             args.LocomotionSettings = Track(ScriptableObject.CreateInstance<LocomotionSettingsScriptableObject>());
             args.DestinationSettings = Track(ScriptableObject.CreateInstance<DestinationSettingsScriptableObject>());
             args.AgentModes = Track(ScriptableObject.CreateInstance<NavMeshAgentModesScriptableObject>());
-            args.ClipsSettings = Track(ScriptableObject.CreateInstance<AnimationClipsSettingsScriptableObject>());
 
             CharacterSetupGenerator.Generate(_root, args);
 
             var locomotion = Find<LocomotionScript>();
             var destination = Find<DestinationScript>();
-            var sync = Find<MovementAnimationSyncScript>();
             AssertAsset(args.LocomotionSettings, locomotion, LocomotionScript.SettingsFieldName);
             AssertAsset(args.DestinationSettings, destination, DestinationScript.SettingsFieldName);
-            AssertAsset(args.ClipsSettings, sync, MovementAnimationSyncScript.ClipsSettingsFieldName);
             Assert.AreSame(args.AgentModes, Field(destination, DestinationScript.ModesFieldName));
         }
 

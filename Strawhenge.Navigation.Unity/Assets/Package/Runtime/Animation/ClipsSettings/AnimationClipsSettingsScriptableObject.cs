@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity
 {
-    // Usually one per AnimatorOverrideController: the settings for its clips, shared by the characters using them.
+    // One per Animator controller (the base one, and each AnimatorOverrideController): the settings for its clips,
+    // which the scene's AnimationClipsSettingsResolverScript gives the characters using it.
     [CreateAssetMenu(menuName = "Strawhenge/Navigation/Animation Clips Settings")]
     public class AnimationClipsSettingsScriptableObject : ScriptableObject, IAnimationClipsSettings
     {

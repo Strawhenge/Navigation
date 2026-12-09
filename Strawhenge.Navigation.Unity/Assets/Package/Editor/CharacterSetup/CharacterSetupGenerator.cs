@@ -167,7 +167,6 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             Set(sync, MovementAnimationSyncScript.AnimatorFieldName, _args.Animator);
             Set(sync, MovementAnimationSyncScript.MovementSourceManagerFieldName, manager);
-            SetAsset(sync, MovementAnimationSyncScript.ClipsSettingsFieldName, _args.ClipsSettings);
 
             Set(destinationSource, DestinationMovementSourceScript.LoggerFieldName, _args.Logger);
             Set(locomotionSource, LocomotionMovementSourceScript.LoggerFieldName, _args.Logger);

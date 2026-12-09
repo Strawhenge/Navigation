@@ -7,7 +7,8 @@ using UnityEngine;
 namespace Strawhenge.Navigation.Unity.Editor
 {
     // Shows what's wrong with the Animator's controller here, as nothing checks it at runtime: problems there show
-    // only as pivots, landings and jump wind-ups being skipped after a timeout.
+    // only as pivots, landings and jump wind-ups being skipped after a timeout. Also where its clips settings come
+    // from: in play mode the ones in use, in edit mode whether the open scenes' resolver has them.
     [CustomEditor(typeof(MovementAnimationSyncScript))]
     class MovementAnimationSyncScriptEditor : UnityEditor.Editor
     {
@@ -23,6 +24,8 @@ namespace Strawhenge.Navigation.Unity.Editor
             var controller = CurrentController();
             if (controller != _checkedController)
                 Check();
+
+            DrawClipsSettings(controller);
 
             if (controller == null)
                 return;
@@ -44,6 +47,53 @@ namespace Strawhenge.Navigation.Unity.Editor
                 AnimatorControllerCheckWindow.Open(controller);
 
             EditorGUILayout.EndHorizontal();
+        }
+
+        void DrawClipsSettings(RuntimeAnimatorController controller)
+        {
+            if (Application.isPlaying)
+            {
+                var settings = ((MovementAnimationSyncScript)target).ClipsSettings;
+                if (settings == null)
+                    return;
+
+                EditorGUILayout.Space();
+                EditorGUILayout.HelpBox($"Clips settings: {Describe(settings)}.", MessageType.None);
+                return;
+            }
+
+            if (controller == null)
+                return;
+
+            var resolver = UnityEngine.Object.FindObjectOfType<AnimationClipsSettingsResolverScript>();
+            if (resolver == null)
+            {
+                EditorGUILayout.Space();
+                EditorGUILayout.HelpBox(
+                    $"No {nameof(AnimationClipsSettingsResolverScript)} in the open scenes. Unless one is loaded " +
+                    "with this character or before it, the default clips settings are used.",
+                    MessageType.Info);
+                return;
+            }
+
+            if (resolver.HasEntryFor(controller))
+                return;
+
+            EditorGUILayout.Space();
+            EditorGUILayout.HelpBox(
+                $"'{resolver.name}' has no clips settings for '{controller.name}'. Unless they're registered at " +
+                "runtime, the default clips settings are used.",
+                MessageType.Warning);
+        }
+
+        static string Describe(IAnimationClipsSettings settings)
+        {
+            if (settings is UnityEngine.Object asset)
+                return $"'{asset.name}'";
+
+            return ReferenceEquals(settings, DefaultAnimationClipsSettings.Instance)
+                ? "the defaults (none found for the controller)"
+                : "set in code";
         }
 
         RuntimeAnimatorController CurrentController()
