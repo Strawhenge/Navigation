@@ -81,12 +81,15 @@ namespace Strawhenge.Navigation.Unity.Editor
                 ? EnsureOnCharacter<DestinationScript>(CharacterSetupArgs.DestinationChildName)
                 : null;
 
-            var toggle = _args.Locomotion && _args.Destination
+            // With Destination it switches between the two; with restrictions it turns Locomotion off while they
+            // disable the character.
+            var toggle = _args.Locomotion && (_args.Destination || _args.Restrictions)
                 ? EnsureOnCharacter<LocomotionToggleScript>(CharacterSetupArgs.LocomotionChildName)
                 : null;
 
             var facing = _args.Facing ? EnsureOnCharacter<FacingScript>() : null;
             var warp = _args.Warp ? EnsureOnCharacter<WarpScript>() : null;
+            var restrictions = _args.Restrictions ? EnsureOnCharacter<MovementRestrictionsScript>() : null;
 
             Set(locomotion, LocomotionScript.MotorFieldName, motor);
             SetAsset(locomotion, LocomotionScript.SettingsFieldName, _args.LocomotionSettings);
@@ -98,6 +101,7 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             Set(toggle, LocomotionToggleScript.LocomotionFieldName, locomotion);
             Set(toggle, LocomotionToggleScript.DestinationFieldName, destination);
+            Set(toggle, LocomotionToggleScript.RestrictionsFieldName, restrictions);
 
             Set(facing, FacingScript.LocomotionFieldName, locomotion);
             Set(facing, FacingScript.DestinationFieldName, destination);
@@ -106,10 +110,15 @@ namespace Strawhenge.Navigation.Unity.Editor
             Set(warp, WarpScript.LocomotionFieldName, locomotion);
             Set(warp, WarpScript.DestinationFieldName, destination);
 
+            Set(restrictions, MovementRestrictionsScript.LocomotionFieldName, locomotion);
+            Set(restrictions, MovementRestrictionsScript.DestinationFieldName, destination);
+            Set(restrictions, MovementRestrictionsScript.AnimatorFieldName, _args.Animator);
+
             Set(locomotion, LocomotionScript.LoggerFieldName, _args.Logger);
             Set(destination, DestinationScript.LoggerFieldName, _args.Logger);
             Set(toggle, LocomotionToggleScript.LoggerFieldName, _args.Logger);
             Set(facing, FacingScript.LoggerFieldName, _args.Logger);
+            Set(restrictions, MovementRestrictionsScript.LoggerFieldName, _args.Logger);
 
             if (_args.Animator != null)
                 SetUpAnimation(motor, locomotion, destination);
