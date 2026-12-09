@@ -26,6 +26,10 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         public bool Facing { get; set; } = true;
 
+        // MovementRestrictionsScript, which systems taking charge of the character's movement call (and, with
+        // Locomotion, a LocomotionToggleScript reading it, even without Destination).
+        public bool Restrictions { get; set; } = true;
+
         public bool Warp { get; set; } = true;
 
         // The character's Animator, on its root or below it. Null for no animation: no movement sources, movement
