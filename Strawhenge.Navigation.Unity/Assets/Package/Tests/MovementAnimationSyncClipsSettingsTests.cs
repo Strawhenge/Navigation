@@ -105,23 +105,32 @@ namespace Strawhenge.Navigation.Unity.Tests
         [UnityTest]
         public IEnumerator A_swap_after_Update_takes_effect_in_the_same_LateUpdate()
         {
+            // The swap resets the Animator's parameters, so Move Speed starts again from 0. With walk speeds this high
+            // it stays below the slowest walk whatever it is, so Move Animation Speed is each controller's minimum walk
+            // playback speed.
             var controller = CreateController();
             var swapped = CreateController();
             var resolver = CreateResolver();
-            resolver.Register(controller, Settings(walkSpeed: 2f));
-            resolver.Register(swapped, Settings(walkSpeed: 4f));
+            resolver.Register(
+                controller,
+                new FakeAnimationClipsSettings { WalkSpeed = 100f, MinimumWalkPlaybackSpeed = 0.2f });
+            resolver.Register(
+                swapped,
+                new FakeAnimationClipsSettings { WalkSpeed = 100f, MinimumWalkPlaybackSpeed = 0.5f });
             CreateCharacter(controller);
             yield return WalkForAWhile();
+            Assert.AreEqual(
+                0.2f,
+                _animator.GetFloat(AnimatorParameters.MoveAnimationSpeed.Id),
+                0.001f,
+                "Setup failed: the starting controller's settings should be used.");
 
             // Coroutines resume after Update, so this is between this frame's Update and its LateUpdate.
             _animator.runtimeAnimatorController = swapped;
             yield return null;
 
-            // The swap resets the Animator's parameters, so Move Speed is part way back up: compare against it.
-            var moveSpeed = _animator.GetFloat(AnimatorParameters.MoveSpeed.Id);
-            Assert.Greater(moveSpeed, 0.05f, "Setup failed: the character should be moving.");
             Assert.AreEqual(
-                moveSpeed / 4f,
+                0.5f,
                 _animator.GetFloat(AnimatorParameters.MoveAnimationSpeed.Id),
                 0.001f,
                 "The LateUpdate straight after the swap should use the new controller's settings.");
