@@ -449,8 +449,9 @@ GameObject:
   - component: {fileID: 138225316}
   - component: {fileID: 138225318}
   - component: {fileID: 138225319}
+  - component: {fileID: 138225320}
   m_Layer: 0
-  m_Name: Controls
+  m_Name: Context
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -707,6 +708,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _timeScale: 1
+--- !u!114 &138225320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 138225314}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cabb2f27f3d2d81418c85d5eeaf4734a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _entries:
+  - _controller: {fileID: 9100000, guid: 8220342149e60fb41805410373aac5f4, type: 2}
+    _settings: {fileID: 11400000, guid: 2e25be15b34601d47817802461b9dbf8, type: 2}
+  - _controller: {fileID: 22100000, guid: 85ad0ebadb1e7f14cbe34f7342b2a1b3, type: 2}
+    _settings: {fileID: 11400000, guid: 7d957426dfbc40146986385e1cf15884, type: 2}
+  _logger: {fileID: 0}
 --- !u!1001 &163202019
 PrefabInstance:
   m_ObjectHideFlags: 0
