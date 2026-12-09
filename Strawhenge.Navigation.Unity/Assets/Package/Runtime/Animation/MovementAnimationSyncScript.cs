@@ -1,6 +1,5 @@
 using UnityEngine;
 using Strawhenge.Common.Unity;
-using Strawhenge.Common.Unity.Serialization;
 using System.Collections.Generic;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
@@ -9,13 +8,15 @@ namespace Strawhenge.Navigation.Unity
     // Drives the character's Animator from the active movement source. Can go anywhere on the character: on the
     // Animator's GameObject, or on a child of the character's root. It adds a MovementAnimationRelayScript to the
     // Animator's GameObject, through which the Animator's state machine behaviours (PivotStateMachineBehaviour,
-    // LandingStateMachineBehaviour, the cycle offset ones) and animation events (OnJumpLaunch) reach it.
+    // LandingStateMachineBehaviour, the cycle offset ones) and animation events (OnJumpLaunch) reach it. What the
+    // Animator's clips are like (their speeds and cycle timing) comes from the scene's
+    // AnimationClipsSettingsResolverScript, by the Animator's controller, so it follows an AnimatorOverrideController
+    // swapped in at runtime.
     public partial class MovementAnimationSyncScript : MonoBehaviour
     {
         // For the character setup tool, which sets them.
         internal const string AnimatorFieldName = nameof(_animator);
         internal const string MovementSourceManagerFieldName = nameof(_movementSourceManager);
-        internal const string ClipsSettingsFieldName = nameof(_clipsSettings);
         internal const string LoggerFieldName = nameof(_logger);
 
         [Tooltip("The character's Animator. If not set, the one on this GameObject, else one found below this or " +
@@ -24,13 +25,6 @@ namespace Strawhenge.Navigation.Unity
 
         [SerializeField] MovementSourceManagerScript _movementSourceManager;
         [SerializeField] float _dampeningTime = 0.1f;
-
-        [Tooltip("What this character's animation clips are like: how fast they move it, and their cycle timing. " +
-                 "Usually an asset shared by the characters using the same AnimatorOverrideController.")]
-        [SerializeField] SerializedSource<
-            IAnimationClipsSettings,
-            SerializedAnimationClipsSettings,
-            AnimationClipsSettingsScriptableObject> _clipsSettings;
 
         [Tooltip("How long a requested pivot or landing animation may take to start (enter its state machine) " +
                  "before it's skipped, e.g. when the controller has no transition for its ID, or no pivot or " +
@@ -48,6 +42,9 @@ namespace Strawhenge.Navigation.Unity
 
         ILogger _warningLogger;
         CachedAnimationClipsSettings _cachedClipsSettings;
+        IAnimationClipsSettings _resolvedClipsSettings;
+        IAnimationClipsSettings _clipsSettingsOverride;
+        readonly HashSet<RuntimeAnimatorController> _controllersWithoutClipsSettings = new();
 
         Transform _leftFoot;
         Transform _rightFoot;
@@ -87,8 +84,6 @@ namespace Strawhenge.Navigation.Unity
                 ? _logger.Logger
                 : new UnityLogger(gameObject));
 
-            _cachedClipsSettings = new CachedAnimationClipsSettings(ResolveClipsSettings(), _warningLogger);
-
             _plantedFoot = new PlantedFootTracker(_plantedFootMargin);
 
             // Nothing to drive: stays off, so Update and LateUpdate never run.
@@ -112,6 +107,10 @@ namespace Strawhenge.Navigation.Unity
             SubscribeToMovement();
         }
 
+        // Here rather than in Awake, so the scene's AnimationClipsSettingsResolverScript is found wherever it is: every
+        // Awake and OnEnable has run by now.
+        void Start() => RefreshClipsSettings();
+
         // The GameObject was deactivated (e.g. pooled), so Update stops too.
         void OnDisable()
         {
@@ -121,21 +120,27 @@ namespace Strawhenge.Navigation.Unity
 
         void OnDestroy() => UnsubscribeFromMovement();
 
-        // Inline clips settings edits, and swapping the asset, apply in play mode. Settings given to SetClipsSettings
-        // are kept.
-        void OnValidate()
-        {
-            ProfileCacheVersion.Invalidate();
-
-            if (Application.isPlaying && _cachedClipsSettings != null && _clipsSettingsOverride == null)
-                _cachedClipsSettings = new CachedAnimationClipsSettings(ResolveClipsSettings(), _warningLogger);
-        }
-
         // For the inspector, in edit mode too: the Animator set, else the one on this GameObject.
         internal Animator ConfiguredAnimator => _animator != null ? _animator : GetComponent<Animator>();
 
         // The ID of the pivot playing, the version the Animator was given; null while none is.
         internal int? PlayingPivotId => _isPivotPlaying ? _playingPivotId : null;
+
+        // For the inspector: the clips settings in use, null before Start.
+        internal IAnimationClipsSettings ClipsSettings => _resolvedClipsSettings;
+
+        // In place of the scene resolver's, whatever the controller, until cleared. Takes effect straight away.
+        public void SetClipsSettings(IAnimationClipsSettings clipsSettings)
+        {
+            _clipsSettingsOverride = clipsSettings;
+
+            // Before Start, Start resolves them.
+            if (_cachedClipsSettings != null)
+                RefreshClipsSettings();
+        }
+
+        // Back to the scene resolver's.
+        public void ClearClipsSettings() => SetClipsSettings(null);
 
         // For CycleSyncStateMachineBehaviour: the clips settings' strafe phase shift, or null to use its own.
         internal float? StrafePhaseShift => _cachedClipsSettings?.StrafePhaseShift;
@@ -189,16 +194,46 @@ namespace Strawhenge.Navigation.Unity
                 "this one won't hear when its pivots and landings start and end, or get its OnJumpLaunch events.");
         }
 
+        // Rebuilt only when the settings change, so swapping between controllers that share them keeps the cache.
+        void RefreshClipsSettings()
+        {
+            var settings = ResolveClipsSettings();
+            if (_cachedClipsSettings != null && ReferenceEquals(settings, _resolvedClipsSettings))
+                return;
+
+            _resolvedClipsSettings = settings;
+            _cachedClipsSettings = new CachedAnimationClipsSettings(settings, _warningLogger);
+        }
+
+        // Set in code, else the scene resolver's for the Animator's controller, else the reference clips' values.
         IAnimationClipsSettings ResolveClipsSettings()
         {
             if (_clipsSettingsOverride != null)
                 return _clipsSettingsOverride;
 
-            if (_clipsSettings != null && _clipsSettings.TryGetValue(out var settings))
+            var controller = _animator.runtimeAnimatorController;
+            var resolver = AnimationClipsSettingsResolverScript.Current;
+
+            if (resolver != null && resolver.TryGetSettings(controller, out var settings) && settings != null)
                 return settings;
 
-            _warningLogger.LogWarning($"'{nameof(_clipsSettings)}' not set - using defaults.");
+            WarnNoClipsSettings(controller, resolver);
             return DefaultAnimationClipsSettings.Instance;
+        }
+
+        // Once per controller.
+        void WarnNoClipsSettings(RuntimeAnimatorController controller, AnimationClipsSettingsResolverScript resolver)
+        {
+            if (!_controllersWithoutClipsSettings.Add(controller))
+                return;
+
+            var controllerName = controller != null ? controller.name : "(none)";
+
+            _warningLogger.LogWarning(resolver == null
+                ? $"No {nameof(AnimationClipsSettingsResolverScript)} in use - using the default clips settings for " +
+                  $"Animator controller '{controllerName}'. Add one to a scene loaded with this character or before it."
+                : $"'{resolver.name}' has no clips settings for Animator controller '{controllerName}' - using the " +
+                  "defaults. Add an entry for it, or register it before the Animator is given it.");
         }
 
         // Skips a pivot or landing whose animation never starts (usually no transition for its ID, or no pivot or
@@ -265,7 +300,9 @@ namespace Strawhenge.Navigation.Unity
 
         // Given another controller, the Animator starts again from its default state with its parameters reset: a
         // pivot or landing can't start or finish, and a wind-up's Jump trigger is gone. Complete them, as when the
-        // Animator is turned off. Also checked before each request, so one made just after the swap isn't dropped.
+        // Animator is turned off, and take the new controller's clips settings. Also checked before each request, so
+        // one made just after the swap isn't dropped, and in LateUpdate, so a swap after Update doesn't get a frame of
+        // the old clips' speeds.
         void CheckControllerChanged()
         {
             if (_animator.runtimeAnimatorController == _controller)
@@ -274,6 +311,10 @@ namespace Strawhenge.Navigation.Unity
             _controller = _animator.runtimeAnimatorController;
             CompleteAnimatorRequests();
             _plantedFoot.Reset();
+
+            // Before Start, Start resolves them.
+            if (_cachedClipsSettings != null)
+                RefreshClipsSettings();
         }
 
         void LateUpdate()
@@ -283,6 +324,8 @@ namespace Strawhenge.Navigation.Unity
                 _plantedFoot.Reset();
                 return;
             }
+
+            CheckControllerChanged();
 
             if (_movementSourceManager == null)
                 return;
