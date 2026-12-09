@@ -47,8 +47,7 @@ namespace Development.Editor
             EditorGUILayout.HelpBox(
                 actions.Current == null
                     ? "No held action playing."
-                    : $"Playing '{actions.Current}'. Holding Locomotion: {actions.IsHoldingLocomotion}. " +
-                      $"Pausing Destination: {actions.IsPausingDestination}.",
+                    : $"Playing '{actions.Current}'. Restricting movement: {actions.IsRestricting}.",
                 MessageType.None);
         }
 
