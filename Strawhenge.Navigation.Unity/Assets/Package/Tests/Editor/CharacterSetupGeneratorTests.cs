@@ -72,7 +72,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             var navigation = Child();
             Assert.IsNotNull(navigation, $"The root should have a child named '{ChildName}'.");
             Assert.AreEqual(
-                new[] { typeof(Transform), typeof(FacingScript), typeof(WarpScript),
+                new[] { typeof(Transform), typeof(FacingScript), typeof(WarpScript), typeof(MovementRestrictionsScript),
                     typeof(MovementSourceManagerScript), typeof(MovementAnimationSyncScript) },
                 Types(navigation));
 
@@ -108,9 +108,15 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.AreSame(agent, Field(destination, DestinationScript.NavMeshAgentFieldName));
             Assert.AreSame(obstacle, Field(destination, DestinationScript.NavMeshObstacleFieldName));
 
+            var restrictions = Find<MovementRestrictionsScript>();
+            Assert.AreSame(locomotion, Field(restrictions, MovementRestrictionsScript.LocomotionFieldName));
+            Assert.AreSame(destination, Field(restrictions, MovementRestrictionsScript.DestinationFieldName));
+            Assert.AreSame(_animator, Field(restrictions, MovementRestrictionsScript.AnimatorFieldName));
+
             var toggle = Find<LocomotionToggleScript>();
             Assert.AreSame(locomotion, Field(toggle, LocomotionToggleScript.LocomotionFieldName));
             Assert.AreSame(destination, Field(toggle, LocomotionToggleScript.DestinationFieldName));
+            Assert.AreSame(restrictions, Field(toggle, LocomotionToggleScript.RestrictionsFieldName));
 
             var facing = Find<FacingScript>();
             Assert.AreSame(locomotion, Field(facing, FacingScript.LocomotionFieldName));
@@ -263,6 +269,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             args.Obstacle = false;
             args.Facing = false;
             args.Warp = false;
+            args.Restrictions = false;
             args.Animator = null;
 
             CharacterSetupGenerator.Generate(_root, args);
@@ -275,9 +282,40 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.IsNull(Find<LocomotionToggleScript>());
             Assert.IsNull(Find<FacingScript>());
             Assert.IsNull(Find<WarpScript>());
+            Assert.IsNull(Find<MovementRestrictionsScript>());
             Assert.IsNull(Find<MovementSourceManagerScript>());
             Assert.IsNull(Find<MovementAnimationSyncScript>());
             Assert.IsNull(_animator.GetComponent<RootMotionRelayScript>());
+        }
+
+        // Restrictions disable a character through the toggle, so Locomotion gets one without Destination too.
+        [Test]
+        public void Locomotion_without_destination_gets_a_toggle_reading_the_restrictions()
+        {
+            var args = Args();
+            args.Destination = false;
+
+            CharacterSetupGenerator.Generate(_root, args);
+
+            var toggle = Find<LocomotionToggleScript>();
+            Assert.IsNotNull(toggle, "Locomotion with restrictions should get a toggle.");
+            Assert.AreSame(Find<LocomotionScript>(), Field(toggle, LocomotionToggleScript.LocomotionFieldName));
+            Assert.AreSame(Find<MovementRestrictionsScript>(),
+                Field(toggle, LocomotionToggleScript.RestrictionsFieldName));
+            Assert.IsNull(Field(toggle, LocomotionToggleScript.DestinationFieldName));
+        }
+
+        [Test]
+        public void No_toggle_for_locomotion_alone()
+        {
+            var args = Args();
+            args.Destination = false;
+            args.Restrictions = false;
+
+            CharacterSetupGenerator.Generate(_root, args);
+
+            Assert.IsNotNull(Find<LocomotionScript>(), "Setup failed: no LocomotionScript.");
+            Assert.IsNull(Find<LocomotionToggleScript>(), "With nothing to switch with, Locomotion needs no toggle.");
         }
 
         [Test]
@@ -395,6 +433,8 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.AreSame(args.Logger, Field(Find<DestinationScript>(), DestinationScript.LoggerFieldName));
             Assert.AreSame(args.Logger, Field(Find<LocomotionToggleScript>(), LocomotionToggleScript.LoggerFieldName));
             Assert.AreSame(args.Logger, Field(Find<FacingScript>(), FacingScript.LoggerFieldName));
+            Assert.AreSame(args.Logger,
+                Field(Find<MovementRestrictionsScript>(), MovementRestrictionsScript.LoggerFieldName));
             Assert.AreSame(args.Logger,
                 Field(Find<LocomotionMovementSourceScript>(), LocomotionMovementSourceScript.LoggerFieldName));
             Assert.AreSame(args.Logger,

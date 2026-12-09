@@ -45,6 +45,10 @@ namespace Strawhenge.Navigation.Unity.Editor
         [Tooltip("WarpScript, to put the character somewhere else straight away.")]
         [SerializeField] bool _warp = true;
 
+        [Tooltip("MovementRestrictionsScript, which systems taking charge of the character's movement call to " +
+                 "disable or hold it (a ragdoll, a seat, an attack playing root motion).")]
+        [SerializeField] bool _restrictions = true;
+
         [SerializeField] bool _animation = true;
 
         [Tooltip("The character's Animator, on the root or below it. Found when the root is chosen.")]
@@ -128,7 +132,7 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Other", EditorStyles.boldLabel);
-            Fields(nameof(_facing), nameof(_warp));
+            Fields(nameof(_facing), nameof(_warp), nameof(_restrictions));
 
             EditorGUILayout.Space();
             EditorGUILayout.HelpBox(_preview, MessageType.Info);
@@ -199,6 +203,7 @@ namespace Strawhenge.Navigation.Unity.Editor
             Obstacle = _obstacle,
             Facing = _facing,
             Warp = _warp,
+            Restrictions = _restrictions,
             Animator = _animation ? _animator : null,
             RootMotionRelay = _rootMotionRelay,
             LocomotionSettings = _locomotionSettings,
