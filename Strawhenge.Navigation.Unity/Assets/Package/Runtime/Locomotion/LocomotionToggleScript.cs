@@ -6,20 +6,22 @@ using ILogger = Strawhenge.Common.Logging.ILogger;
 namespace Strawhenge.Navigation.Unity
 {
     // Turns LocomotionScript on while Destination isn't moving the character (no trip, or the trip is paused), and
-    // the conditions allow it; off otherwise. So while a trip is paused, Locomotion is the character's body:
+    // MovementRestrictionsScript isn't disabling it; off otherwise. So while a trip is paused, Locomotion is the character's body:
     // gravity, falls and landings. While Locomotion is airborne it holds Destination paused too, so a trip resumes
     // only once the character has landed. Re-checks when a trip starts or ends, is paused or resumed, when
-    // Locomotion goes airborne or lands, and when the conditions change.
+    // Locomotion goes airborne or lands, and when the restrictions start or stop disabling it.
     public sealed partial class LocomotionToggleScript : MonoBehaviour
     {
         // For the character setup tool, which sets them.
         internal const string LocomotionFieldName = nameof(_locomotion);
         internal const string DestinationFieldName = nameof(_destination);
+        internal const string RestrictionsFieldName = nameof(_restrictions);
         internal const string LoggerFieldName = nameof(_logger);
 
         [SerializeField] LocomotionScript _locomotion;
         [SerializeField] DestinationScript _destination;
-        [SerializeField] BaseLocomotionToggleConditionsScript _conditions;
+        [Tooltip("Optional: while it's disabling the character, Locomotion stays off.")]
+        [SerializeField] MovementRestrictionsScript _restrictions;
 
         // Optional: without one, warnings go through a UnityLogger on this GameObject.
         [SerializeField] LoggerScript _logger;
@@ -51,8 +53,8 @@ namespace Strawhenge.Navigation.Unity
             if (_locomotion != null)
                 _locomotion.LocomotionController.IsAirborneChanged += OnIsAirborneChanged;
 
-            if (_conditions != null)
-                _conditions.StateChanged += OnStateChanged;
+            if (_restrictions != null)
+                _restrictions.MovementRestrictions.DisabledChanged += OnDisabledChanged;
         }
 
         // The events only report changes, so apply the starting state once every Awake has run.
@@ -74,11 +76,13 @@ namespace Strawhenge.Navigation.Unity
             if (_locomotion != null)
                 _locomotion.LocomotionController.IsAirborneChanged -= OnIsAirborneChanged;
 
-            if (_conditions != null)
-                _conditions.StateChanged -= OnStateChanged;
+            if (_restrictions != null)
+                _restrictions.MovementRestrictions.DisabledChanged -= OnDisabledChanged;
         }
 
         void OnIsAirborneChanged(bool isAirborne) => OnStateChanged();
+
+        void OnDisabledChanged(bool isDisabled) => OnStateChanged();
 
         void OnStateChanged()
         {
@@ -94,7 +98,7 @@ namespace Strawhenge.Navigation.Unity
             (_destination == null ||
              !_destination.DestinationController.IsActive ||
              _destination.DestinationController.IsPaused) &&
-            (_conditions == null || _conditions.LocomotionShouldBeActive());
+            (_restrictions == null || !_restrictions.MovementRestrictions.IsDisabled);
 
         // Taking or releasing the pause raises PausedChanged, which comes back here: the nested call only sets
         // whether Locomotion is on.
