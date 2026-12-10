@@ -260,7 +260,7 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             foreach (var expected in AnimatorParameterContract.Parameters)
             {
-                var parameter = System.Array.Find(_animatorController.parameters, x => x.name == expected.Name);
+                var parameter = Array.Find(_animatorController.parameters, x => x.name == expected.Name);
                 if (parameter != null && parameter.type != expected.Type)
                 {
                     _warnings.Add(
