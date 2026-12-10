@@ -64,7 +64,7 @@ namespace Strawhenge.Navigation.Unity.Editor
             if (controller == null)
                 return;
 
-            var resolver = UnityEngine.Object.FindObjectOfType<AnimationClipsSettingsResolverScript>();
+            var resolver = FindObjectOfType<AnimationClipsSettingsResolverScript>();
             if (resolver == null)
             {
                 EditorGUILayout.Space();
