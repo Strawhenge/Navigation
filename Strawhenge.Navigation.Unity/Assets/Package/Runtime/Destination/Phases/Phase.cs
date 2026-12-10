@@ -36,7 +36,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         }
 
         // Whether a new request can be applied without leaving this phase (see Redirect).
-        public virtual bool CanRedirectInPlace(DestinationArgs args) => false;
+        public virtual bool CanRedirectInPlace() => false;
 
         // Can end the request, e.g. Finish(Inaccessible) when the new destination can't be reached.
         public virtual PhaseStep Redirect(DestinationArgs args) => PhaseStep.Continue;

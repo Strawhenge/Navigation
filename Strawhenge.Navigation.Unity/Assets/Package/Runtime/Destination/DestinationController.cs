@@ -128,7 +128,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             var previous = _current;
             var wasIdle = _phase == null;
             var redirectedPhase = _phase;
-            var redirectInPlace = !wasIdle && _phase.CanInterrupt && _phase.CanRedirectInPlace(args);
+            var redirectInPlace = !wasIdle && _phase.CanInterrupt && _phase.CanRedirectInPlace();
 
             _current = args;
 

@@ -29,7 +29,7 @@ namespace Strawhenge.Navigation.Unity.Destination
                 : _agent.NavMeshAgent.velocity;
 
         // Every redirect is applied in place, so the agent keeps moving.
-        public override bool CanRedirectInPlace(DestinationArgs args) => true;
+        public override bool CanRedirectInPlace() => true;
 
         public override void Enter(DestinationArgs args, bool strafe)
         {
