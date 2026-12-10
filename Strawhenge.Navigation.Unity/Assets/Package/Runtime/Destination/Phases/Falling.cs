@@ -82,7 +82,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         {
             var linkData = _agent.NavMeshAgent.currentOffMeshLinkData;
             _startPosition = _agent.GetCurrentPosition();
-            _endPosition = linkData.endPos + (Vector3.up * _agent.NavMeshAgent.baseOffset);
+            _endPosition = linkData.endPos + Vector3.up * _agent.NavMeshAgent.baseOffset;
 
             var horizontalDistance = Vector2.Distance(
                 new Vector2(_startPosition.x, _startPosition.z),
@@ -104,7 +104,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         {
             var previousPosition = _agent.GetCurrentPosition();
 
-            _horizontalT = Mathf.Min(1f, _horizontalT + (deltaTime / _horizontalDuration));
+            _horizontalT = Mathf.Min(1f, _horizontalT + deltaTime / _horizontalDuration);
 
             var x = Mathf.Lerp(_startPosition.x, _endPosition.x, _horizontalT);
             var z = Mathf.Lerp(_startPosition.z, _endPosition.z, _horizontalT);
@@ -123,7 +123,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             else if (_endPosition.y < _startPosition.y)
             {
                 _verticalSpeed += _settings.FallAcceleration * deltaTime;
-                position.y = Mathf.Max(_endPosition.y, y - (_verticalSpeed * deltaTime));
+                position.y = Mathf.Max(_endPosition.y, y - _verticalSpeed * deltaTime);
             }
             else
             {
@@ -198,7 +198,7 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         bool HasGroundDirectlyBelow(Vector3 position)
         {
-            var origin = position + (Vector3.up * 0.05f);
+            var origin = position + Vector3.up * 0.05f;
             return Physics
                 .Raycast(
                     origin,

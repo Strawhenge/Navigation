@@ -104,7 +104,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         {
             var linkData = _agent.NavMeshAgent.currentOffMeshLinkData;
             _startPosition = _agent.GetCurrentPosition();
-            _endPosition = linkData.endPos + (Vector3.up * _agent.NavMeshAgent.baseOffset);
+            _endPosition = linkData.endPos + Vector3.up * _agent.NavMeshAgent.baseOffset;
 
             // A strafing character keeps its facing; it couldn't turn back afterwards, as rotation is off.
             if (!_strafe)
@@ -189,7 +189,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         {
             var previousPosition = _agent.GetCurrentPosition();
 
-            _jumpT = Mathf.Min(1f, _jumpT + (deltaTime / _jumpDuration));
+            _jumpT = Mathf.Min(1f, _jumpT + deltaTime / _jumpDuration);
 
             var position = Vector3.Lerp(_startPosition, _endPosition, _jumpT);
             var arc = 4f * _jumpT * (1f - _jumpT);
