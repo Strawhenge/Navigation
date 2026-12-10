@@ -20,7 +20,7 @@ namespace Strawhenge.Navigation.Unity.Destination
                 return;
 
             IsReleased = true;
-            _controller.Release(this);
+            _controller.Release();
         }
     }
 }

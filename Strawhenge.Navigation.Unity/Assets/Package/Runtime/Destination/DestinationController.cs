@@ -231,7 +231,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             return pause;
         }
 
-        internal void Release(DestinationPause pause)
+        internal void Release()
         {
             _pauseCount--;
 
