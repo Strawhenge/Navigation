@@ -72,9 +72,9 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         DestinationController Create()
         {
-            var logger = _loggerOverride;
-            if (logger == null)
-                logger = _logger != null ? _logger.Logger : new UnityLogger(gameObject);
+            var logger = _loggerOverride ?? (_logger != null
+                ? _logger.Logger
+                : new UnityLogger(gameObject));
 
             // Found in the parents too, so this can go on a child of the character's root, where the agent is.
             ComponentRefHelper.EnsureHierarchyOrParentComponent(ref _navMeshAgent, nameof(_navMeshAgent), this, logger);
