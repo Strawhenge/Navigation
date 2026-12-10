@@ -97,6 +97,7 @@ namespace Strawhenge.Navigation.Unity.Destination
                         return PhaseStep.To(PhaseId.Jumping);
                     case OffMeshLinkType.LinkTypeDropDown:
                         return PhaseStep.To(PhaseId.Falling);
+                    case OffMeshLinkType.LinkTypeManual:
                     default:
                         _agent.NavMeshAgent.CompleteOffMeshLink();
                         break;
@@ -143,8 +144,8 @@ namespace Strawhenge.Navigation.Unity.Destination
         }
 
         bool IsAgentUnavailable() =>
-            _agent.NavMeshAgent.isActiveAndEnabled == false ||
-            _agent.NavMeshAgent.isOnNavMesh == false;
+            !_agent.NavMeshAgent.isActiveAndEnabled ||
+            !_agent.NavMeshAgent.isOnNavMesh;
 
         // pathStatus, not path.status: the path getter allocates a new NavMeshPath on every read.
         bool IsPathAccessible(DestinationArgs args) =>
