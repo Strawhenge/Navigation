@@ -19,6 +19,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         // The profile's left-foot version.
         public FakePivotProfile WithLeftFootPlanted(int leftFootPlantedId)
         {
+            // TODO Resolve warning from calling .Value without checking .HasValue
             Id = new FootVariantId(Id.Value.Id, leftFootPlantedId);
             return this;
         }
