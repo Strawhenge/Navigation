@@ -152,7 +152,7 @@ namespace Strawhenge.Navigation.Unity
             if (PlayingPivotId is int pivotId && _cachedClipsSettings != null)
                 return _cachedClipsSettings.TryGetPivotCycleOffset(pivotId, out cycleOffset);
 
-            cycleOffset = default;
+            cycleOffset = 0;
             return false;
         }
 
