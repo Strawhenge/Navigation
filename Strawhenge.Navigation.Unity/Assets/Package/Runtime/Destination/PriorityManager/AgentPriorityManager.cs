@@ -7,7 +7,7 @@ namespace Strawhenge.Navigation.Unity.Destination
     public class AgentPriorityManager
     {
         readonly NavMeshAgent[] _navMeshAgents;
-        Queue<NavMeshAgent> _awaitingPriority = new Queue<NavMeshAgent>();
+        Queue<NavMeshAgent> _awaitingPriority = new();
 
         public AgentPriorityManager() : this(100)
         {
