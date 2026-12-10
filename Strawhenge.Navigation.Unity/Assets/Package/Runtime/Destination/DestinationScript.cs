@@ -1,4 +1,5 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Helpers;
 using Strawhenge.Common.Unity.Serialization;
 using UnityEngine;
 using UnityEngine.AI;
@@ -76,7 +77,7 @@ namespace Strawhenge.Navigation.Unity.Destination
                 logger = _logger != null ? _logger.Logger : new UnityLogger(gameObject);
 
             // Found in the parents too, so this can go on a child of the character's root, where the agent is.
-            ParentComponentRefHelper.EnsureParentComponent(ref _navMeshAgent, nameof(_navMeshAgent), this, logger);
+            ComponentRefHelper.EnsureHierarchyOrParentComponent(ref _navMeshAgent, nameof(_navMeshAgent), this, logger);
 
             INavMeshAgentModes modes = _modesOverride;
             if (modes == null && _modes != null)

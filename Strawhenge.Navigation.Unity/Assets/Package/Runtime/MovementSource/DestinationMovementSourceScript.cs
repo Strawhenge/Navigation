@@ -1,4 +1,5 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Helpers;
 using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
@@ -25,7 +26,7 @@ namespace Strawhenge.Navigation.Unity
         // Found beside this, or in its parents, if not set. Without one, it never moves the character.
         IMovementSource Create()
         {
-            ParentComponentRefHelper.EnsureParentComponent(ref _destination, nameof(_destination), this, Logger);
+            ComponentRefHelper.EnsureHierarchyOrParentComponent(ref _destination, nameof(_destination), this, Logger);
 
             return _destination != null
                 ? new DestinationMovementSource(_destination.DestinationController)

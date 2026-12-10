@@ -1,4 +1,5 @@
 ﻿using NUnit.Framework;
+using Strawhenge.Common.Unity.Helpers;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -7,9 +8,10 @@ using Object = UnityEngine.Object;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
-    // ParentComponentRefHelper.EnsureParentComponent finds a component for a field that isn't set: on the GameObject
-    // it searches from and its children, else on its parents, nearest first, but never on a parent's other children.
-    public class ParentComponentRefHelperTests
+    // Common's ComponentRefHelper.EnsureHierarchyOrParentComponent, which Navigation's scripts use for references that
+    // can be on a parent: it finds a component for a field that isn't set on the script's GameObject and its children,
+    // else on its parents, nearest first, but never on a parent's other children (another character's).
+    public class EnsureHierarchyOrParentComponentTests
     {
         const string FieldName = "_collider";
         const string NotSetWarning = "'_collider' not set - locating in hierarchy and parents.";
@@ -135,7 +137,8 @@ namespace Strawhenge.Navigation.Unity.Tests
         static BoxCollider Find(GameObject self, FakeLogger logger, BoxCollider set = null)
         {
             var collider = set;
-            ParentComponentRefHelper.EnsureParentComponent(ref collider, FieldName, self.transform, logger);
+            var context = self.AddComponent<FakeScript>();
+            ComponentRefHelper.EnsureHierarchyOrParentComponent(ref collider, FieldName, context, logger);
             return collider;
         }
 
