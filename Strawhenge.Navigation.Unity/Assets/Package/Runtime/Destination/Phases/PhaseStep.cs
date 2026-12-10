@@ -11,7 +11,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         PhaseStep(PhaseId? next, DestinationResult result)
         {
             _next = next;
-            Result = result != null ? result : ValueMaybe.None<DestinationResult>();
+            Result = result ?? ValueMaybe.None<DestinationResult>();
         }
 
         public static PhaseStep Continue => default;
