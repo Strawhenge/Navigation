@@ -287,7 +287,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             _priorityManager = new AgentPriorityManager();
 
             var agent = new Agent(_navMeshAgent, new FixedNavMeshAgentModes(NavMesh.AllAreas), _priorityManager);
-            _controller = new DestinationController(agent, new FakeLogger());
+            _controller = new DestinationController(agent, new FakeLogger(), new FakeDestinationSettings());
         }
 
         // Starts disabled, as it is while idle; Preparing enables it.

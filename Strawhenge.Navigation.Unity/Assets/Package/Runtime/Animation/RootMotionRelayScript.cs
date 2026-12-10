@@ -37,8 +37,7 @@ namespace Strawhenge.Navigation.Unity
             // Null for a motor that doesn't take root motion.
             _handler = _motor != null ? _motor.Motor as IRootMotionHandler : null;
 
-            var root = CharacterRoot.Find(this);
-            _root = root != null && root != transform ? root : null;
+            _root = CharacterRoot.Find(this).HasSome(out var root) && root != transform ? root : null;
         }
 
         void OnAnimatorMove()

@@ -23,8 +23,17 @@ namespace Strawhenge.Navigation.Unity
             return false;
         }
 
-        // Why settings can't use the profile, or null if they can.
-        public static string FindProblem(this IPivotProfile pivot) =>
-            pivot.Id == null ? "has no pivot asset assigned" : null;
+        // Why settings can't use the profile: false if they can.
+        public static bool TryFindProblem(this IPivotProfile pivot, out string problem)
+        {
+            if (pivot.Id.HasValue)
+            {
+                problem = null;
+                return false;
+            }
+
+            problem = "has no pivot asset assigned";
+            return true;
+        }
     }
 }

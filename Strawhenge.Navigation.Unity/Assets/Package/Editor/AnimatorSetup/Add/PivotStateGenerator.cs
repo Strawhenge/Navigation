@@ -14,22 +14,27 @@ namespace Strawhenge.Navigation.Unity.Editor
     {
         const float StateSpacing = 60f;
 
-        // Why the pivot can't be added, or null: the navigation layer must have Locomotion and the Pivot sub-state
-        // machine, and Locomotion must not already enter a pivot on any of the IDs.
-        public static string FindProblem(AnimatorController controller, IReadOnlyCollection<int> ids)
+        // Why the pivot can't be added: false if it can. The navigation layer must have Locomotion and the Pivot
+        // sub-state machine, and Locomotion must not already enter a pivot on any of the IDs.
+        public static bool TryFindProblem(
+            AnimatorController controller,
+            IReadOnlyCollection<int> ids,
+            out string problem)
         {
-            var layout = NavigationAnimatorLayout.Find(controller);
-
-            if (layout.Locomotion == null || layout.Pivot == null)
+            if (!TryGetParts(NavigationAnimatorLayout.Find(controller), out var parts))
             {
-                return $"'{controller.name}' has no navigation layer (Locomotion and a pivot sub-state machine). " +
-                       "Build one with the Navigation Animator Layer tool first.";
+                problem = $"'{controller.name}' has no navigation layer (Locomotion and a pivot sub-state machine). " +
+                          "Build one with the Navigation Animator Layer tool first.";
+                return true;
             }
 
             if (ids.Distinct().Count() < ids.Count)
-                return "Each foot's version needs its own pivot ID.";
+            {
+                problem = "Each foot's version needs its own pivot ID.";
+                return true;
+            }
 
-            foreach (var transition in layout.Locomotion.transitions)
+            foreach (var transition in parts.Locomotion.transitions)
             {
                 if (AnimatorConditions.TryGetId(transition, AnimatorParameters.PivotId, out var id) &&
                     ids.Contains(id))
@@ -37,49 +42,66 @@ namespace Strawhenge.Navigation.Unity.Editor
                     var destination = transition.destinationState != null
                         ? transition.destinationState.name
                         : "another state";
-                    return $"'{layout.Locomotion.name}' already enters '{destination}' on Pivot ID {id}.";
+                    problem = $"'{parts.Locomotion.name}' already enters '{destination}' on Pivot ID {id}.";
+                    return true;
                 }
             }
 
-            return null;
+            problem = null;
+            return false;
         }
 
         // The states added: one, or the right-foot then the left-foot version.
         public static IReadOnlyList<AnimatorState> AddPivot(AnimatorController controller, AddPivotArgs args)
         {
             var ids = args.IsPair ? new[] { args.Id, args.LeftFootPlantedId.Value } : new[] { args.Id };
-            var problem = FindProblem(controller, ids);
-            if (problem != null)
+            if (TryFindProblem(controller, ids, out var problem))
                 throw new System.InvalidOperationException(problem);
 
-            var layout = NavigationAnimatorLayout.Find(controller);
+            // Found: TryFindProblem checked.
+            TryGetParts(NavigationAnimatorLayout.Find(controller), out var parts);
 
             if (!args.IsPair)
-                return new[] { AddState(layout, args.Name, args.Id, mirror: false, args) };
+                return new[] { AddState(parts, args.Name, args.Id, mirror: false, args) };
 
             return new[]
             {
-                AddState(layout, FootVariantNames.RightPlanted(args.Name), args.Id, args.ClipStartsOnLeftFoot, args),
-                AddState(layout, FootVariantNames.LeftPlanted(args.Name), args.LeftFootPlantedId.Value,
+                AddState(parts, FootVariantNames.RightPlanted(args.Name), args.Id, args.ClipStartsOnLeftFoot, args),
+                AddState(parts, FootVariantNames.LeftPlanted(args.Name), args.LeftFootPlantedId.Value,
                     !args.ClipStartsOnLeftFoot, args)
             };
         }
 
-        static AnimatorState AddState(
+        // The parts a pivot goes between: false if either is missing.
+        static bool TryGetParts(
             NavigationAnimatorLayout layout,
+            out (AnimatorState Locomotion, AnimatorStateMachine Pivot) parts)
+        {
+            if (layout.Locomotion.HasSome(out var locomotion) && layout.Pivot.HasSome(out var pivot))
+            {
+                parts = (locomotion, pivot);
+                return true;
+            }
+
+            parts = default;
+            return false;
+        }
+
+        static AnimatorState AddState(
+            (AnimatorState Locomotion, AnimatorStateMachine Pivot) parts,
             string name,
             int id,
             bool mirror,
             AddPivotArgs args)
         {
-            var position = new Vector3(300f, StateSpacing * layout.Pivot.states.Length);
-            var state = layout.Pivot.AddState(layout.Pivot.MakeUniqueStateName(name), position);
+            var position = new Vector3(300f, StateSpacing * parts.Pivot.states.Length);
+            var state = parts.Pivot.AddState(parts.Pivot.MakeUniqueStateName(name), position);
             state.motion = args.Clip;
             state.mirror = mirror;
             state.speed = args.Speed;
             state.tag = GeneratedStateTags.Pivot;
 
-            var enter = layout.Locomotion.AddTransition(state);
+            var enter = parts.Locomotion.AddTransition(state);
             SetTiming(enter, args.TransitionDuration);
             enter.AddCondition(AnimatorConditionMode.If, 0, AnimatorParameters.Pivoting.Name);
             enter.AddCondition(AnimatorConditionMode.Equals, id, AnimatorParameters.PivotId.Name);

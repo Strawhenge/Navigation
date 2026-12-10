@@ -16,7 +16,9 @@ namespace Strawhenge.Navigation.Unity
         [SerializeField] SerializedFloatRange _speedRange;
         [SerializeField] SerializedFloatRange[] _angleRanges;
 
-        public FootVariantId? Id => FootVariantId.From(_pivot, _leftFootPlantedPivot);
+        public FootVariantId? Id => FootVariantId.From(
+            _pivot != null ? _pivot.Id : null,
+            _leftFootPlantedPivot != null ? _leftFootPlantedPivot.Id : null);
 
         public SerializedFloatRange SpeedRange => _speedRange;
 

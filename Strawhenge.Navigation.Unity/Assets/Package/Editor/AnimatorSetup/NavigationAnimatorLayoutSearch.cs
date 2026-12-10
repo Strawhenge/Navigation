@@ -1,3 +1,4 @@
+using FunctionalUtilities;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor.Animations;
@@ -66,14 +67,17 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             return new NavigationAnimatorLayout(
                 layerIndex,
-                locomotion?.Item,
-                strafing?.Item,
-                pivot?.Item,
-                landing?.Item,
-                airborne,
-                jumping,
+                Part(locomotion?.Item),
+                Part(strafing?.Item),
+                Part(pivot?.Item),
+                Part(landing?.Item),
+                Part(airborne),
+                Part(jumping),
                 _problems);
         }
+
+        // Unity's ==, so a missing object isn't a part.
+        static Maybe<T> Part<T>(T found) where T : Object => found != null ? found : Maybe.None<T>();
 
         void Search(int layerIndex, AnimatorStateMachine root, AnimatorStateMachine stateMachine)
         {

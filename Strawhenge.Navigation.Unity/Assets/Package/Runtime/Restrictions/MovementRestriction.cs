@@ -1,3 +1,4 @@
+using FunctionalUtilities;
 using Strawhenge.Navigation.Unity.Destination;
 
 namespace Strawhenge.Navigation.Unity
@@ -11,8 +12,8 @@ namespace Strawhenge.Navigation.Unity
 
         internal MovementRestriction(
             MovementRestrictions restrictions,
-            LocomotionHold hold,
-            DestinationPause pause,
+            Maybe<LocomotionHold> hold,
+            Maybe<DestinationPause> pause,
             bool disables,
             bool appliesRootMotion)
         {
@@ -25,11 +26,11 @@ namespace Strawhenge.Navigation.Unity
 
         public bool IsReleased { get; private set; }
 
-        // Null without Locomotion, or for Disable.
-        internal LocomotionHold Hold { get; }
+        // None without Locomotion, or for Disable.
+        internal Maybe<LocomotionHold> Hold { get; }
 
-        // Null without Destination.
-        internal DestinationPause Pause { get; }
+        // None without Destination.
+        internal Maybe<DestinationPause> Pause { get; }
 
         internal bool Disables { get; }
 

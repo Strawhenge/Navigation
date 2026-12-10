@@ -9,8 +9,17 @@ namespace Strawhenge.Navigation.Unity
 
         public static bool Matches(this IJumpProfile jump, float speed) => jump.SpeedRange.IsInRange(speed);
 
-        // Why settings can't use the profile, or null if they can.
-        public static string FindProblem(this IJumpProfile jump) =>
-            jump.Id == null ? "has no jump asset assigned" : null;
+        // Why settings can't use the profile: false if they can.
+        public static bool TryFindProblem(this IJumpProfile jump, out string problem)
+        {
+            if (jump.Id.HasValue)
+            {
+                problem = null;
+                return false;
+            }
+
+            problem = "has no jump asset assigned";
+            return true;
+        }
     }
 }

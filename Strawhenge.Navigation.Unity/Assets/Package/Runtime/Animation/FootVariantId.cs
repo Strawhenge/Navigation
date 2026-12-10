@@ -23,17 +23,11 @@ namespace Strawhenge.Navigation.Unity
                 ? leftFootPlantedId
                 : Id;
 
-        // A profile's IDs: its asset's, and its left-foot asset's if set. Null without an asset. Not pivot?.Id: '?.'
-        // skips Unity's null check, so a missing asset could count as assigned.
-        internal static FootVariantId? From(PivotScriptableObject pivot, PivotScriptableObject leftFootPlanted) =>
-            pivot != null
-                ? new FootVariantId(pivot.Id, leftFootPlanted != null ? leftFootPlanted.Id : null)
-                : null;
-
-        internal static FootVariantId? From(JumpScriptableObject jump, JumpScriptableObject leftFootPlanted) =>
-            jump != null
-                ? new FootVariantId(jump.Id, leftFootPlanted != null ? leftFootPlanted.Id : null)
-                : null;
+        // A profile's IDs: its asset's, and its left-foot asset's if set. Null without an asset. Profiles read their
+        // assets' IDs with 'asset != null ? asset.Id : null', not asset?.Id: '?.' skips Unity's null check, so a
+        // missing asset could count as assigned.
+        internal static FootVariantId? From(int? id, int? leftFootPlantedId) =>
+            id is int value ? new FootVariantId(value, leftFootPlantedId) : null;
 
         public override string ToString() =>
             LeftFootPlantedId is int leftFootPlantedId

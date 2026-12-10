@@ -3,8 +3,8 @@
 namespace Strawhenge.Navigation.Unity.Destination
 {
     // One stage of moving the agent. Phases know nothing about requests: they never make callbacks or
-    // switch phase themselves. DestinationController passes in the current args and applies the
-    // PhaseStep they return.
+    // switch phase themselves. DestinationController enters them with the current args, if there are any, and
+    // applies the PhaseStep they return. Phases that need the args keep them.
     abstract class Phase
     {
         // False while moving the character by hand (jumps and drops), or while it plays a pivot or landing:
@@ -13,18 +13,22 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         public virtual Vector3 Velocity => Vector3.zero;
 
-        // current is null after a cancel mid-jump or drop.
-        public virtual bool IsStrafing(DestinationArgs current) => current?.Strafe ?? false;
+        // In a phase that can't be interrupted, the facing it keeps, which may outlast its request (see Enter).
+        // DestinationController reads the request's Strafe option for the others.
+        public virtual bool KeptStrafe => false;
 
-        // args is null only when a phase that can't be interrupted hands over to another (a jump's landing)
-        // after its request was cancelled. strafe is the facing to keep: the request's Strafe option, or,
-        // when the previous phase couldn't be interrupted, the one that phase kept.
-        public virtual void Enter(DestinationArgs args, bool strafe)
+        // Entered for the current request. strafe is the facing to keep: the request's Strafe option, or, when the
+        // previous phase couldn't be interrupted, the one that phase kept. Phases that don't need the request
+        // override Enter(strafe) instead.
+        public virtual void Enter(DestinationArgs args, bool strafe) => Enter(strafe);
+
+        // Entered without a request: a phase that can't be interrupted handed over to this one (a jump's landing)
+        // after its request was cancelled.
+        public virtual void Enter(bool strafe)
         {
         }
 
-        // args is null only in a phase that can't be interrupted, after its request was cancelled.
-        public abstract PhaseStep Update(DestinationArgs args, float deltaTime);
+        public abstract PhaseStep Update(float deltaTime);
 
         // Leaving for any reason: the next phase, an ended request or a redirect.
         public virtual void Exit()

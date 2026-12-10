@@ -1,3 +1,4 @@
+using FunctionalUtilities;
 using System;
 using System.Collections.Generic;
 using Strawhenge.Navigation.Unity.Destination;
@@ -23,9 +24,9 @@ namespace Strawhenge.Navigation.Unity
     // nothing.
     public sealed class MovementRestrictions
     {
-        readonly LocomotionController _locomotion;
-        readonly DestinationController _destination;
-        readonly Animator _animator;
+        readonly Maybe<LocomotionController> _locomotion;
+        readonly Maybe<DestinationController> _destination;
+        readonly Maybe<Animator> _animator;
         readonly ILogger _logger;
         readonly HashSet<MovementRestriction> _held = new();
 
@@ -35,9 +36,9 @@ namespace Strawhenge.Navigation.Unity
         bool _warnedNoAnimator;
 
         internal MovementRestrictions(
-            LocomotionController locomotion,
-            DestinationController destination,
-            Animator animator,
+            Maybe<LocomotionController> locomotion,
+            Maybe<DestinationController> destination,
+            Maybe<Animator> animator,
             ILogger logger)
         {
             _locomotion = locomotion;
@@ -63,8 +64,8 @@ namespace Strawhenge.Navigation.Unity
 
             var restriction = new MovementRestriction(
                 this,
-                hold: null,
-                pause: _destination?.Pause(),
+                hold: Maybe.None<LocomotionHold>(),
+                pause: _destination.Map(destination => destination.Pause()),
                 disables: true,
                 appliesRootMotion: false);
 
@@ -78,8 +79,8 @@ namespace Strawhenge.Navigation.Unity
         {
             var restriction = new MovementRestriction(
                 this,
-                hold: _locomotion?.Hold(useGravity),
-                pause: _destination?.Pause(),
+                hold: _locomotion.Map(locomotion => locomotion.Hold(useGravity)),
+                pause: _destination.Map(destination => destination.Pause()),
                 disables: false,
                 appliesRootMotion: applyRootMotion);
 
@@ -119,8 +120,11 @@ namespace Strawhenge.Navigation.Unity
                     TurnRootMotionOff();
             }
 
-            restriction.Hold?.Release();
-            restriction.Pause?.Release();
+            if (restriction.Hold.HasSome(out var hold))
+                hold.Release();
+
+            if (restriction.Pause.HasSome(out var pause))
+                pause.Release();
 
             if (!restriction.Disables)
                 return;
@@ -133,16 +137,17 @@ namespace Strawhenge.Navigation.Unity
 
         void TurnRootMotionOn()
         {
-            if (_animator == null)
+            // Unity's == too: the Animator may have been destroyed since.
+            if (!_animator.HasSome(out var animator) || animator == null)
             {
                 WarnNoAnimator();
                 return;
             }
 
-            if (_animator.applyRootMotion)
+            if (animator.applyRootMotion)
                 return;
 
-            _animator.applyRootMotion = true;
+            animator.applyRootMotion = true;
             _turnedRootMotionOn = true;
         }
 
@@ -153,8 +158,8 @@ namespace Strawhenge.Navigation.Unity
 
             _turnedRootMotionOn = false;
 
-            if (_animator != null)
-                _animator.applyRootMotion = false;
+            if (_animator.HasSome(out var animator) && animator != null)
+                animator.applyRootMotion = false;
         }
 
         void WarnNoAnimator()

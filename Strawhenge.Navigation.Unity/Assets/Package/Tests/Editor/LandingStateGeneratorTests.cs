@@ -44,7 +44,9 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         {
             var state = LandingStateGenerator.AddLanding(_controller, Args(id: 2));
 
-            Assert.IsTrue(_layout.Landing.states.Any(x => x.state == state), "Not in the landing sub-state machine.");
+            Assert.IsTrue(
+                FoundPart.Of(_layout.Landing).states.Any(x => x.state == state),
+                "Not in the landing sub-state machine.");
             Assert.AreSame(_clip, state.motion);
             Assert.AreEqual(GeneratedStateTags.Landing, state.tag);
         }
@@ -110,7 +112,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         {
             LandingStateGenerator.AddLanding(_controller, Args(id: 2));
 
-            Assert.IsNotNull(LandingStateGenerator.FindProblem(_controller, 2));
+            Assert.IsTrue(LandingStateGenerator.TryFindProblem(_controller, 2, out _));
             Assert.Throws<InvalidOperationException>(() => LandingStateGenerator.AddLanding(_controller, Args(id: 2)));
         }
 
@@ -120,13 +122,13 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             var empty = Track(new AnimatorController { name = "Empty" });
             empty.AddLayer("Base Layer");
 
-            Assert.IsNotNull(LandingStateGenerator.FindProblem(empty, 2));
+            Assert.IsTrue(LandingStateGenerator.TryFindProblem(empty, 2, out _));
         }
 
         [Test]
         public void Finds_no_problem_with_a_free_id()
         {
-            Assert.IsNull(LandingStateGenerator.FindProblem(_controller, 2));
+            Assert.IsFalse(LandingStateGenerator.TryFindProblem(_controller, 2, out _));
         }
 
         AddLandingArgs Args(int id) => new() { Name = "Landing", Clip = _clip, Id = id };

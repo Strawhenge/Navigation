@@ -88,31 +88,31 @@ namespace Strawhenge.Navigation.Unity.Tests
         [Test]
         public void Complete_jump_has_no_problem()
         {
-            Assert.IsNull(new FakeJumpProfile(1, Running).FindProblem());
+            Assert.IsFalse(new FakeJumpProfile(1, Running).TryFindProblem(out _));
         }
 
         [Test]
         public void Jump_without_a_jump_asset_has_a_problem()
         {
-            Assert.IsNotNull(new FakeJumpProfile(null, Running).FindProblem());
+            Assert.IsTrue(new FakeJumpProfile(null, Running).TryFindProblem(out _));
         }
 
         [Test]
         public void Complete_strafe_jump_has_no_problem()
         {
-            Assert.IsNull(new FakeStrafeJumpProfile(1, Running, Left).FindProblem());
+            Assert.IsFalse(new FakeStrafeJumpProfile(1, Running, Left).TryFindProblem(out _));
         }
 
         [Test]
         public void Strafe_jump_without_a_jump_asset_has_a_problem()
         {
-            Assert.IsNotNull(new FakeStrafeJumpProfile(null, Running, Left).FindProblem());
+            Assert.IsTrue(new FakeStrafeJumpProfile(null, Running, Left).TryFindProblem(out _));
         }
 
         [Test]
         public void Strafe_jump_with_no_direction_ranges_has_a_problem()
         {
-            Assert.IsNotNull(new FakeStrafeJumpProfile(1, Running).FindProblem());
+            Assert.IsTrue(new FakeStrafeJumpProfile(1, Running).TryFindProblem(out _));
         }
     }
 }

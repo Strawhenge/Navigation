@@ -1,3 +1,4 @@
+using FunctionalUtilities;
 using Strawhenge.Common.Unity;
 using System.Collections.Generic;
 using UnityEngine;
@@ -22,8 +23,9 @@ namespace Strawhenge.Navigation.Unity
         readonly Dictionary<RuntimeAnimatorController, IAnimationClipsSettings> _settings = new();
         ILogger _warningLogger;
 
-        // The one in use, or null.
-        public static AnimationClipsSettingsResolverScript Current { get; private set; }
+        // The one in use, if any.
+        public static Maybe<AnimationClipsSettingsResolverScript> Current { get; private set; } =
+            Maybe.None<AnimationClipsSettingsResolverScript>();
 
         ILogger WarningLogger => _warningLogger ??= _loggerOverride ?? (_logger != null
             ? _logger.Logger
@@ -33,10 +35,10 @@ namespace Strawhenge.Navigation.Unity
 
         void OnEnable()
         {
-            if (Current != null)
+            if (Current.HasSome(out var current))
             {
                 WarningLogger.LogWarning(
-                    $"Another {nameof(AnimationClipsSettingsResolverScript)} is already in use ('{Current.name}') - " +
+                    $"Another {nameof(AnimationClipsSettingsResolverScript)} is already in use ('{current.name}') - " +
                     "this one is ignored.");
                 return;
             }
@@ -46,8 +48,8 @@ namespace Strawhenge.Navigation.Unity
 
         void OnDisable()
         {
-            if (Current == this)
-                Current = null;
+            if (Current.HasSome(out var current) && current == this)
+                Current = Maybe.None<AnimationClipsSettingsResolverScript>();
         }
 
         // Takes effect when an Animator is next given the controller, so register it first. Replaces any settings
@@ -125,6 +127,6 @@ namespace Strawhenge.Navigation.Unity
 
         // Statics outlive play mode when Enter Play Mode Options turns domain reload off.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetCurrent() => Current = null;
+        static void ResetCurrent() => Current = Maybe.None<AnimationClipsSettingsResolverScript>();
     }
 }

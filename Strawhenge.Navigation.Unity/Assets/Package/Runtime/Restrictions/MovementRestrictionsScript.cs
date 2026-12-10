@@ -1,3 +1,4 @@
+using FunctionalUtilities;
 using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
@@ -69,9 +70,9 @@ namespace Strawhenge.Navigation.Unity
                 _animator = GetComponentInParent<Animator>();
 
             return new MovementRestrictions(
-                _locomotion != null ? _locomotion.LocomotionController : null,
-                _destination != null ? _destination.DestinationController : null,
-                _animator,
+                _locomotion != null ? _locomotion.LocomotionController : Maybe.None<LocomotionController>(),
+                _destination != null ? _destination.DestinationController : Maybe.None<DestinationController>(),
+                _animator != null ? _animator : Maybe.None<Animator>(),
                 Logger);
         }
     }

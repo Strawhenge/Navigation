@@ -4,8 +4,8 @@ using ILogger = Strawhenge.Common.Logging.ILogger;
 
 namespace Strawhenge.Navigation.Unity.Destination
 {
-    // Owns the current request and makes every callback. Phases only move the agent: each update they
-    // get the current args and return what should happen next (PhaseStep).
+    // Owns the current request and makes every callback. Phases only move the agent: they're entered with the
+    // current args, if there are any, and each update return what should happen next (PhaseStep).
     public class DestinationController
     {
         readonly Agent _agent;
@@ -33,15 +33,14 @@ namespace Strawhenge.Navigation.Unity.Destination
         // How many DestinationPause handles are held. While any is, a trip is paused (see Pause).
         int _pauseCount;
 
-        // Without settings (e.g. in tests), DefaultDestinationSettings is used.
         internal DestinationController(
             Agent agent,
             ILogger logger,
-            IDestinationSettings settings = null)
+            IDestinationSettings settings)
         {
             _agent = agent;
 
-            settings = new CachedDestinationSettings(settings ?? DefaultDestinationSettings.Instance, logger);
+            settings = new CachedDestinationSettings(settings, logger);
 
             var targets = new TargetResolver(agent, settings);
 
@@ -97,8 +96,8 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         // A point to face (FacingScript sets it on both controllers), read every update. A strafe trip turns to
         // face it while moving, at the agent's angular speed; jumps, drops, pivots and landings keep their facing,
-        // and a trip that isn't strafing follows its path. Null for none.
-        public FacingTarget FacingTarget { get; set; }
+        // and a trip that isn't strafing follows its path. FacingTarget.None for none.
+        public FacingTarget FacingTarget { get; set; } = FacingTarget.None;
 
         // Stays true until a jump or drop in progress lands, even if its request has already ended.
         public bool IsActive => _phase != null;
@@ -113,7 +112,8 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         // The current request's Strafe option (a jump or drop keeps the one it started with). Not
         // NavMeshAgent.updateRotation, which jumps and drops also turn off while they move the character.
-        public bool IsStrafing => _phase?.IsStrafing(_current) ?? false;
+        // A phase that can be interrupted always has a request.
+        public bool IsStrafing => _phase != null && (_phase.CanInterrupt ? _current.Strafe : _phase.KeptStrafe);
 
         // True if there is a complete path from the agent's current position, using the area mask of
         // the given mode. Has no side effects on the agent. Only the exact location counts: unlike an
@@ -247,14 +247,14 @@ namespace Strawhenge.Navigation.Unity.Destination
                 return;
             }
 
-            Apply(_phase.Update(_current, deltaTime));
+            Apply(_phase.Update(deltaTime));
             TurnTowardsFacingTarget(deltaTime);
         }
 
         // The agent doesn't turn the character on a strafe trip (updateRotation is off), so this does.
         void TurnTowardsFacingTarget(float deltaTime)
         {
-            if (FacingTarget == null || _phase != _moving || _current == null || !_current.Strafe)
+            if (_phase != _moving || _current == null || !_current.Strafe)
                 return;
 
             var transform = _agent.NavMeshAgent.transform;
@@ -331,9 +331,9 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         void Apply(PhaseStep step)
         {
-            if (step.IsFinish)
+            if (step.Result.HasSome(out var result))
             {
-                Finish(step.Result);
+                Finish(result);
                 return;
             }
 
@@ -375,14 +375,18 @@ namespace Strawhenge.Navigation.Unity.Destination
             // A run of phases that can't be interrupted keeps the facing the first one started with, even if
             // the request changed or was cancelled meanwhile.
             var strafe = _phase != null && !_phase.CanInterrupt && !next.CanInterrupt
-                ? _phase.IsStrafing(_current)
+                ? _phase.KeptStrafe
                 : _current.Strafe;
 
             var wasPaused = IsPaused;
 
             _phase?.Exit();
             _phase = next;
-            _phase.Enter(_current, strafe);
+
+            if (_current != null)
+                _phase.Enter(_current, strafe);
+            else
+                _phase.Enter(strafe);
 
             if (wasPaused != IsPaused)
                 PausedChanged?.Invoke();

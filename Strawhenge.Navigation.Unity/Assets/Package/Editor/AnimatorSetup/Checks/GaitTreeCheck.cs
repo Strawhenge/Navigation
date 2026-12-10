@@ -29,11 +29,11 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         public static void Run(AnimatorCheckContext context)
         {
-            if (context.Layout.Locomotion != null)
-                CheckLocomotion(context, context.Layout.Locomotion);
+            if (context.Layout.Locomotion.HasSome(out var locomotion))
+                CheckLocomotion(context, locomotion);
 
-            if (context.Layout.Strafing != null)
-                CheckStrafing(context, context.Layout.Strafing);
+            if (context.Layout.Strafing.HasSome(out var strafing))
+                CheckStrafing(context, strafing);
         }
 
         static void CheckLocomotion(AnimatorCheckContext context, AnimatorState state)

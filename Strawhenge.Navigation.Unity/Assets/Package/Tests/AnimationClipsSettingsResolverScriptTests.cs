@@ -33,18 +33,21 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             var resolver = CreateResolver(new FakeLogger());
 
-            Assert.AreSame(resolver, AnimationClipsSettingsResolverScript.Current);
+            Assert.IsTrue(AnimationClipsSettingsResolverScript.Current.HasSome(out var current));
+            Assert.AreSame(resolver, current);
         }
 
         [Test]
         public void Disabled_it_is_no_longer_in_use()
         {
             var resolver = CreateResolver(new FakeLogger());
-            Assert.AreSame(resolver, AnimationClipsSettingsResolverScript.Current, "Setup failed: not in use.");
+            Assert.IsTrue(
+                AnimationClipsSettingsResolverScript.Current.HasSome(out var current) && current == resolver,
+                "Setup failed: not in use.");
 
             resolver.enabled = false;
 
-            Assert.IsNull(AnimationClipsSettingsResolverScript.Current);
+            Assert.IsFalse(AnimationClipsSettingsResolverScript.Current.HasSome());
         }
 
         [Test]
@@ -55,7 +58,8 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             CreateResolver(logger);
 
-            Assert.AreSame(first, AnimationClipsSettingsResolverScript.Current);
+            Assert.IsTrue(AnimationClipsSettingsResolverScript.Current.HasSome(out var current));
+            Assert.AreSame(first, current);
             Assert.AreEqual(1, logger.Warnings.Count);
         }
 

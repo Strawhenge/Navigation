@@ -14,11 +14,11 @@ namespace Strawhenge.Navigation.Unity.Editor
         {
             var layout = context.Layout;
 
-            if (layout.Pivot != null)
-                CheckStopTransitions(context, layout.Pivot, AnimatorParameters.Pivoting, "pivot");
+            if (layout.Pivot.HasSome(out var pivot))
+                CheckStopTransitions(context, pivot, AnimatorParameters.Pivoting, "pivot");
 
-            if (layout.Landing != null)
-                CheckStopTransitions(context, layout.Landing, AnimatorParameters.Landing, "landing");
+            if (layout.Landing.HasSome(out var landing))
+                CheckStopTransitions(context, landing, AnimatorParameters.Landing, "landing");
 
             CheckAnyStateTransitions(context);
 
@@ -63,7 +63,7 @@ namespace Strawhenge.Navigation.Unity.Editor
                     walked.Transition is not AnimatorStateTransition transition)
                     continue;
 
-                if (layout.Pivot != null && Enters(transition, layout.Pivot))
+                if (layout.Pivot.HasSome(out var pivot) && Enters(transition, pivot))
                 {
                     context.Error(
                         CheckFindingKind.PivotFromAnyState,
@@ -72,7 +72,8 @@ namespace Strawhenge.Navigation.Unity.Editor
                         walked.Context);
                 }
 
-                if (layout.Landing != null && Enters(transition, layout.Landing) && transition.canTransitionToSelf)
+                if (layout.Landing.HasSome(out var landing) && Enters(transition, landing) &&
+                    transition.canTransitionToSelf)
                 {
                     context.Error(
                         CheckFindingKind.LandingCanTransitionToSelf,

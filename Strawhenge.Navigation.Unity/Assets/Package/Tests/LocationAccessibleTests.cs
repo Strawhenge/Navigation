@@ -185,7 +185,7 @@ namespace Strawhenge.Navigation.Unity.Tests
                 modes ?? new FixedNavMeshAgentModes(NavMesh.AllAreas),
                 new AgentPriorityManager());
             _logger = new FakeLogger();
-            _controller = new DestinationController(agent, _logger);
+            _controller = new DestinationController(agent, _logger, new FakeDestinationSettings());
         }
     }
 }

@@ -13,6 +13,9 @@ namespace Strawhenge.Navigation.Unity.Destination
         readonly TargetResolver _targets;
         readonly Pivoting _pivoting;
 
+        // The request it was entered for, or redirected to.
+        DestinationArgs _args;
+
         public Moving(Agent agent, TargetResolver targets, Pivoting pivoting)
         {
             _agent = agent;
@@ -30,6 +33,8 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         public override void Enter(DestinationArgs args, bool strafe)
         {
+            _args = args;
+
             if (!IsAgentUnavailable())
                 _agent.NavMeshAgent.isStopped = false;
         }
@@ -42,6 +47,8 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         public override PhaseStep Redirect(DestinationArgs args)
         {
+            _args = args;
+
             // Paused (DestinationScript disabled): the agent is disabled and can't be steered.
             // OnAgentReactivated starts this request through Preparing when it's enabled again.
             if (IsAgentUnavailable())
@@ -70,8 +77,10 @@ namespace Strawhenge.Navigation.Unity.Destination
         // calculates the path again.
         public override PhaseStep OnAgentReactivated() => PhaseStep.To(PhaseId.Preparing);
 
-        public override PhaseStep Update(DestinationArgs args, float deltaTime)
+        public override PhaseStep Update(float deltaTime)
         {
+            var args = _args;
+
             // Disabled or off the NavMesh by something else: start again from where the character is (Preparing
             // ends the trip as Inaccessible off the NavMesh).
             if (IsAgentUnavailable())

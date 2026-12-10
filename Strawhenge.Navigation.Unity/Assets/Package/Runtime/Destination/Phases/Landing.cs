@@ -37,7 +37,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         public override bool CanInterrupt => false;
 
         // Keeps the facing of the jump or drop it follows.
-        public override bool IsStrafing(DestinationArgs current) => _strafe;
+        public override bool KeptStrafe => _strafe;
 
         // Called by Jumping or Falling as they land. True if a landing matches, and they should hand over
         // to this phase; next is where to go once it's done.
@@ -56,8 +56,8 @@ namespace Strawhenge.Navigation.Unity.Destination
             return false;
         }
 
-        // args isn't used: it's null if the request was cancelled mid-jump or drop.
-        public override void Enter(DestinationArgs args, bool strafe)
+        // The request isn't needed: it may have been cancelled mid-jump or drop.
+        public override void Enter(bool strafe)
         {
             _strafe = strafe;
             _waitTime = 0f;
@@ -76,7 +76,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             LandingRequested?.Invoke(_landingId);
         }
 
-        public override PhaseStep Update(DestinationArgs args, float deltaTime)
+        public override PhaseStep Update(float deltaTime)
         {
             _agentUnavailable |= IsAgentUnavailable();
 

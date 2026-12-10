@@ -43,12 +43,14 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             var state = PivotStateGenerator.AddPivot(_controller, Args(id: 3)).Single();
 
             var layout = NavigationAnimatorLayout.Find(_controller);
-            Assert.IsTrue(layout.Pivot.states.Any(x => x.state == state), "Not in the pivot sub-state machine.");
+            Assert.IsTrue(
+                FoundPart.Of(layout.Pivot).states.Any(x => x.state == state),
+                "Not in the pivot sub-state machine.");
             Assert.AreSame(_clip, state.motion);
             Assert.AreEqual(GeneratedStateTags.Pivot, state.tag);
             Assert.IsFalse(state.mirror);
 
-            var enter = layout.Locomotion.transitions.Single(x => x.destinationState == state);
+            var enter = FoundPart.Of(layout.Locomotion).transitions.Single(x => x.destinationState == state);
             Assert.IsTrue(AnimatorConditions.Has(enter, AnimatorParameters.Pivoting, AnimatorConditionMode.If));
             Assert.IsTrue(AnimatorConditions.TryGetId(enter, AnimatorParameters.PivotId, out var id));
             Assert.AreEqual(3, id);
@@ -133,7 +135,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
 
             Assert.AreEqual(1.5f, state.speed);
             Assert.IsTrue(state.transitions.All(x => Mathf.Approximately(x.duration, 0.2f)));
-            var enter = NavigationAnimatorLayout.Find(_controller).Locomotion.transitions
+            var enter = FoundPart.Of(NavigationAnimatorLayout.Find(_controller).Locomotion).transitions
                 .Single(x => x.destinationState == state);
             Assert.AreEqual(0.2f, enter.duration, 0.0001f);
         }
@@ -159,7 +161,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         {
             PivotStateGenerator.AddPivot(_controller, Args(id: 3));
 
-            Assert.IsNotNull(PivotStateGenerator.FindProblem(_controller, new[] { 3 }));
+            Assert.IsTrue(PivotStateGenerator.TryFindProblem(_controller, new[] { 3 }, out _));
             Assert.Throws<InvalidOperationException>(() => PivotStateGenerator.AddPivot(_controller, Args(id: 3)));
         }
 
@@ -178,21 +180,21 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             var empty = Track(new AnimatorController { name = "Empty" });
             empty.AddLayer("Base Layer");
 
-            Assert.IsNotNull(PivotStateGenerator.FindProblem(empty, new[] { 3 }));
+            Assert.IsTrue(PivotStateGenerator.TryFindProblem(empty, new[] { 3 }, out _));
             Assert.Throws<InvalidOperationException>(() => PivotStateGenerator.AddPivot(empty, Args(id: 3)));
         }
 
         [Test]
         public void Finds_no_problem_with_a_free_id()
         {
-            Assert.IsNull(PivotStateGenerator.FindProblem(_controller, new[] { 3, 4 }));
+            Assert.IsFalse(PivotStateGenerator.TryFindProblem(_controller, new[] { 3, 4 }, out _));
         }
 
         AddPivotArgs Args(int id) => new() { Name = "Turn", Clip = _clip, Id = id };
 
         int EnteredOn(AnimatorState state)
         {
-            var enter = NavigationAnimatorLayout.Find(_controller).Locomotion.transitions
+            var enter = FoundPart.Of(NavigationAnimatorLayout.Find(_controller).Locomotion).transitions
                 .Single(x => x.destinationState == state);
             Assert.IsTrue(AnimatorConditions.TryGetId(enter, AnimatorParameters.PivotId, out var id));
             return id;

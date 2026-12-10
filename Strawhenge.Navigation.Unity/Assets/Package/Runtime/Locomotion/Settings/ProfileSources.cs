@@ -31,12 +31,12 @@ namespace Strawhenge.Navigation.Unity
             return profiles.ToArray();
         }
 
-        // Keeps the profiles that can be used, in order. Null entries are skipped. Profiles findProblem
-        // returns a problem for (e.g. no pivot / landing / jump asset) are skipped with a warning (once per
+        // Keeps the profiles that can be used, in order. Null entries are skipped. Profiles tryFindProblem
+        // finds a problem with (e.g. no pivot / landing / jump asset) are skipped with a warning (once per
         // rebuild, as the settings caches keep the result), so they never match.
         public static T[] Filter<T>(
             IReadOnlyList<T> profiles,
-            Func<T, string> findProblem,
+            ProfileProblemFinder<T> tryFindProblem,
             string listName,
             ILogger logger)
             where T : class
@@ -52,8 +52,7 @@ namespace Strawhenge.Navigation.Unity
                 if (profile == null)
                     continue;
 
-                var problem = findProblem(profile);
-                if (problem != null)
+                if (tryFindProblem(profile, out var problem))
                 {
                     var name = profile is Object asset ? $"'{asset.name}'" : $"{listName}[{i}]";
                     logger.LogWarning($"Profile {name} {problem} - ignoring it.");

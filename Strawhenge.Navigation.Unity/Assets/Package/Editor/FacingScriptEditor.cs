@@ -66,7 +66,7 @@ namespace Strawhenge.Navigation.Unity.Editor
         {
             var current = _target.Current;
 
-            if (current == null)
+            if (ReferenceEquals(current, FacingTarget.None))
                 return "Not facing anything.";
 
             return current.TryGetPosition(out var position)

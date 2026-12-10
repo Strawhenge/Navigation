@@ -53,8 +53,7 @@ namespace Strawhenge.Navigation.Unity.Editor
         {
             if (Application.isPlaying)
             {
-                var settings = ((MovementAnimationSyncScript)target).ClipsSettings;
-                if (settings == null)
+                if (!((MovementAnimationSyncScript)target).ClipsSettings.HasSome(out var settings))
                     return;
 
                 EditorGUILayout.Space();
@@ -98,8 +97,9 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         RuntimeAnimatorController CurrentController()
         {
-            var animator = ((MovementAnimationSyncScript)target).ConfiguredAnimator;
-            return animator != null ? animator.runtimeAnimatorController : null;
+            return ((MovementAnimationSyncScript)target).ConfiguredAnimator.HasSome(out var animator)
+                ? animator.runtimeAnimatorController
+                : null;
         }
 
         void Check()

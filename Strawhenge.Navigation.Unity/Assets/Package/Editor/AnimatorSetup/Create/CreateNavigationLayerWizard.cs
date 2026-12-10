@@ -182,7 +182,7 @@ namespace Strawhenge.Navigation.Unity.Editor
                 .ToArray();
 
             var layout = NavigationAnimatorLayout.Find(_animatorController);
-            _layerChoice = layout.Locomotion != null ? layout.LayerIndex : 0;
+            _layerChoice = layout.Locomotion.HasSome() ? layout.LayerIndex : 0;
             _replaceContents = false;
         }
 
@@ -250,7 +250,7 @@ namespace Strawhenge.Navigation.Unity.Editor
             }
 
             var layout = NavigationAnimatorLayout.Find(_animatorController);
-            if (layout.Locomotion != null && (AddsNewLayer || layout.LayerIndex != _layerChoice))
+            if (layout.Locomotion.HasSome() && (AddsNewLayer || layout.LayerIndex != _layerChoice))
             {
                 _warnings.Add(
                     $"Layer '{layers[layout.LayerIndex].name}' already has the navigation parts, so the controller " +

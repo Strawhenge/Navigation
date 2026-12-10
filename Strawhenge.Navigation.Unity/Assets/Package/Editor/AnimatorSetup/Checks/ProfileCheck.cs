@@ -1,3 +1,4 @@
+using FunctionalUtilities;
 using Strawhenge.Common.Unity;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,15 +23,27 @@ namespace Strawhenge.Navigation.Unity.Editor
             var strafeJumps = sets.SelectMany(x => x.StrafeJumps).ToArray();
             var landings = sets.SelectMany(x => x.Landings).ToArray();
 
-            var pivotIds = IdsEnteredFrom(context, layout.Locomotion, AnimatorParameters.PivotId);
-            var jumpIds = IdsEnteredFrom(context, layout.Locomotion, AnimatorParameters.JumpId);
-            var strafeJumpIds = IdsEnteredFrom(context, layout.Strafing, AnimatorParameters.JumpId);
-            var landingIds = IdsEnteredFrom(context, null, AnimatorParameters.LandingId);
+            // Pivots and jumps are entered from Locomotion, strafe jumps from Strafing. Without the state, the layout
+            // check reports it, and nothing can be checked against it.
+            if (layout.Locomotion.HasSome(out var locomotion))
+            {
+                var pivotIds = IdsEnteredFrom(context, locomotion, AnimatorParameters.PivotId);
+                var jumpIds = IdsEnteredFrom(context, locomotion, AnimatorParameters.JumpId);
 
-            CheckEntered(context, pivots, pivotIds, "pivot", layout.Locomotion);
-            CheckEntered(context, jumps, jumpIds, "jump", layout.Locomotion);
-            CheckEntered(context, strafeJumps, strafeJumpIds, "strafe jump", layout.Strafing);
-            CheckEntered(context, landings, landingIds, "landing", null);
+                CheckEntered(context, pivots, pivotIds, "pivot", locomotion);
+                CheckEntered(context, jumps, jumpIds, "jump", locomotion);
+            }
+
+            if (layout.Strafing.HasSome(out var strafing))
+            {
+                var strafeJumpIds = IdsEnteredFrom(context, strafing, AnimatorParameters.JumpId);
+                CheckEntered(context, strafeJumps, strafeJumpIds, "strafe jump", strafing);
+            }
+
+            // Landings come from several states (falling, the jump states), so from anywhere.
+            var anywhere = Maybe.None<AnimatorState>();
+            var landingIds = IdsEnteredFrom(context, anywhere, AnimatorParameters.LandingId);
+            CheckEntered(context, landings, landingIds, "landing", anywhere);
 
             CheckPairing(context, pivots, "pivot");
             CheckPairing(context, jumps.Concat(strafeJumps).ToArray(), "jump");
@@ -40,17 +53,18 @@ namespace Strawhenge.Navigation.Unity.Editor
                 "Left Foot Planted Jump");
         }
 
-        // The IDs transitions from the state are for; from anywhere when it's null.
+        // The IDs transitions from the state are for; from anywhere without one.
         static HashSet<int> IdsEnteredFrom(
             AnimatorCheckContext context,
-            AnimatorState source,
+            Maybe<AnimatorState> source,
             AnimatorParameter idParameter)
         {
             var ids = new HashSet<int>();
+            var hasSource = source.HasSome(out var sourceState);
 
             foreach (var walked in context.Transitions)
             {
-                if ((source == null || walked.SourceState == source) &&
+                if ((!hasSource || walked.SourceState == sourceState) &&
                     AnimatorConditions.TryGetId(walked.Transition, idParameter, out var id))
                     ids.Add(id);
             }
@@ -63,9 +77,10 @@ namespace Strawhenge.Navigation.Unity.Editor
             IEnumerable<ProfileId> profiles,
             HashSet<int> enteredIds,
             string kind,
-            AnimatorState source)
+            Maybe<AnimatorState> source)
         {
-            var from = source != null ? $" from '{source.name}'" : string.Empty;
+            var hasSource = source.HasSome(out var sourceState);
+            var from = hasSource ? $" from '{sourceState.name}'" : string.Empty;
             var reported = new HashSet<int>();
 
             foreach (var profile in profiles)
@@ -79,7 +94,7 @@ namespace Strawhenge.Navigation.Unity.Editor
                         CheckFindingKind.ProfileIdWithoutTransition,
                         $"{profile.Source} plays {kind} ID {id}, but no transition{from} is for it, so it's " +
                         "skipped after the start timeout.",
-                        source != null ? (UnityEngine.Object)source : context.Controller);
+                        hasSource ? (UnityEngine.Object)sourceState : context.Controller);
                 }
             }
         }

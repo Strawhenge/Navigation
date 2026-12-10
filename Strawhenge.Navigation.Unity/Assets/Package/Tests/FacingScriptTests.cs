@@ -36,7 +36,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             facing.Set(new Vector3(10f, 0f, 0f));
 
-            Assert.IsNotNull(facing.Current);
+            Assert.AreNotSame(FacingTarget.None, facing.Current);
             Assert.AreSame(facing.Current, locomotion.LocomotionController.FacingTarget);
         }
 
@@ -49,7 +49,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             facing.Set(() => new Vector3(10f, 0f, 0f));
 
-            Assert.IsNotNull(facing.Current);
+            Assert.AreNotSame(FacingTarget.None, facing.Current);
             Assert.AreSame(facing.Current, destination.DestinationController.FacingTarget);
         }
 
@@ -60,12 +60,15 @@ namespace Strawhenge.Navigation.Unity.Tests
             var facing = locomotion.gameObject.AddComponent<FacingScript>();
             yield return null;
             facing.Set(new Vector3(10f, 0f, 0f));
-            Assert.IsNotNull(locomotion.LocomotionController.FacingTarget, "Setup failed: no target was set.");
+            Assert.AreNotSame(
+                FacingTarget.None,
+                locomotion.LocomotionController.FacingTarget,
+                "Setup failed: no target was set.");
 
             facing.Clear();
 
-            Assert.IsNull(facing.Current);
-            Assert.IsNull(locomotion.LocomotionController.FacingTarget);
+            Assert.AreSame(FacingTarget.None, facing.Current);
+            Assert.AreSame(FacingTarget.None, locomotion.LocomotionController.FacingTarget);
         }
 
         [UnityTest]
@@ -81,7 +84,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             facing.Set((Transform)null);
 
             Assert.AreEqual(1, logger.Errors.Count, "An error should be logged.");
-            Assert.IsNull(locomotion.LocomotionController.FacingTarget);
+            Assert.AreSame(FacingTarget.None, locomotion.LocomotionController.FacingTarget);
         }
 
         [UnityTest]
@@ -97,7 +100,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             facing.Set((System.Func<Vector3?>)null);
 
             Assert.AreEqual(1, logger.Errors.Count, "An error should be logged.");
-            Assert.IsNull(locomotion.LocomotionController.FacingTarget);
+            Assert.AreSame(FacingTarget.None, locomotion.LocomotionController.FacingTarget);
         }
 
         // Baseline for the two tests above: setting a target logs nothing.
@@ -126,7 +129,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             facing.Set(new Vector3(10f, 0f, 0f));
 
-            Assert.IsNotNull(facing.Current);
+            Assert.AreNotSame(FacingTarget.None, facing.Current);
         }
     }
 }

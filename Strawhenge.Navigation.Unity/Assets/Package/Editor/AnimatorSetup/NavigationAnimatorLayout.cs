@@ -1,3 +1,4 @@
+using FunctionalUtilities;
 using System.Collections.Generic;
 using UnityEditor.Animations;
 
@@ -8,18 +9,18 @@ namespace Strawhenge.Navigation.Unity.Editor
     // - Locomotion and Strafing: the states with a CycleSyncStateMachineBehaviour for each;
     // - Pivot and Landing: the sub-state machines with a PivotStateMachineBehaviour / LandingStateMachineBehaviour;
     // - Airborne: the state Locomotion goes to on 'Jumping', and Jumping, the sub-state machine it's in.
-    // A part that's missing is null, and every part that's missing, duplicated or misplaced is in Problems. With
+    // A part that's missing is None, and every part that's missing, duplicated or misplaced is in Problems. With
     // duplicates, the first found is used.
     sealed class NavigationAnimatorLayout
     {
         public NavigationAnimatorLayout(
             int layerIndex,
-            AnimatorState locomotion,
-            AnimatorState strafing,
-            AnimatorStateMachine pivot,
-            AnimatorStateMachine landing,
-            AnimatorState airborne,
-            AnimatorStateMachine jumping,
+            Maybe<AnimatorState> locomotion,
+            Maybe<AnimatorState> strafing,
+            Maybe<AnimatorStateMachine> pivot,
+            Maybe<AnimatorStateMachine> landing,
+            Maybe<AnimatorState> airborne,
+            Maybe<AnimatorStateMachine> jumping,
             IReadOnlyList<AnimatorLayoutProblem> problems)
         {
             LayerIndex = layerIndex;
@@ -35,18 +36,18 @@ namespace Strawhenge.Navigation.Unity.Editor
         // The layer the parts are on: Locomotion's (or, without it, the first part found's).
         public int LayerIndex { get; }
 
-        public AnimatorState Locomotion { get; }
+        public Maybe<AnimatorState> Locomotion { get; }
 
-        public AnimatorState Strafing { get; }
+        public Maybe<AnimatorState> Strafing { get; }
 
-        public AnimatorStateMachine Pivot { get; }
+        public Maybe<AnimatorStateMachine> Pivot { get; }
 
-        public AnimatorStateMachine Landing { get; }
+        public Maybe<AnimatorStateMachine> Landing { get; }
 
-        public AnimatorState Airborne { get; }
+        public Maybe<AnimatorState> Airborne { get; }
 
-        // Null when the airborne state is in the layer's root state machine.
-        public AnimatorStateMachine Jumping { get; }
+        // None when the airborne state is in the layer's root state machine.
+        public Maybe<AnimatorStateMachine> Jumping { get; }
 
         public IReadOnlyList<AnimatorLayoutProblem> Problems { get; }
 

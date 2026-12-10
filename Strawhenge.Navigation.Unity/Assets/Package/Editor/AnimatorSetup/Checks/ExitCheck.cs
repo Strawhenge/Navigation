@@ -13,14 +13,14 @@ namespace Strawhenge.Navigation.Unity.Editor
         {
             var layout = context.Layout;
 
-            if (layout.Strafing == null || context.LayerRoot == null)
+            if (!layout.Strafing.HasSome(out var strafing) || context.LayerRoot == null)
                 return;
 
-            if (layout.Landing != null)
-                Check(context, layout.Landing, layout.Strafing);
+            if (layout.Landing.HasSome(out var landing))
+                Check(context, landing, strafing);
 
-            if (layout.Jumping != null)
-                Check(context, layout.Jumping, layout.Strafing);
+            if (layout.Jumping.HasSome(out var jumping))
+                Check(context, jumping, strafing);
         }
 
         static void Check(AnimatorCheckContext context, AnimatorStateMachine stateMachine, AnimatorState strafing)

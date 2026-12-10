@@ -18,7 +18,9 @@ namespace Strawhenge.Navigation.Unity
         [Tooltip(StrafeJumpProfileExtensions.DirectionRangesTooltip)]
         [SerializeField] SerializedFloatRange[] _directionRanges;
 
-        public FootVariantId? Id => FootVariantId.From(_jump, _leftFootPlantedJump);
+        public FootVariantId? Id => FootVariantId.From(
+            _jump != null ? _jump.Id : null,
+            _leftFootPlantedJump != null ? _leftFootPlantedJump.Id : null);
 
         public SerializedFloatRange SpeedRange => _speedRange;
 

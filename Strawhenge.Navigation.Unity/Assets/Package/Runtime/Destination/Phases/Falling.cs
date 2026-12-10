@@ -46,19 +46,18 @@ namespace Strawhenge.Navigation.Unity.Destination
         public override Vector3 Velocity => _currentVelocity;
 
         // Keeps the facing of the request it started with, even if the request changes mid-drop.
-        public override bool IsStrafing(DestinationArgs current) => _strafe;
+        public override bool KeptStrafe => _strafe;
 
         public override void Enter(DestinationArgs args, bool strafe)
         {
             _strafe = strafe;
-            _approachSpeed = args?.Speed ?? 0f;
+            _approachSpeed = args.Speed;
             _isFallInProgress = false;
             _agentUnavailable = false;
             _currentVelocity = Vector3.zero;
         }
 
-        // args isn't used: it's null if the request was cancelled mid-drop.
-        public override PhaseStep Update(DestinationArgs args, float deltaTime)
+        public override PhaseStep Update(float deltaTime)
         {
             _agentUnavailable |=
                 !_agent.NavMeshAgent.isActiveAndEnabled ||

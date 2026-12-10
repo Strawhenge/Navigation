@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using FunctionalUtilities;
+using UnityEngine;
 using UnityEngine.AI;
 
 namespace Strawhenge.Navigation.Unity
@@ -7,15 +8,15 @@ namespace Strawhenge.Navigation.Unity
     // transform that moves. Found from a script on that GameObject or on a child of it.
     static class CharacterRoot
     {
-        // Null when neither is on from's GameObject or its parents.
-        internal static Transform Find(Component from)
+        // The motor's or NavMeshAgent's transform, if either is on from's GameObject or its parents.
+        internal static Maybe<Transform> Find(Component from)
         {
             var motor = from.GetComponentInParent<CharacterMotorScript>();
             if (motor != null)
                 return motor.transform;
 
             var navMeshAgent = from.GetComponentInParent<NavMeshAgent>();
-            return navMeshAgent != null ? navMeshAgent.transform : null;
+            return navMeshAgent != null ? navMeshAgent.transform : Maybe.None<Transform>();
         }
     }
 }

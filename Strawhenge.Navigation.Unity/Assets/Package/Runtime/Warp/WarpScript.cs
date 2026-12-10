@@ -62,10 +62,7 @@ namespace Strawhenge.Navigation.Unity
             // What moves the character: the motor's or NavMeshAgent's GameObject. Without either (an object with
             // neither), this one, as before. Not warned about, as it's optional.
             if (_character == null)
-                _character = CharacterRoot.Find(this);
-
-            if (_character == null)
-                _character = transform;
+                _character = CharacterRoot.Find(this).Reduce(transform);
 
             _character.SetPositionAndRotation(position, rotation ?? _character.rotation);
         }
