@@ -36,7 +36,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
         public int WarpCount { get; private set; }
 
-        public LocomotionStep LastMove => _moves[_moves.Count - 1];
+        public LocomotionStep LastMove => _moves[^1];
 
         // Plays a motor that reports no velocity while it isn't moved (KCC does, as it's given none during a pivot).
         public void ForgetVelocity() => Velocity = Vector3.zero;
