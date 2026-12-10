@@ -169,7 +169,7 @@ namespace Development
         // The ragdoll's colliders are already off, so the probe can't hit the character.
         Vector3 FindGround(Vector3 position)
         {
-            var origin = position + (Vector3.up * GroundProbeHeight);
+            var origin = position + Vector3.up * GroundProbeHeight;
 
             return Physics.Raycast(
                 origin,
