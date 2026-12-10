@@ -1,4 +1,5 @@
 using Strawhenge.Common.Unity.Editor.Helpers;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
@@ -172,7 +173,7 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             if (_animatorController == null)
             {
-                _layerChoices = new string[0];
+                _layerChoices = Array.Empty<string>();
                 return;
             }
 
