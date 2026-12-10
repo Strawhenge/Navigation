@@ -13,7 +13,7 @@ namespace Strawhenge.Navigation.Unity.Editor
             IReadOnlyList<ProfileIdSet> profileIdSets = null)
         {
             Controller = controller;
-            ProjectIds = projectIds != null ? projectIds : Maybe.None<ProjectIds>();
+            ProjectIds = projectIds ?? Maybe.None<ProjectIds>();
             ProfileIdSets = profileIdSets ?? Array.Empty<ProfileIdSet>();
         }
 
