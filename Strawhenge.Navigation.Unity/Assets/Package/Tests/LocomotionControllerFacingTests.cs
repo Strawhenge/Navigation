@@ -38,6 +38,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [Test]
+#pragma warning disable AccessToModifiedClosure // The test changes the captured value on purpose.
         public void Strafing_follows_a_moving_target()
         {
             var target = ToTheRight;
@@ -45,13 +46,15 @@ namespace Strawhenge.Navigation.Unity.Tests
             harness.Controller.FacingTarget = FacingTarget.Towards(() => target);
             harness.Controller.Strafe = true;
             harness.StepFor(0.5f);
-            Assert.Less(AngleTo(harness, target), AngleTolerance, "Setup failed: the character never faced the target.");
+            Assert.Less(AngleTo(harness, target), AngleTolerance,
+                "Setup failed: the character never faced the target.");
 
             target = new Vector3(-10f, 0f, 0f);
             harness.StepFor(1f);
 
             Assert.Less(AngleTo(harness, target), AngleTolerance);
         }
+#pragma warning restore AccessToModifiedClosure
 
         // Baseline for the strafing tests above: with no target, strafing holds the facing.
         [Test]
@@ -74,7 +77,8 @@ namespace Strawhenge.Navigation.Unity.Tests
             harness.Controller.Move(Vector3.back);
             harness.StepFor(1f);
 
-            Assert.Less(Quaternion.Angle(Quaternion.LookRotation(Vector3.back), harness.Motor.Rotation), AngleTolerance);
+            Assert.Less(Quaternion.Angle(Quaternion.LookRotation(Vector3.back), harness.Motor.Rotation),
+                AngleTolerance);
         }
 
         [Test]
@@ -84,7 +88,8 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             harness.StepFor(1f);
 
-            Assert.LessOrEqual(AngleTo(harness, ToTheRight), DefaultLocomotionSettings.FacingTurnStopAngle + AngleTolerance);
+            Assert.LessOrEqual(AngleTo(harness, ToTheRight),
+                DefaultLocomotionSettings.FacingTurnStopAngle + AngleTolerance);
         }
 
         [Test]
@@ -113,7 +118,8 @@ namespace Strawhenge.Navigation.Unity.Tests
             var angle = AngleTo(harness, ToTheRight);
             Assert.LessOrEqual(angle, 20f + AngleTolerance, "The turn should reach the stop angle.");
             Assert.Greater(angle, 10f, "The turn should stop at the stop angle, not carry on.");
-            Assert.Less(Quaternion.Angle(stoppedAt, harness.Motor.Rotation), AngleTolerance, "The character kept turning.");
+            Assert.Less(Quaternion.Angle(stoppedAt, harness.Motor.Rotation), AngleTolerance,
+                "The character kept turning.");
         }
 
         [Test]
@@ -126,7 +132,8 @@ namespace Strawhenge.Navigation.Unity.Tests
                 "The character turned before the delay.");
 
             harness.StepFor(1f);
-            Assert.LessOrEqual(AngleTo(harness, ToTheRight), DefaultLocomotionSettings.FacingTurnStopAngle + AngleTolerance,
+            Assert.LessOrEqual(AngleTo(harness, ToTheRight),
+                DefaultLocomotionSettings.FacingTurnStopAngle + AngleTolerance,
                 "The character should turn once the delay has passed.");
         }
 
@@ -176,7 +183,8 @@ namespace Strawhenge.Navigation.Unity.Tests
             harness.StepFor(1f);
 
             Assert.AreEqual(1, pivotRequests, "The pivot was requested again.");
-            Assert.LessOrEqual(AngleTo(harness, ToTheRight), DefaultLocomotionSettings.FacingTurnStopAngle + AngleTolerance);
+            Assert.LessOrEqual(AngleTo(harness, ToTheRight),
+                DefaultLocomotionSettings.FacingTurnStopAngle + AngleTolerance);
         }
 
         [Test]
@@ -190,7 +198,8 @@ namespace Strawhenge.Navigation.Unity.Tests
             harness.Controller.Move(Vector3.back);
             harness.StepFor(1f);
 
-            Assert.Less(Quaternion.Angle(Quaternion.LookRotation(Vector3.back), harness.Motor.Rotation), AngleTolerance);
+            Assert.Less(Quaternion.Angle(Quaternion.LookRotation(Vector3.back), harness.Motor.Rotation),
+                AngleTolerance);
         }
 
         [Test]
