@@ -30,7 +30,5 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         // When the wind-up goes on to the airborne state (normalized).
         public float ExitTime { get; set; } = DefaultExitTime;
-
-        public bool IsPair => LeftFootPlantedId.HasValue;
     }
 }
