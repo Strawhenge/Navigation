@@ -234,7 +234,7 @@ namespace Strawhenge.Navigation.Unity.Editor
                     continue;
 
                 var children = tree.children;
-                children[children.Length - 1].mirror = true;
+                children[^1].mirror = true;
                 tree.children = children;
             }
         }
