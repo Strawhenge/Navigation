@@ -65,6 +65,7 @@ namespace Strawhenge.Navigation.Unity.Editor
                 case StrafeDirection.Left:
                     _left = clip;
                     break;
+                case StrafeDirection.ForwardLeft:
                 default:
                     _forwardLeft = clip;
                     break;
