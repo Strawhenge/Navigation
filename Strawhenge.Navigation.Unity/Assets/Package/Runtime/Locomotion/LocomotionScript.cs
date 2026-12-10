@@ -1,4 +1,5 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Helpers;
 using Strawhenge.Common.Unity.Serialization;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
@@ -106,7 +107,7 @@ namespace Strawhenge.Navigation.Unity
         // the character's root, where the motor is.
         ICharacterMotor ResolveMotor()
         {
-            ParentComponentRefHelper.EnsureParentComponent(ref _motor, nameof(_motor), this, _controllerLogger);
+            ComponentRefHelper.EnsureHierarchyOrParentComponent(ref _motor, nameof(_motor), this, _controllerLogger);
 
             return _motor != null
                 ? _motor.Motor

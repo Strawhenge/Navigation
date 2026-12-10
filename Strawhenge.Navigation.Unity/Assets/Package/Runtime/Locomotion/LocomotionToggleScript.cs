@@ -1,4 +1,5 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Helpers;
 using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
@@ -36,7 +37,7 @@ namespace Strawhenge.Navigation.Unity
 
         void Awake()
         {
-            ParentComponentRefHelper.EnsureParentComponent(ref _locomotion, nameof(_locomotion), this, Logger);
+            ComponentRefHelper.EnsureHierarchyOrParentComponent(ref _locomotion, nameof(_locomotion), this, Logger);
 
             // Optional (a character with Locomotion only), so not warned about: found beside Locomotion if not set.
             if (_destination == null && _locomotion != null)
