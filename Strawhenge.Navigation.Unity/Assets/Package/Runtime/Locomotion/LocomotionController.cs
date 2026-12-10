@@ -726,6 +726,11 @@ namespace Strawhenge.Navigation.Unity
             if (_wasStrafing)
             {
                 _wasStrafing = false;
+
+                // Strafing held _targetRotation at the facing, and Move may not be called again to set it.
+                if (HasMoveInput)
+                    _targetRotation = Quaternion.LookRotation(_input);
+
                 BeginRealigningAfterStrafe();
             }
 
@@ -1085,16 +1090,19 @@ namespace Strawhenge.Navigation.Unity
                 targetSpeed,
                 acceleration * deltaTime);
 
-            if (_isRealigningAfterStrafe)
-            {
-                // Not changing direction (see _isRealigningAfterStrafe), so not limited for a sharp turn.
-            }
-            else if (Mathf.Abs(_turnAngle) >= _settings.ReversalAngle)
-                speed = Mathf.Min(speed, _settings.WalkSpeed);
-            else if (Mathf.Abs(_turnAngle) >= _settings.SharpTurnAngle)
-                speed = Mathf.Min(speed, _settings.RunSpeed);
+            // Not changing direction while realigning (see _isRealigningAfterStrafe), so not limited for a sharp turn.
+            _horizontalSpeed = _isRealigningAfterStrafe ? speed : LimitForSharpTurn(speed);
+        }
 
-            _horizontalSpeed = speed;
+        float LimitForSharpTurn(float speed)
+        {
+            if (Mathf.Abs(_turnAngle) >= _settings.ReversalAngle)
+                return Mathf.Min(speed, _settings.WalkSpeed);
+
+            if (Mathf.Abs(_turnAngle) >= _settings.SharpTurnAngle)
+                return Mathf.Min(speed, _settings.RunSpeed);
+
+            return speed;
         }
 
         // Returns true when a jump begins this step.
