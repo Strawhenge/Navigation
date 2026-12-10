@@ -251,9 +251,10 @@ namespace Strawhenge.Navigation.Unity.Tests
                 new FakeNavMeshAgentMode(NavMesh.AllAreas),
                 new FakeNavMeshAgentMode(NavMesh.AllAreas).WithAreaCost(shortcutArea, ShortcutCost));
 
-            var agent = new Agent(_navMeshAgent, modes, new AgentPriorityManager());
+            var logger = new FakeLogger();
+            var agent = new Agent(_navMeshAgent, modes, new AgentPriorityManager(), logger);
 
-            _controller = new DestinationController(agent, new FakeLogger(), new FakeDestinationSettings());
+            _controller = new DestinationController(agent, logger, new FakeDestinationSettings());
         }
     }
 }

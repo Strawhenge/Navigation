@@ -180,11 +180,12 @@ namespace Strawhenge.Navigation.Unity.Tests
             _navMeshAgent.enabled = false;
             character.SetActive(true);
 
+            _logger = new FakeLogger();
             var agent = new Agent(
                 _navMeshAgent,
                 modes ?? new FixedNavMeshAgentModes(NavMesh.AllAreas),
-                new AgentPriorityManager());
-            _logger = new FakeLogger();
+                new AgentPriorityManager(),
+                _logger);
             _controller = new DestinationController(agent, _logger, new FakeDestinationSettings());
         }
     }

@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.AI;
+using ILogger = Strawhenge.Common.Logging.ILogger;
 
 namespace Strawhenge.Navigation.Unity.Destination
 {
@@ -14,6 +15,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         readonly INavMeshAgentModes _agentModes;
         readonly AgentPriorityManager _priorityManager;
         readonly NavMeshObstacle _obstacle;
+        readonly ILogger _logger;
         bool _hasPriority;
         bool _isSuspended;
 
@@ -23,11 +25,13 @@ namespace Strawhenge.Navigation.Unity.Destination
             NavMeshAgent agent,
             INavMeshAgentModes agentModes,
             AgentPriorityManager priorityManager,
+            ILogger logger,
             NavMeshObstacle obstacle = null)
         {
             _agentModes = agentModes;
             _priorityManager = priorityManager;
             _obstacle = obstacle;
+            _logger = logger;
 
             NavMeshAgent = agent;
 
@@ -224,7 +228,11 @@ namespace Strawhenge.Navigation.Unity.Destination
         // here, never NavMeshAgent.Warp directly.
         public void Warp(Vector3 position)
         {
-            NavMeshAgent.Warp(position); // TODO Log if Warp fails.
+            if (!NavMeshAgent.Warp(position))
+                _logger.LogWarning(
+                    $"NavMeshAgent '{NavMeshAgent.name}' couldn't be warped to {position} - it may be too far " +
+                    "from the NavMesh.");
+
             ApplyMode(GetMode(IsLeisurely));
         }
 
