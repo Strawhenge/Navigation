@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Strawhenge.Common.Unity.Serialization;
 
@@ -19,8 +20,10 @@ namespace Strawhenge.Navigation.Unity.Tests
         // The profile's left-foot version.
         public FakePivotProfile WithLeftFootPlanted(int leftFootPlantedId)
         {
-            // TODO Resolve warning from calling .Value without checking .HasValue
-            Id = new FootVariantId(Id.Value.Id, leftFootPlantedId);
+            if (Id is not FootVariantId id)
+                throw new InvalidOperationException("The profile needs an ID before its left-foot version.");
+
+            Id = new FootVariantId(id.Id, leftFootPlantedId);
             return this;
         }
     }
