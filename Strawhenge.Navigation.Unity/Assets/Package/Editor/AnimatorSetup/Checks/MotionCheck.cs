@@ -11,10 +11,10 @@ namespace Strawhenge.Navigation.Unity.Editor
     {
         public static void Run(AnimatorCheckContext context)
         {
-            if (context.LayerRoot == null)
+            if (!context.LayerRoot.HasSome(out var layerRoot))
                 return;
 
-            foreach (var state in AnimatorControllerWalker.States(context.LayerRoot))
+            foreach (var state in AnimatorControllerWalker.States(layerRoot))
                 CheckMotion(context, state);
 
             foreach (var windUp in WindUps(context))
@@ -56,7 +56,6 @@ namespace Strawhenge.Navigation.Unity.Editor
         {
             var clips = ClipsIn(windUp.motion)
                 .Select(context.Resolved.ResolveClip)
-                .Where(x => x != null)
                 .Distinct()
                 .ToArray();
 

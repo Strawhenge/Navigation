@@ -36,9 +36,7 @@ namespace Development
             }
 
             _player = player;
-
-            if (_player != null)
-                _player.LocomotionController.Sprint = _sprintHeld;
+            _player.LocomotionController.Sprint = _sprintHeld;
         }
 
         public void Move(InputAction.CallbackContext context)

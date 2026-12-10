@@ -85,10 +85,6 @@ namespace Development
         public void SetTarget(Transform target)
         {
             _target = target;
-
-            if (_target == null)
-                return;
-
             _pivot = GetTargetPivot();
             _pivotVelocity = Vector3.zero;
 

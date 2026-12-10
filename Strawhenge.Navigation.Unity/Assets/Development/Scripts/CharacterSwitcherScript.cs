@@ -47,6 +47,12 @@ namespace Development
             _index = index;
             var character = _characters[index];
 
+            if (character == null)
+            {
+                Debug.LogWarning($"'{nameof(_characters)}' entry {index} is missing - skipping it.", this);
+                return;
+            }
+
             if (_controls != null)
                 _controls.SetPlayer(character);
 

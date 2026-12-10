@@ -1,4 +1,5 @@
-﻿using Strawhenge.Common.Unity;
+﻿using FunctionalUtilities;
+using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
 
@@ -32,22 +33,25 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         public bool Warp { get; set; } = true;
 
-        // The character's Animator, on its root or below it. Null for no animation: no movement sources, movement
+        // The character's Animator, on its root or below it. None for no animation: no movement sources, movement
         // source manager or MovementAnimationSyncScript.
-        public Animator Animator { get; set; }
+        public Maybe<Animator> Animator { get; set; } = Maybe.None<Animator>();
 
         // A RootMotionRelayScript on the Animator's GameObject, so the Rigidbody motor turns during pivots. The
         // CharacterController motor gets one only when the Animator isn't on its GameObject, where it needs one.
         public bool RootMotionRelay { get; set; } = true;
 
-        public LocomotionSettingsScriptableObject LocomotionSettings { get; set; }
+        public Maybe<LocomotionSettingsScriptableObject> LocomotionSettings { get; set; } =
+            Maybe.None<LocomotionSettingsScriptableObject>();
 
-        public DestinationSettingsScriptableObject DestinationSettings { get; set; }
+        public Maybe<DestinationSettingsScriptableObject> DestinationSettings { get; set; } =
+            Maybe.None<DestinationSettingsScriptableObject>();
 
-        public NavMeshAgentModesScriptableObject AgentModes { get; set; }
+        public Maybe<NavMeshAgentModesScriptableObject> AgentModes { get; set; } =
+            Maybe.None<NavMeshAgentModesScriptableObject>();
 
         // Set on every script with a logger field. Optional: without one, they log through a UnityLogger.
-        public LoggerScript Logger { get; set; }
+        public Maybe<LoggerScript> Logger { get; set; } = Maybe.None<LoggerScript>();
 
         // The child of the root the package's scripts go on (all but the motor, NavMeshAgent and NavMeshObstacle),
         // Locomotion's and Destination's on children of it.

@@ -1,3 +1,4 @@
+using FunctionalUtilities;
 using Strawhenge.Common.Unity.Helpers;
 using Strawhenge.Navigation.Unity;
 using UnityEngine;
@@ -39,8 +40,11 @@ namespace Development
         MovementRestriction _restriction;
         float _elapsed;
 
-        // The held action playing, for the inspector. Null for none.
-        public string Current { get; private set; }
+        // The held action playing, or null.
+        string _current;
+
+        // The held action playing, for the inspector.
+        public ValueMaybe<string> Current => ValueMaybe.NotNull(_current);
 
         public bool IsRestricting => _restriction != null;
 
@@ -77,7 +81,7 @@ namespace Development
 
         void Update()
         {
-            if (Current == null)
+            if (_current == null)
                 return;
 
             // Turned off mid-action (ragdolled, say): its state won't exit, and turning it on again starts it from
@@ -92,7 +96,7 @@ namespace Development
             if (_elapsed < _timeout)
                 return;
 
-            Debug.LogWarning($"'{Current}' didn't end within {_timeout} s - giving it up. " +
+            Debug.LogWarning($"'{_current}' didn't end within {_timeout} s - giving it up. " +
                              $"Is {nameof(DevelopmentActionStateMachineBehaviour)} on its state?", this);
             EndHeldAction();
         }
@@ -115,7 +119,7 @@ namespace Development
         // backflip is playing, as the event also fires while the clip blends out or is previewed.
         public void OnBackflipLanded()
         {
-            if (Current != nameof(Backflip) || _locomotion.LocomotionController.IsGrounded)
+            if (_current != nameof(Backflip) || _locomotion.LocomotionController.IsGrounded)
                 return;
 
             if (_ragdoll == null)
@@ -135,9 +139,9 @@ namespace Development
 
         void PerformHeldAction(string actionName, int trigger, bool useGravity)
         {
-            if (Current != null)
+            if (_current != null)
             {
-                Debug.LogWarning($"'{Current}' is still playing.", this);
+                Debug.LogWarning($"'{_current}' is still playing.", this);
                 return;
             }
 
@@ -154,7 +158,7 @@ namespace Development
                 return;
             }
 
-            Current = actionName;
+            _current = actionName;
             _elapsed = 0f;
 
             _restriction = _restrictions.MovementRestrictions.Hold(useGravity, applyRootMotion: true);
@@ -163,10 +167,10 @@ namespace Development
 
         void EndHeldAction()
         {
-            if (Current == null)
+            if (_current == null)
                 return;
 
-            Current = null;
+            _current = null;
 
             // Turns root motion off again, as the restrictions turned it on.
             _restriction?.Release();

@@ -13,7 +13,7 @@ namespace Strawhenge.Navigation.Unity.Editor
         {
             var layout = context.Layout;
 
-            if (!layout.Strafing.HasSome(out var strafing) || context.LayerRoot == null)
+            if (!layout.Strafing.HasSome(out var strafing) || !context.LayerRoot.HasSome())
                 return;
 
             if (layout.Landing.HasSome(out var landing))
