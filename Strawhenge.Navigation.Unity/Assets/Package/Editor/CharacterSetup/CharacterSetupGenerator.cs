@@ -265,8 +265,8 @@ namespace Strawhenge.Navigation.Unity.Editor
                 return true;
             }
 
-            radius = default;
-            height = default;
+            radius = 0;
+            height = 0;
             center = default;
             return false;
         }
