@@ -10,7 +10,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         [SerializeField] NavMeshAreaMask _areaMask = new();
         [SerializeField] SerializedAreaCost[] _areaCosts = Array.Empty<SerializedAreaCost>();
 
-        public int AreaMask => _areaMask == null ? 0 : _areaMask.Value;
+        public int AreaMask => _areaMask?.Value ?? 0;
 
         // When several entries include the area, the last one wins.
         public bool TryGetAreaCost(int areaIndex, out float cost)

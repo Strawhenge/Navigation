@@ -15,7 +15,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         [SerializeField] NavMeshAreaMask _areas = new();
         [SerializeField, Min(MinCost)] float _cost = MinCost;
 
-        public int AreaMask => _areas == null ? 0 : _areas.Value;
+        public int AreaMask => _areas?.Value ?? 0;
 
         // Clamped as well, as an element added in the inspector starts at 0.
         public float Cost => Mathf.Max(MinCost, _cost);
