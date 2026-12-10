@@ -10,7 +10,7 @@ namespace Strawhenge.Navigation.Unity
     // in use (Current) in its Start, after every Awake and OnEnable, and asks it again whenever its Animator is given
     // another controller. One in use at a time. It must be loaded with the characters or before them (e.g. in a
     // bootstrap scene): characters that have already started don't pick up one enabled later.
-    public partial class AnimationClipsSettingsResolverScript : MonoBehaviour, IAnimationClipsSettingsResolver
+    public partial class AnimationClipsSettingsResolverScript : MonoBehaviour
     {
         [Tooltip("The controllers known up front: usually the base controller and its AnimatorOverrideControllers. " +
                  "Others (e.g. a weapon's, loaded with it) can be registered at runtime, before an Animator is " +
@@ -72,7 +72,7 @@ namespace Strawhenge.Navigation.Unity
                 _settings.Remove(controller);
         }
 
-        // Virtual, so a game can look them up its own way.
+        // False when it has none for the controller. Virtual, so a game can look them up its own way.
         public virtual bool TryGetSettings(RuntimeAnimatorController controller, out IAnimationClipsSettings settings)
         {
             if (controller == null)
