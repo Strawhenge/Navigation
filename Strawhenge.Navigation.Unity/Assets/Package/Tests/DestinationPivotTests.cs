@@ -290,12 +290,13 @@ namespace Strawhenge.Navigation.Unity.Tests
             _navMeshAgent.enabled = false;
             character.SetActive(true);
 
+            _logger = new FakeLogger();
             var agent = new Agent(
                 _navMeshAgent,
                 new FakeNavMeshAgentModes(NavMesh.AllAreas, NavMesh.AllAreas),
-                new AgentPriorityManager());
+                new AgentPriorityManager(),
+                _logger);
 
-            _logger = new FakeLogger();
             _controller = new DestinationController(agent, _logger, _settings);
             _controller.PivotRequested += id => _pivotIds.Add(id.Id);
             _controller.PivotCancelled += () => _pivotCancelledCount++;

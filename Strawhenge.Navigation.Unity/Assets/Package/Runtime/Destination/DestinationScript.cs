@@ -93,6 +93,7 @@ namespace Strawhenge.Navigation.Unity.Destination
                 _navMeshAgent,
                 modes,
                 SingleAgentPriorityManager.Instance,
+                logger,
                 _navMeshObstacle);
 
             return new DestinationController(agent, logger, ResolveSettings());
