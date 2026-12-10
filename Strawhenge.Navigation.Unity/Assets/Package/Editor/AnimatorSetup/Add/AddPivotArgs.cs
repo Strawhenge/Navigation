@@ -33,7 +33,5 @@ namespace Strawhenge.Navigation.Unity.Editor
         // Where Locomotion's cycle picks up after the clip as it is (0 to 1); the mirrored version's is 0.5 further
         // on. Null to add no LocomotionCycleOffsetStateMachineBehaviour (a standing pivot).
         public float? CycleOffset { get; set; }
-
-        public bool IsPair => LeftFootPlantedId.HasValue;
     }
 }

@@ -54,14 +54,17 @@ namespace Strawhenge.Navigation.Unity.Editor
         // The states added: one, or the right-foot then the left-foot version.
         public static IReadOnlyList<AnimatorState> AddPivot(AnimatorController controller, AddPivotArgs args)
         {
-            var ids = args.IsPair ? new[] { args.Id, args.LeftFootPlantedId.Value } : new[] { args.Id };
+            var ids = args.LeftFootPlantedId.HasValue
+                ? new[] { args.Id, args.LeftFootPlantedId.Value }
+                : new[] { args.Id };
+
             if (TryFindProblem(controller, ids, out var problem))
                 throw new System.InvalidOperationException(problem);
 
             // Found: TryFindProblem checked.
             TryGetParts(NavigationAnimatorLayout.Find(controller), out var parts);
 
-            if (!args.IsPair)
+            if (!args.LeftFootPlantedId.HasValue)
                 return new[] { AddState(parts, args.Name, args.Id, mirror: false, args) };
 
             return new[]
