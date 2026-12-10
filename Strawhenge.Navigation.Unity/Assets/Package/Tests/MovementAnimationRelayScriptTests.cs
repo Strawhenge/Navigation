@@ -218,17 +218,16 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         // The Animator, movement source, manager and sync script on one GameObject.
-        MovementAnimationSyncScript CreateOnAnimatorsGameObject(FakeLogger logger)
+        void CreateOnAnimatorsGameObject(FakeLogger logger)
         {
             _model = new GameObject("Character");
             _model.SetActive(false);
             _created.Add(_model);
 
             AddAnimator(_model);
-            var sync = AddSync(_model, logger, setAnimator: false);
+            AddSync(_model, logger, setAnimator: false);
 
             _model.SetActive(true);
-            return sync;
         }
 
         void AddAnimator(GameObject obj)

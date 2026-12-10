@@ -134,7 +134,7 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         static Object Destination(AnimatorTransitionBase transition) =>
             transition.destinationState != null
-                ? (Object)transition.destinationState
+                ? transition.destinationState
                 : transition.destinationStateMachine;
     }
 }

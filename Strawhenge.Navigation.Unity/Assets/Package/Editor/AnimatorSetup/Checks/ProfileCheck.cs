@@ -94,7 +94,7 @@ namespace Strawhenge.Navigation.Unity.Editor
                         CheckFindingKind.ProfileIdWithoutTransition,
                         $"{profile.Source} plays {kind} ID {id}, but no transition{from} is for it, so it's " +
                         "skipped after the start timeout.",
-                        hasSource ? (UnityEngine.Object)sourceState : context.Controller);
+                        hasSource ? sourceState : context.Controller);
                 }
             }
         }

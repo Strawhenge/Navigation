@@ -73,7 +73,7 @@ namespace Strawhenge.Navigation.Unity.Editor
                 return;
             }
 
-            _target.Warp(_position, _setRotation ? Quaternion.Euler(0f, _yaw, 0f) : (Quaternion?)null);
+            _target.Warp(_position, _setRotation ? Quaternion.Euler(0f, _yaw, 0f) : null);
         }
 
         void UseCurrentPosition()

@@ -125,13 +125,13 @@ namespace Strawhenge.Navigation.Unity.Editor
             if (_locomotionSettings != null)
             {
                 sets.Add(ProfileIdSet.From(
-                    (ILocomotionSettings)_locomotionSettings, $"Locomotion settings '{_locomotionSettings.name}'"));
+                    _locomotionSettings, $"Locomotion settings '{_locomotionSettings.name}'"));
             }
 
             if (_destinationSettings != null)
             {
                 sets.Add(ProfileIdSet.From(
-                    (IDestinationSettings)_destinationSettings, $"Destination settings '{_destinationSettings.name}'"));
+                    _destinationSettings, $"Destination settings '{_destinationSettings.name}'"));
             }
 
             return sets;

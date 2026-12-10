@@ -114,7 +114,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             yield return null;
 
             facing.Set(locomotion.transform);
-            facing.Set(() => (Vector3?)null);
+            facing.Set(() => null);
 
             Assert.IsEmpty(logger.Messages);
         }
