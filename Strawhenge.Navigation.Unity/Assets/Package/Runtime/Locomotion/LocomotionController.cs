@@ -81,6 +81,15 @@ namespace Strawhenge.Navigation.Unity
         Quaternion _sharpTurnStartRotation;
         float _sharpTurnStartSpeed;
 
+        // Ending strafe while moving leaves the character facing away from where it travels (running backwards, say).
+        // Turning to face that way again isn't a change of direction, so no pivot plays and the speed isn't limited
+        // for a sharp turn, until it faces within SharpTurnAngle of the input, the input stops, or the input turns
+        // SharpTurnAngle or more away from the direction it was travelling in when strafe ended (a real change of
+        // direction, which the usual rules handle).
+        bool _wasStrafing;
+        bool _isRealigningAfterStrafe;
+        Vector3 _strafeEndTravelDirection;
+
         FootVariantId _pivotId;
         float _pivotWaitTime;
         int _landingId;
@@ -599,6 +608,7 @@ namespace Strawhenge.Navigation.Unity
             _isStationaryPivotDecisionSpent = false;
             _suppressPivotsUntilTurned = false;
             _isSharpTurning = false;
+            _isRealigningAfterStrafe = false;
 
             _isLanding = false;
 
@@ -696,6 +706,8 @@ namespace Strawhenge.Navigation.Unity
 
             if (Strafe)
             {
+                _wasStrafing = true;
+                _isRealigningAfterStrafe = false;
                 _turnAngle = 0;
                 _isSharpTurning = false;
                 _isDecidingStationaryPivot = false;
@@ -711,6 +723,12 @@ namespace Strawhenge.Navigation.Unity
                 return Quaternion.RotateTowards(rotation, _targetRotation, _settings.TurnSpeed * deltaTime);
             }
 
+            if (_wasStrafing)
+            {
+                _wasStrafing = false;
+                BeginRealigningAfterStrafe();
+            }
+
             if (isAirborne)
                 ResetFacingTurn();
             else if (TryHandleFacingTurn(rotation, hadInput, deltaTime, out var facingRotation))
@@ -722,16 +740,44 @@ namespace Strawhenge.Navigation.Unity
                 Vector3.up
             );
 
-            TrackSharpTurn(rotation, isAirborne);
+            UpdateRealigningAfterStrafe();
 
-            // No pivots in the air (see above): the character turns normally.
-            if (!isAirborne && HandlePivots(rotation, hadInput, deltaTime))
-                return rotation;
+            if (!_isRealigningAfterStrafe)
+            {
+                TrackSharpTurn(rotation, isAirborne);
+
+                // No pivots in the air (see above): the character turns normally.
+                if (!isAirborne && HandlePivots(rotation, hadInput, deltaTime))
+                    return rotation;
+            }
 
             return Quaternion.RotateTowards(
                 rotation,
                 _targetRotation,
                 _settings.TurnSpeed * deltaTime);
+        }
+
+        // See _isRealigningAfterStrafe. Only while moving: from standing there's no direction of travel to keep.
+        void BeginRealigningAfterStrafe()
+        {
+            var travel = Vector3.ProjectOnPlane(_velocity, Vector3.up);
+            if (!HasMoveInput || travel.sqrMagnitude < 0.0001f)
+                return;
+
+            _isRealigningAfterStrafe = true;
+            _strafeEndTravelDirection = travel.normalized;
+        }
+
+        // Called once _turnAngle is worked out for the step.
+        void UpdateRealigningAfterStrafe()
+        {
+            if (!_isRealigningAfterStrafe)
+                return;
+
+            if (!HasMoveInput ||
+                Mathf.Abs(_turnAngle) < _settings.SharpTurnAngle ||
+                Vector3.Angle(_strafeEndTravelDirection, _input) >= _settings.SharpTurnAngle)
+                _isRealigningAfterStrafe = false;
         }
 
         // Standing still and not strafing, with a facing target: once it's FacingTurnStartAngle off for
@@ -1039,7 +1085,11 @@ namespace Strawhenge.Navigation.Unity
                 targetSpeed,
                 acceleration * deltaTime);
 
-            if (Mathf.Abs(_turnAngle) >= _settings.ReversalAngle)
+            if (_isRealigningAfterStrafe)
+            {
+                // Not changing direction (see _isRealigningAfterStrafe), so not limited for a sharp turn.
+            }
+            else if (Mathf.Abs(_turnAngle) >= _settings.ReversalAngle)
                 speed = Mathf.Min(speed, _settings.WalkSpeed);
             else if (Mathf.Abs(_turnAngle) >= _settings.SharpTurnAngle)
                 speed = Mathf.Min(speed, _settings.RunSpeed);
