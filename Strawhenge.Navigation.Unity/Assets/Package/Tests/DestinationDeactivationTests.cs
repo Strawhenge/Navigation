@@ -122,7 +122,7 @@ namespace Strawhenge.Navigation.Unity.Tests
                 "A reactivated leisurely trip should take a slot from the least important end again.");
         }
 
-        IEnumerator StartTrip(
+        static IEnumerator StartTrip(
             DestinationScript character,
             Vector3 location,
             Action<DestinationResult> callback = null,

@@ -27,8 +27,8 @@ namespace Strawhenge.Navigation.Unity.Tests
         const int DefaultPriority = 0;
         const int LeisurelyPriority = 99;
 
-        static readonly int DefaultAreaMask = NavMesh.AllAreas;
-        static readonly int LeisurelyAreaMask = NavMesh.AllAreas & ~(1 << ExcludedArea);
+        const int DefaultAreaMask = NavMesh.AllAreas;
+        const int LeisurelyAreaMask = NavMesh.AllAreas & ~(1 << ExcludedArea);
 
         static readonly Vector3 FirstDestination = new(20, 0, 0);
         static readonly Vector3 RedirectDestination = new(25, 0, 3);

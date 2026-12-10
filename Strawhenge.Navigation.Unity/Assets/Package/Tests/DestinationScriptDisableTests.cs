@@ -166,7 +166,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.IsTrue(results[0].IsAtDestination, "The character should arrive.");
         }
 
-        IEnumerator StartTrip(DestinationScript character, Vector3 location, Action<DestinationResult> callback = null)
+        static IEnumerator StartTrip(DestinationScript character, Vector3 location, Action<DestinationResult> callback = null)
         {
             var trip = DestinationArgs
                 .GoToApproximately(location)

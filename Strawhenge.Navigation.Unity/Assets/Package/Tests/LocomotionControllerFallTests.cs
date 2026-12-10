@@ -36,7 +36,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             harness.Motor.GroundHeight = null;
             harness.Step();
 
-            var expected = -2f + DefaultLocomotionSettings.Gravity * LocomotionControllerHarness.FrameTime;
+            const float expected = -2f + DefaultLocomotionSettings.Gravity * LocomotionControllerHarness.FrameTime;
             Assert.AreEqual(expected, harness.Motor.LastMove.Velocity.y, 0.001f);
         }
 

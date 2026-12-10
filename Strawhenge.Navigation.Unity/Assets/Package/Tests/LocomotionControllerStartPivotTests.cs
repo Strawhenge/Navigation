@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 using Strawhenge.Common.Unity.Serialization;
+using System;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -171,8 +172,8 @@ namespace Strawhenge.Navigation.Unity.Tests
             float decisionTime = DefaultLocomotionSettings.StationaryPivotDecisionTime) =>
             new(new FakeLocomotionSettings
             {
-                StationaryPivots = stationary ? new[] { StationaryPivot } : new IPivotProfile[0],
-                StartPivots = start ? new[] { StartPivot } : new IPivotProfile[0],
+                StationaryPivots = stationary ? new[] { StationaryPivot } : Array.Empty<IPivotProfile>(),
+                StartPivots = start ? new[] { StartPivot } : Array.Empty<IPivotProfile>(),
                 StationaryPivotDecisionTime = decisionTime
             });
     }

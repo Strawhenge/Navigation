@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 using Strawhenge.Common.Unity.Serialization;
+using System;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {
@@ -17,8 +18,8 @@ namespace Strawhenge.Navigation.Unity.Tests
         static readonly SerializedFloatRange AnyDirection = new(-180f, 180f);
         static readonly SerializedFloatRange Right = new(45f, 135f);
 
-        static readonly IJumpProfile[] NoJumps = new IJumpProfile[0];
-        static readonly IStrafeJumpProfile[] NoStrafeJumps = new IStrafeJumpProfile[0];
+        static readonly IJumpProfile[] NoJumps = Array.Empty<IJumpProfile>();
+        static readonly IStrafeJumpProfile[] NoStrafeJumps = Array.Empty<IStrafeJumpProfile>();
 
         [Test]
         public void Not_strafing_matches_jumps()

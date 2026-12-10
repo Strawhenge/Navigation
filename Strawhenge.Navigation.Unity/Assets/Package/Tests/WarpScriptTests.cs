@@ -75,7 +75,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             destination.DestinationController.GoTo(DestinationArgs
                 .GoToExactly(target)
                 .WithSpeed(5f)
-                .Callback(result => results.Add(result))
+                .Callback(results.Add)
                 .Build());
             yield return WaitUntil(() => destination.transform.position.x > 1f);
             Assert.IsTrue(warp.WarpsThroughDestination, "Setup failed: no trip in progress.");

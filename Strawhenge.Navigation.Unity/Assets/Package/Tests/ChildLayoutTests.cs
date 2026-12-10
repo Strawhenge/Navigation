@@ -75,7 +75,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             destination.DestinationController.GoTo(DestinationArgs
                 .GoToExactly(Target)
                 .WithSpeed(Speed)
-                .Callback(result => results.Add(result))
+                .Callback(results.Add)
                 .Build());
             yield return WaitUntil(() => results.Count > 0);
 
@@ -104,7 +104,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             destination.DestinationController.GoTo(DestinationArgs
                 .GoToExactly(Target)
                 .WithSpeed(Speed)
-                .Callback(result => results.Add(result))
+                .Callback(results.Add)
                 .Build());
 
             Assert.IsFalse(locomotion.enabled, "Locomotion should be off during a trip.");
