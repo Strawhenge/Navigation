@@ -51,12 +51,14 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         {
             var state = JumpStateGenerator.AddJump(_controller, Args(id: 4)).Single();
 
-            Assert.IsTrue(_layout.Jumping.states.Any(x => x.state == state), "Not in the Jumping sub-state machine.");
+            Assert.IsTrue(
+                FoundPart.Of(_layout.Jumping).states.Any(x => x.state == state),
+                "Not in the Jumping sub-state machine.");
             Assert.AreSame(_clip, state.motion);
             Assert.AreEqual(GeneratedStateTags.Jump, state.tag);
 
             var launched = state.transitions.Single();
-            Assert.AreSame(_layout.Airborne, launched.destinationState);
+            Assert.AreSame(FoundPart.Of(_layout.Airborne), launched.destinationState);
             Assert.IsTrue(launched.hasExitTime);
             Assert.AreEqual(AddJumpArgs.DefaultExitTime, launched.exitTime, 0.0001f);
         }
@@ -66,8 +68,8 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         {
             var state = JumpStateGenerator.AddJump(_controller, Args(id: 4)).Single();
 
-            Assert.AreEqual(4, EnteredOn(_layout.Locomotion, state));
-            Assert.AreEqual(4, EnteredOn(_layout.Strafing, state));
+            Assert.AreEqual(4, EnteredOn(FoundPart.Of(_layout.Locomotion), state));
+            Assert.AreEqual(4, EnteredOn(FoundPart.Of(_layout.Strafing), state));
         }
 
         [Test]
@@ -83,10 +85,10 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.AreEqual(FootVariantNames.LeftPlanted("Running Jump"), states[1].name);
             Assert.IsFalse(states[0].mirror);
             Assert.IsTrue(states[1].mirror);
-            Assert.AreEqual(2, EnteredOn(_layout.Locomotion, states[0]));
-            Assert.AreEqual(3, EnteredOn(_layout.Locomotion, states[1]));
-            Assert.AreEqual(2, EnteredOn(_layout.Strafing, states[0]));
-            Assert.AreEqual(3, EnteredOn(_layout.Strafing, states[1]));
+            Assert.AreEqual(2, EnteredOn(FoundPart.Of(_layout.Locomotion), states[0]));
+            Assert.AreEqual(3, EnteredOn(FoundPart.Of(_layout.Locomotion), states[1]));
+            Assert.AreEqual(2, EnteredOn(FoundPart.Of(_layout.Strafing), states[0]));
+            Assert.AreEqual(3, EnteredOn(FoundPart.Of(_layout.Strafing), states[1]));
         }
 
         [Test]
@@ -125,23 +127,23 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         {
             JumpStateGenerator.AddJump(_controller, Args(id: 4));
 
-            Assert.IsNotNull(JumpStateGenerator.FindProblem(_controller, new[] { 4 }));
+            Assert.IsTrue(JumpStateGenerator.TryFindProblem(_controller, new[] { 4 }, out _));
             Assert.Throws<InvalidOperationException>(() => JumpStateGenerator.AddJump(_controller, Args(id: 4)));
         }
 
         [Test]
         public void Refuses_an_id_strafing_already_enters()
         {
-            var transition = _layout.Strafing.AddTransition(_layout.Airborne);
+            var transition = FoundPart.Of(_layout.Strafing).AddTransition(FoundPart.Of(_layout.Airborne));
             transition.AddCondition(AnimatorConditionMode.Equals, 4, AnimatorParameters.JumpId.Name);
 
-            Assert.IsNotNull(JumpStateGenerator.FindProblem(_controller, new[] { 4 }));
+            Assert.IsTrue(JumpStateGenerator.TryFindProblem(_controller, new[] { 4 }, out _));
         }
 
         [Test]
         public void Finds_no_problem_with_a_free_id()
         {
-            Assert.IsNull(JumpStateGenerator.FindProblem(_controller, new[] { 4, 5 }));
+            Assert.IsFalse(JumpStateGenerator.TryFindProblem(_controller, new[] { 4, 5 }, out _));
         }
 
         [Test]
@@ -150,7 +152,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             var empty = Track(new AnimatorController { name = "Empty" });
             empty.AddLayer("Base Layer");
 
-            Assert.IsNotNull(JumpStateGenerator.FindProblem(empty, new[] { 4 }));
+            Assert.IsTrue(JumpStateGenerator.TryFindProblem(empty, new[] { 4 }, out _));
         }
 
         [Test]
@@ -160,9 +162,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             clip.SetCurve("Unbound", typeof(Transform), "localPosition.x", AnimationCurve.Constant(0f, 2f, 0f));
             Assert.IsFalse(JumpLaunchEvents.Has(clip), "Setup failed: the clip has the event.");
 
-            var problem = JumpLaunchEvents.Add(clip, 0.25f);
-
-            Assert.IsNull(problem);
+            Assert.IsFalse(JumpLaunchEvents.HasProblemAdding(clip, 0.25f, out _));
             Assert.IsTrue(JumpLaunchEvents.Has(clip));
             var launch = AnimationUtility.GetAnimationEvents(clip).Single();
             Assert.AreEqual(0.5f, launch.time, 0.0001f);

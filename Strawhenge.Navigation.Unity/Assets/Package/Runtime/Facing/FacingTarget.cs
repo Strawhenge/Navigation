@@ -11,6 +11,9 @@ namespace Strawhenge.Navigation.Unity
         // The default for DeadZone, in metres.
         public const float DefaultDeadZone = 0.5f;
 
+        // Nothing to face: TryGetPosition and TryGetDirection are always false.
+        public static FacingTarget None { get; } = new(() => null, null, false, 0f);
+
         readonly Func<Vector3?> _position;
         readonly Transform _transform;
         readonly bool _isTransform;

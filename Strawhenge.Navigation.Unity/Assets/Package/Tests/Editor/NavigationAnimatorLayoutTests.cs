@@ -55,7 +55,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
 
             var layout = NavigationAnimatorLayout.Find(_controller);
 
-            Assert.AreSame(pivot, layout.Pivot);
+            Assert.AreSame(pivot, FoundPart.Of(layout.Pivot));
         }
 
         [Test]
@@ -71,8 +71,8 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
 
             var layout = NavigationAnimatorLayout.Find(_controller);
 
-            Assert.AreSame(airborne, layout.Airborne);
-            Assert.AreSame(jumping, layout.Jumping);
+            Assert.AreSame(airborne, FoundPart.Of(layout.Airborne));
+            Assert.AreSame(jumping, FoundPart.Of(layout.Jumping));
         }
 
         [Test]
@@ -97,12 +97,12 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
                 missing,
                 Describe(layout));
 
-            Assert.IsNull(layout.Locomotion);
-            Assert.IsNull(layout.Strafing);
-            Assert.IsNull(layout.Pivot);
-            Assert.IsNull(layout.Landing);
-            Assert.IsNull(layout.Airborne);
-            Assert.IsNull(layout.Jumping);
+            Assert.IsFalse(layout.Locomotion.HasSome());
+            Assert.IsFalse(layout.Strafing.HasSome());
+            Assert.IsFalse(layout.Pivot.HasSome());
+            Assert.IsFalse(layout.Landing.HasSome());
+            Assert.IsFalse(layout.Airborne.HasSome());
+            Assert.IsFalse(layout.Jumping.HasSome());
         }
 
         [Test]
@@ -128,8 +128,8 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
 
             var layout = NavigationAnimatorLayout.Find(_controller);
 
-            Assert.AreSame(airborne, layout.Airborne);
-            Assert.IsNull(layout.Jumping);
+            Assert.AreSame(airborne, FoundPart.Of(layout.Airborne));
+            Assert.IsFalse(layout.Jumping.HasSome());
             Assert.IsTrue(HasProblem(layout, AnimatorLayoutPart.Jumping, AnimatorLayoutProblemKind.Missing),
                 Describe(layout));
         }
@@ -145,7 +145,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.IsTrue(
                 HasProblem(layout, AnimatorLayoutPart.Pivot, AnimatorLayoutProblemKind.NotOnSubStateMachine),
                 Describe(layout));
-            Assert.AreSame(reference.Pivot, layout.Pivot);
+            Assert.AreSame(reference.Pivot, FoundPart.Of(layout.Pivot));
         }
 
         [Test]
@@ -159,7 +159,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.IsTrue(
                 HasProblem(layout, AnimatorLayoutPart.Pivot, AnimatorLayoutProblemKind.NotOnSubStateMachine),
                 Describe(layout));
-            Assert.IsNull(layout.Pivot);
+            Assert.IsFalse(layout.Pivot.HasSome());
         }
 
         [Test]
@@ -172,7 +172,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
 
             Assert.IsTrue(HasProblem(layout, AnimatorLayoutPart.Pivot, AnimatorLayoutProblemKind.Duplicate),
                 Describe(layout));
-            Assert.AreSame(reference.Pivot, layout.Pivot);
+            Assert.AreSame(reference.Pivot, FoundPart.Of(layout.Pivot));
         }
 
         [Test]
@@ -185,7 +185,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
 
             Assert.IsTrue(HasProblem(layout, AnimatorLayoutPart.Pivot, AnimatorLayoutProblemKind.Duplicate),
                 Describe(layout));
-            Assert.AreSame(reference.Pivot, layout.Pivot);
+            Assert.AreSame(reference.Pivot, FoundPart.Of(layout.Pivot));
         }
 
         [Test]
@@ -214,12 +214,12 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         static void AssertFindsEachPart(ReferenceShapedController reference, NavigationAnimatorLayout layout)
         {
             Assert.AreEqual(0, layout.LayerIndex);
-            Assert.AreSame(reference.Locomotion, layout.Locomotion, "Locomotion");
-            Assert.AreSame(reference.Strafing, layout.Strafing, "Strafing");
-            Assert.AreSame(reference.Pivot, layout.Pivot, "Pivot");
-            Assert.AreSame(reference.Landing, layout.Landing, "Landing");
-            Assert.AreSame(reference.Airborne, layout.Airborne, "Airborne");
-            Assert.AreSame(reference.Jumping, layout.Jumping, "Jumping");
+            Assert.AreSame(reference.Locomotion, FoundPart.Of(layout.Locomotion), "Locomotion");
+            Assert.AreSame(reference.Strafing, FoundPart.Of(layout.Strafing), "Strafing");
+            Assert.AreSame(reference.Pivot, FoundPart.Of(layout.Pivot), "Pivot");
+            Assert.AreSame(reference.Landing, FoundPart.Of(layout.Landing), "Landing");
+            Assert.AreSame(reference.Airborne, FoundPart.Of(layout.Airborne), "Airborne");
+            Assert.AreSame(reference.Jumping, FoundPart.Of(layout.Jumping), "Jumping");
         }
 
         static bool HasProblem(NavigationAnimatorLayout layout, AnimatorLayoutPart part, AnimatorLayoutProblemKind kind) =>

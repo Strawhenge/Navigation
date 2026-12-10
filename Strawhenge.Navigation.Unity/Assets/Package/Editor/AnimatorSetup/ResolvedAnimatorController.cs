@@ -49,9 +49,6 @@ namespace Strawhenge.Navigation.Unity.Editor
         // The clip that plays in place of the controller's own.
         public AnimationClip ResolveClip(AnimationClip clip)
         {
-            if (clip == null)
-                return null;
-
             foreach (var overrideController in _overrides)
             {
                 var replacement = overrideController[clip];

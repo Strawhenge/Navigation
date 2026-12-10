@@ -1,3 +1,4 @@
+using FunctionalUtilities;
 using UnityEngine;
 using Strawhenge.Common.Unity;
 using System.Collections.Generic;
@@ -120,14 +121,14 @@ namespace Strawhenge.Navigation.Unity
 
         void OnDestroy() => UnsubscribeFromMovement();
 
-        // For the inspector, in edit mode too: the Animator set, else the one on this GameObject.
-        internal Animator ConfiguredAnimator => _animator != null ? _animator : GetComponent<Animator>();
+        // For the inspector, in edit mode too: the Animator set, if any.
+        internal Maybe<Animator> ConfiguredAnimator => _animator != null ? _animator : Maybe.None<Animator>();
 
         // The ID of the pivot playing, the version the Animator was given; null while none is.
         internal int? PlayingPivotId => _isPivotPlaying ? _playingPivotId : null;
 
-        // For the inspector: the clips settings in use, null before Start.
-        internal IAnimationClipsSettings ClipsSettings => _resolvedClipsSettings;
+        // For the inspector: the clips settings in use, from Start.
+        internal Maybe<IAnimationClipsSettings> ClipsSettings => Maybe.NotNull(_resolvedClipsSettings);
 
         // In place of the scene resolver's, whatever the controller, until cleared. Takes effect straight away.
         public void SetClipsSettings(IAnimationClipsSettings clipsSettings)
@@ -169,8 +170,7 @@ namespace Strawhenge.Navigation.Unity
 
             _animator = GetComponentInChildren<Animator>(includeInactive: true);
 
-            var root = CharacterRoot.Find(this);
-            if (_animator == null && root != null)
+            if (_animator == null && CharacterRoot.Find(this).HasSome(out var root))
                 _animator = root.GetComponentInChildren<Animator>(includeInactive: true);
 
             if (_animator != null)
@@ -214,7 +214,8 @@ namespace Strawhenge.Navigation.Unity
             var controller = _animator.runtimeAnimatorController;
             var resolver = AnimationClipsSettingsResolverScript.Current;
 
-            if (resolver != null && resolver.TryGetSettings(controller, out var settings) && settings != null)
+            if (resolver.HasSome(out var current) && current.TryGetSettings(controller, out var settings) &&
+                settings != null)
                 return settings;
 
             WarnNoClipsSettings(controller, resolver);
@@ -222,17 +223,19 @@ namespace Strawhenge.Navigation.Unity
         }
 
         // Once per controller.
-        void WarnNoClipsSettings(RuntimeAnimatorController controller, AnimationClipsSettingsResolverScript resolver)
+        void WarnNoClipsSettings(
+            RuntimeAnimatorController controller,
+            Maybe<AnimationClipsSettingsResolverScript> resolver)
         {
             if (!_controllersWithoutClipsSettings.Add(controller))
                 return;
 
             var controllerName = controller != null ? controller.name : "(none)";
 
-            _warningLogger.LogWarning(resolver == null
+            _warningLogger.LogWarning(!resolver.HasSome(out var current)
                 ? $"No {nameof(AnimationClipsSettingsResolverScript)} in use - using the default clips settings for " +
                   $"Animator controller '{controllerName}'. Add one to a scene loaded with this character or before it."
-                : $"'{resolver.name}' has no clips settings for Animator controller '{controllerName}' - using the " +
+                : $"'{current.name}' has no clips settings for Animator controller '{controllerName}' - using the " +
                   "defaults. Add an entry for it, or register it before the Animator is given it.");
         }
 

@@ -23,18 +23,29 @@ namespace Strawhenge.Navigation.Unity.Editor
         Vector2 _scroll;
 
         [MenuItem("Strawhenge/Navigation/" + Title)]
-        static void ShowWindow() => Open(null);
+        static void ShowWindow() => Open();
 
-        // Opens the window on the controller given, or on the selected controller or the last one used.
-        public static void Open(RuntimeAnimatorController controller)
+        // Opens the window on the controller it shows, else the selected controller or the last one used.
+        public static void Open()
         {
             var window = GetWindow<AnimatorControllerCheckWindow>(Title);
 
-            if (controller != null)
-                window._controller = controller;
-            else if (window._controller == null)
+            if (window._controller == null)
                 window._controller = SelectedOrLastUsedController();
 
+            CheckAndShow(window);
+        }
+
+        // Opens the window on the controller given.
+        public static void Open(RuntimeAnimatorController controller)
+        {
+            var window = GetWindow<AnimatorControllerCheckWindow>(Title);
+            window._controller = controller;
+            CheckAndShow(window);
+        }
+
+        static void CheckAndShow(AnimatorControllerCheckWindow window)
+        {
             window.Check();
             window.Show();
         }

@@ -98,17 +98,17 @@ namespace Strawhenge.Navigation.Unity.Destination
                 return;
 
             _stationaryPivots = ProfileSources.Filter(
-                _settings.StationaryPivots, PivotProfileExtensions.FindProblem, nameof(StationaryPivots), _logger);
+                _settings.StationaryPivots, PivotProfileExtensions.TryFindProblem, nameof(StationaryPivots), _logger);
             _movingPivots = ProfileSources.Filter(
-                _settings.MovingPivots, PivotProfileExtensions.FindProblem, nameof(MovingPivots), _logger);
+                _settings.MovingPivots, PivotProfileExtensions.TryFindProblem, nameof(MovingPivots), _logger);
             _jumps = ProfileSources.Filter(
-                _settings.Jumps, JumpProfileExtensions.FindProblem, nameof(Jumps), _logger);
+                _settings.Jumps, JumpProfileExtensions.TryFindProblem, nameof(Jumps), _logger);
             _strafeJumps = ProfileSources.Filter(
-                _settings.StrafeJumps, StrafeJumpProfileExtensions.FindProblem, nameof(StrafeJumps), _logger);
+                _settings.StrafeJumps, StrafeJumpProfileExtensions.TryFindProblem, nameof(StrafeJumps), _logger);
             _jumpLandings = ProfileSources.Filter(
-                _settings.JumpLandings, LandingProfileExtensions.FindProblem, nameof(JumpLandings), _logger);
+                _settings.JumpLandings, LandingProfileExtensions.TryFindProblem, nameof(JumpLandings), _logger);
             _fallLandings = ProfileSources.Filter(
-                _settings.FallLandings, LandingProfileExtensions.FindProblem, nameof(FallLandings), _logger);
+                _settings.FallLandings, LandingProfileExtensions.TryFindProblem, nameof(FallLandings), _logger);
 
             // Only once all of them are built, so a failed build is retried rather than leaving lists missing.
             _cachedVersion = ProfileCacheVersion.Current;

@@ -186,8 +186,8 @@ namespace Strawhenge.Navigation.Unity
         // character turns to face it rather than holding its facing. Standing still and not strafing, it turns to
         // face it once it's FacingTurnStartAngle off (after FacingTurnDelay), playing a stationary pivot if one
         // matches, until it's within FacingTurnStopAngle. Ignored while moving and not strafing, and while
-        // airborne except when strafing with AllowAirborneRotation. Null for none.
-        public FacingTarget FacingTarget { get; set; }
+        // airborne except when strafing with AllowAirborneRotation. FacingTarget.None for none.
+        public FacingTarget FacingTarget { get; set; } = FacingTarget.None;
 
         public bool Walk { get; set; }
 
@@ -838,14 +838,8 @@ namespace Strawhenge.Navigation.Unity
             return true;
         }
 
-        bool TryGetFacingDirection(out Vector3 direction)
-        {
-            if (FacingTarget != null)
-                return FacingTarget.TryGetDirection(_motor.Position, out direction);
-
-            direction = default;
-            return false;
-        }
+        bool TryGetFacingDirection(out Vector3 direction) =>
+            FacingTarget.TryGetDirection(_motor.Position, out direction);
 
         void ResetFacingTurn()
         {

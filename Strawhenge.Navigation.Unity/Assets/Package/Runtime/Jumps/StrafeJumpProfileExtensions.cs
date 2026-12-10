@@ -24,16 +24,23 @@ namespace Strawhenge.Navigation.Unity
             return false;
         }
 
-        // Why settings can't use the profile, or null if they can.
-        public static string FindProblem(this IStrafeJumpProfile jump)
+        // Why settings can't use the profile: false if they can.
+        public static bool TryFindProblem(this IStrafeJumpProfile jump, out string problem)
         {
-            if (jump.Id == null)
-                return "has no jump asset assigned";
+            if (!jump.Id.HasValue)
+            {
+                problem = "has no jump asset assigned";
+                return true;
+            }
 
             if (jump.DirectionRanges.Count == 0)
-                return "has no direction ranges, so it can never match";
+            {
+                problem = "has no direction ranges, so it can never match";
+                return true;
+            }
 
-            return null;
+            problem = null;
+            return false;
         }
     }
 }

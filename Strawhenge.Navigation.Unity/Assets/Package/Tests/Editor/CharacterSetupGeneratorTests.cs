@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using FunctionalUtilities;
+using NUnit.Framework;
 using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity.Destination;
 using System;
@@ -270,7 +271,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             args.Facing = false;
             args.Warp = false;
             args.Restrictions = false;
-            args.Animator = null;
+            args.Animator = Maybe.None<Animator>();
 
             CharacterSetupGenerator.Generate(_root, args);
 
@@ -335,18 +336,21 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         [Test]
         public void Sets_the_settings_assets_given()
         {
+            var locomotionSettings = Track(ScriptableObject.CreateInstance<LocomotionSettingsScriptableObject>());
+            var destinationSettings = Track(ScriptableObject.CreateInstance<DestinationSettingsScriptableObject>());
+            var agentModes = Track(ScriptableObject.CreateInstance<NavMeshAgentModesScriptableObject>());
             var args = Args();
-            args.LocomotionSettings = Track(ScriptableObject.CreateInstance<LocomotionSettingsScriptableObject>());
-            args.DestinationSettings = Track(ScriptableObject.CreateInstance<DestinationSettingsScriptableObject>());
-            args.AgentModes = Track(ScriptableObject.CreateInstance<NavMeshAgentModesScriptableObject>());
+            args.LocomotionSettings = locomotionSettings;
+            args.DestinationSettings = destinationSettings;
+            args.AgentModes = agentModes;
 
             CharacterSetupGenerator.Generate(_root, args);
 
             var locomotion = Find<LocomotionScript>();
             var destination = Find<DestinationScript>();
-            AssertAsset(args.LocomotionSettings, locomotion, LocomotionScript.SettingsFieldName);
-            AssertAsset(args.DestinationSettings, destination, DestinationScript.SettingsFieldName);
-            Assert.AreSame(args.AgentModes, Field(destination, DestinationScript.ModesFieldName));
+            AssertAsset(locomotionSettings, locomotion, LocomotionScript.SettingsFieldName);
+            AssertAsset(destinationSettings, destination, DestinationScript.SettingsFieldName);
+            Assert.AreSame(agentModes, Field(destination, DestinationScript.ModesFieldName));
         }
 
         [Test]
@@ -424,22 +428,23 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         [Test]
         public void Sets_the_logger_on_every_script_with_a_logger_field()
         {
+            var logger = _root.AddComponent<LoggerScript>();
             var args = Args();
-            args.Logger = _root.AddComponent<LoggerScript>();
+            args.Logger = logger;
 
             CharacterSetupGenerator.Generate(_root, args);
 
-            Assert.AreSame(args.Logger, Field(Find<LocomotionScript>(), LocomotionScript.LoggerFieldName));
-            Assert.AreSame(args.Logger, Field(Find<DestinationScript>(), DestinationScript.LoggerFieldName));
-            Assert.AreSame(args.Logger, Field(Find<LocomotionToggleScript>(), LocomotionToggleScript.LoggerFieldName));
-            Assert.AreSame(args.Logger, Field(Find<FacingScript>(), FacingScript.LoggerFieldName));
-            Assert.AreSame(args.Logger,
+            Assert.AreSame(logger, Field(Find<LocomotionScript>(), LocomotionScript.LoggerFieldName));
+            Assert.AreSame(logger, Field(Find<DestinationScript>(), DestinationScript.LoggerFieldName));
+            Assert.AreSame(logger, Field(Find<LocomotionToggleScript>(), LocomotionToggleScript.LoggerFieldName));
+            Assert.AreSame(logger, Field(Find<FacingScript>(), FacingScript.LoggerFieldName));
+            Assert.AreSame(logger,
                 Field(Find<MovementRestrictionsScript>(), MovementRestrictionsScript.LoggerFieldName));
-            Assert.AreSame(args.Logger,
+            Assert.AreSame(logger,
                 Field(Find<LocomotionMovementSourceScript>(), LocomotionMovementSourceScript.LoggerFieldName));
-            Assert.AreSame(args.Logger,
+            Assert.AreSame(logger,
                 Field(Find<DestinationMovementSourceScript>(), DestinationMovementSourceScript.LoggerFieldName));
-            Assert.AreSame(args.Logger,
+            Assert.AreSame(logger,
                 Field(Find<MovementAnimationSyncScript>(), MovementAnimationSyncScript.LoggerFieldName));
         }
 

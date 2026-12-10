@@ -202,7 +202,10 @@ namespace Strawhenge.Navigation.Unity.Editor
             if (_transitionDuration < 0f || _speed <= 0f)
                 return "Speed must be above 0, and the transition duration not below 0.";
 
-            return PivotStateGenerator.FindProblem(_animatorController, _useExistingAssets ? ExistingIds() : NewIds());
+            return PivotStateGenerator.TryFindProblem(
+                _animatorController, _useExistingAssets ? ExistingIds() : NewIds(), out var problem)
+                ? problem
+                : null;
         }
 
         // Free in every pivot asset in the project and in the controller.

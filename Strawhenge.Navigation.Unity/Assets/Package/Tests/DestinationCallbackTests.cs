@@ -141,7 +141,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             character.SetActive(true);
 
             var agent = new Agent(_navMeshAgent, new FixedNavMeshAgentModes(NavMesh.AllAreas), new AgentPriorityManager());
-            _controller = new DestinationController(agent, new FakeLogger());
+            _controller = new DestinationController(agent, new FakeLogger(), new FakeDestinationSettings());
         }
 
         IEnumerator TickUntil(Func<bool> condition)

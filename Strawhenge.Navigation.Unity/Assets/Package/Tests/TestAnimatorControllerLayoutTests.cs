@@ -17,11 +17,11 @@ namespace Strawhenge.Navigation.Unity.Tests
             var layout = NavigationAnimatorLayout.Find(controller);
 
             CollectionAssert.IsEmpty(layout.Problems);
-            Assert.IsNotNull(layout.Locomotion);
-            Assert.IsNotNull(layout.Strafing);
-            Assert.IsNotNull(layout.Pivot);
-            Assert.IsNotNull(layout.Landing);
-            Assert.IsNotNull(layout.Airborne);
+            Assert.IsTrue(layout.Locomotion.HasSome());
+            Assert.IsTrue(layout.Strafing.HasSome());
+            Assert.IsTrue(layout.Pivot.HasSome());
+            Assert.IsTrue(layout.Landing.HasSome());
+            Assert.IsTrue(layout.Airborne.HasSome());
         }
 
         [Test]

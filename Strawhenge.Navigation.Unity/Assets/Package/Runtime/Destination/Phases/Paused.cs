@@ -12,11 +12,11 @@
             _agent = agent;
         }
 
-        public override void Enter(DestinationArgs args, bool strafe)
+        public override void Enter(bool strafe)
         {
             _agent.Disable();
         }
 
-        public override PhaseStep Update(DestinationArgs args, float deltaTime) => PhaseStep.Continue;
+        public override PhaseStep Update(float deltaTime) => PhaseStep.Continue;
     }
 }

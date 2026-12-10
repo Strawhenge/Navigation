@@ -19,7 +19,7 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         public string Message { get; }
 
-        // A state, state machine, controller or asset; may be null.
+        // A state, state machine, controller or asset: always set, though it may have been deleted since.
         public Object Context { get; }
 
         public override string ToString() => $"{Severity} ({Kind}): {Message}";

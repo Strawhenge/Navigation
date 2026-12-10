@@ -1,3 +1,4 @@
+using FunctionalUtilities;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -67,7 +68,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.AreEqual(NavigationLayerGenerator.LandingName, NameOf(layout.Landing));
             Assert.AreEqual(NavigationLayerGenerator.AirborneName, NameOf(layout.Airborne));
             Assert.AreEqual(NavigationLayerGenerator.JumpingName, NameOf(layout.Jumping));
-            Assert.AreSame(layout.Locomotion, _controller.layers[0].stateMachine.defaultState);
+            Assert.AreSame(FoundPart.Of(layout.Locomotion), _controller.layers[0].stateMachine.defaultState);
         }
 
         [Test]
@@ -213,7 +214,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             Assert.AreEqual(2, _controller.layers.Length);
             Assert.AreSame(upperBodyState, _controller.layers[1].stateMachine.states.Single().state);
             Assert.IsTrue(_controller.parameters.Any(x => x.name == "Wave"));
-            Assert.IsNotNull(NavigationAnimatorLayout.Find(_controller).Locomotion);
+            Assert.IsTrue(NavigationAnimatorLayout.Find(_controller).Locomotion.HasSome());
             Assert.AreEqual(0, NavigationAnimatorLayout.Find(_controller).LayerIndex);
         }
 
@@ -265,7 +266,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
             return Track((BlendTree)state.motion);
         }
 
-        static string NameOf(Object found) => found != null ? found.name : null;
+        static string NameOf<T>(Maybe<T> part) where T : Object => part.HasSome(out var found) ? found.name : null;
 
         static ChildMotion ChildAt(ChildMotion[] children, Vector2 position) =>
             children.Single(x => (x.position - position).sqrMagnitude < 0.0001f);

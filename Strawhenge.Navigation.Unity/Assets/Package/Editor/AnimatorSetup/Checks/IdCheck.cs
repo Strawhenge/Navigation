@@ -18,8 +18,7 @@ namespace Strawhenge.Navigation.Unity.Editor
             CheckTooLarge(context, AnimatorParameters.JumpId);
             CheckTooLarge(context, AnimatorParameters.LandingId);
 
-            var ids = context.Args.ProjectIds;
-            if (ids == null)
+            if (!context.Args.ProjectIds.HasSome(out var ids))
                 return;
 
             Check(context, AnimatorParameters.PivotId, ids.Pivots, "pivot");

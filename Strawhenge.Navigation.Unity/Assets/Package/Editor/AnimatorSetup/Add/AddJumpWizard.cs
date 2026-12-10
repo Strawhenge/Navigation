@@ -148,8 +148,9 @@ namespace Strawhenge.Navigation.Unity.Editor
         void OnWizardCreate()
         {
             var ids = _useExistingAssets ? ExistingIds() : NewIds();
-            var launchEventProblem = ClipNeedsLaunchEvent && _addLaunchEvent
-                ? JumpLaunchEvents.Add(_clip, _launchTime)
+            var launchEventProblem = ClipNeedsLaunchEvent && _addLaunchEvent &&
+                                     JumpLaunchEvents.HasProblemAdding(_clip, _launchTime, out var problem)
+                ? problem
                 : null;
             var created = _useExistingAssets ? new List<Object>() : CreateAssets(ids);
 
@@ -219,8 +220,10 @@ namespace Strawhenge.Navigation.Unity.Editor
             if (_transitionDuration < 0f || _speed <= 0f)
                 return "Speed must be above 0, and the transition duration not below 0.";
 
-            return JumpStateGenerator.FindProblem(
-                _animatorController, _useExistingAssets ? ExistingIds() : NewIds());
+            return JumpStateGenerator.TryFindProblem(
+                _animatorController, _useExistingAssets ? ExistingIds() : NewIds(), out var problem)
+                ? problem
+                : null;
         }
 
         // Free in every jump asset in the project and in the controller.

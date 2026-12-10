@@ -17,7 +17,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var second = new FakeJumpProfile(2, AnySpeed);
 
             var profiles = ProfileSources.Filter(
-                new IJumpProfile[] { first, second }, JumpProfileExtensions.FindProblem, "Jumps", logger);
+                new IJumpProfile[] { first, second }, JumpProfileExtensions.TryFindProblem, "Jumps", logger);
 
             CollectionAssert.AreEqual(new IJumpProfile[] { first, second }, profiles);
             CollectionAssert.IsEmpty(logger.Warnings);
@@ -30,7 +30,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             var jump = new FakeJumpProfile(1, AnySpeed);
 
             var profiles = ProfileSources.Filter(
-                new IJumpProfile[] { null, jump, null }, JumpProfileExtensions.FindProblem, "Jumps", logger);
+                new IJumpProfile[] { null, jump, null }, JumpProfileExtensions.TryFindProblem, "Jumps", logger);
 
             CollectionAssert.AreEqual(new IJumpProfile[] { jump }, profiles);
             CollectionAssert.IsEmpty(logger.Warnings);
@@ -44,7 +44,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             var profiles = ProfileSources.Filter(
                 new IJumpProfile[] { new FakeJumpProfile(null, AnySpeed), jump },
-                JumpProfileExtensions.FindProblem,
+                JumpProfileExtensions.TryFindProblem,
                 "Jumps",
                 logger);
 
@@ -60,7 +60,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             var profiles = ProfileSources.Filter(
                 new IStrafeJumpProfile[] { jump, new FakeStrafeJumpProfile(2, AnySpeed) },
-                StrafeJumpProfileExtensions.FindProblem,
+                StrafeJumpProfileExtensions.TryFindProblem,
                 "StrafeJumps",
                 logger);
 
@@ -75,7 +75,7 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             var profiles = ProfileSources.Filter(
                 new IPivotProfile[] { new FakePivotProfile(null, AnySpeed) },
-                PivotProfileExtensions.FindProblem,
+                PivotProfileExtensions.TryFindProblem,
                 "MovingPivots",
                 logger);
 

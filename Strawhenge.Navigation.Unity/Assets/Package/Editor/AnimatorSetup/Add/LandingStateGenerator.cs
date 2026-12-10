@@ -12,16 +12,17 @@ namespace Strawhenge.Navigation.Unity.Editor
     {
         const float StateSpacing = 60f;
 
-        // Why the landing can't be added, or null: the navigation layer must have the Landing sub-state machine,
-        // and nothing in it may already enter a landing on the ID.
-        public static string FindProblem(AnimatorController controller, int id)
+        // Why the landing can't be added: false if it can. The navigation layer must have the Landing sub-state
+        // machine, and nothing in it may already enter a landing on the ID.
+        public static bool TryFindProblem(AnimatorController controller, int id, out string problem)
         {
             var layout = NavigationAnimatorLayout.Find(controller);
 
-            if (layout.Landing == null)
+            if (!layout.Landing.HasSome())
             {
-                return $"'{controller.name}' has no navigation layer (a landing sub-state machine). Build one with " +
-                       "the Navigation Animator Layer tool first.";
+                problem = $"'{controller.name}' has no navigation layer (a landing sub-state machine). Build one " +
+                          "with the Navigation Animator Layer tool first.";
+                return true;
             }
 
             foreach (var walked in AnimatorControllerWalker.WalkTransitions(controller))
@@ -30,24 +31,28 @@ namespace Strawhenge.Navigation.Unity.Editor
                     AnimatorConditions.TryGetId(walked.Transition, AnimatorParameters.LandingId, out var usedId) &&
                     usedId == id)
                 {
-                    return $"{walked.Describe()} is already for Landing ID {id}.";
+                    problem = $"{walked.Describe()} is already for Landing ID {id}.";
+                    return true;
                 }
             }
 
-            return null;
+            problem = null;
+            return false;
         }
 
         public static AnimatorState AddLanding(AnimatorController controller, AddLandingArgs args)
         {
-            var problem = FindProblem(controller, args.Id);
-            if (problem != null)
+            if (TryFindProblem(controller, args.Id, out var problem))
                 throw new System.InvalidOperationException(problem);
 
             var layout = NavigationAnimatorLayout.Find(controller);
             var root = controller.layers[layout.LayerIndex].stateMachine;
 
-            var position = new Vector3(300f, StateSpacing * layout.Landing.states.Length);
-            var state = layout.Landing.AddState(layout.Landing.MakeUniqueStateName(args.Name), position);
+            // Found: TryFindProblem checked.
+            layout.Landing.HasSome(out var landing);
+
+            var position = new Vector3(300f, StateSpacing * landing.states.Length);
+            var state = landing.AddState(landing.MakeUniqueStateName(args.Name), position);
             state.motion = args.Clip;
             state.speed = args.Speed;
             state.tag = GeneratedStateTags.Landing;

@@ -92,12 +92,14 @@ namespace Strawhenge.Navigation.Unity.Editor
             var restrictions = _args.Restrictions ? EnsureOnCharacter<MovementRestrictionsScript>() : null;
 
             Set(locomotion, LocomotionScript.MotorFieldName, motor);
-            SetAsset(locomotion, LocomotionScript.SettingsFieldName, _args.LocomotionSettings);
+            _args.LocomotionSettings.Do(settings =>
+                SetAsset(locomotion, LocomotionScript.SettingsFieldName, settings));
 
             Set(destination, DestinationScript.NavMeshAgentFieldName, agent);
             Set(destination, DestinationScript.NavMeshObstacleFieldName, obstacle);
-            Set(destination, DestinationScript.ModesFieldName, _args.AgentModes);
-            SetAsset(destination, DestinationScript.SettingsFieldName, _args.DestinationSettings);
+            _args.AgentModes.Do(modes => Set(destination, DestinationScript.ModesFieldName, modes));
+            _args.DestinationSettings.Do(settings =>
+                SetAsset(destination, DestinationScript.SettingsFieldName, settings));
 
             Set(toggle, LocomotionToggleScript.LocomotionFieldName, locomotion);
             Set(toggle, LocomotionToggleScript.DestinationFieldName, destination);
@@ -112,16 +114,18 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             Set(restrictions, MovementRestrictionsScript.LocomotionFieldName, locomotion);
             Set(restrictions, MovementRestrictionsScript.DestinationFieldName, destination);
-            Set(restrictions, MovementRestrictionsScript.AnimatorFieldName, _args.Animator);
+            _args.Animator.Do(animator => Set(restrictions, MovementRestrictionsScript.AnimatorFieldName, animator));
 
-            Set(locomotion, LocomotionScript.LoggerFieldName, _args.Logger);
-            Set(destination, DestinationScript.LoggerFieldName, _args.Logger);
-            Set(toggle, LocomotionToggleScript.LoggerFieldName, _args.Logger);
-            Set(facing, FacingScript.LoggerFieldName, _args.Logger);
-            Set(restrictions, MovementRestrictionsScript.LoggerFieldName, _args.Logger);
+            _args.Logger.Do(logger =>
+            {
+                Set(locomotion, LocomotionScript.LoggerFieldName, logger);
+                Set(destination, DestinationScript.LoggerFieldName, logger);
+                Set(toggle, LocomotionToggleScript.LoggerFieldName, logger);
+                Set(facing, FacingScript.LoggerFieldName, logger);
+                Set(restrictions, MovementRestrictionsScript.LoggerFieldName, logger);
+            });
 
-            if (_args.Animator != null)
-                SetUpAnimation(motor, locomotion, destination);
+            _args.Animator.Do(animator => SetUpAnimation(motor, locomotion, destination, animator));
 
             return _result;
         }
@@ -157,7 +161,11 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         // A movement source for each of Locomotion and Destination chosen. Destination's goes first: while a trip is
         // on, it's the one moving the character.
-        void SetUpAnimation(CharacterMotorScript motor, LocomotionScript locomotion, DestinationScript destination)
+        void SetUpAnimation(
+            CharacterMotorScript motor,
+            LocomotionScript locomotion,
+            DestinationScript destination,
+            Animator animator)
         {
             var destinationSource = _args.Destination
                 ? EnsureOnCharacter<DestinationMovementSourceScript>(CharacterSetupArgs.DestinationChildName)
@@ -174,17 +182,20 @@ namespace Strawhenge.Navigation.Unity.Editor
             Set(locomotionSource, LocomotionMovementSourceScript.LocomotionFieldName, locomotion);
             SetMovementSources(manager, destinationSource, locomotionSource);
 
-            Set(sync, MovementAnimationSyncScript.AnimatorFieldName, _args.Animator);
+            Set(sync, MovementAnimationSyncScript.AnimatorFieldName, animator);
             Set(sync, MovementAnimationSyncScript.MovementSourceManagerFieldName, manager);
 
-            Set(destinationSource, DestinationMovementSourceScript.LoggerFieldName, _args.Logger);
-            Set(locomotionSource, LocomotionMovementSourceScript.LoggerFieldName, _args.Logger);
-            Set(sync, MovementAnimationSyncScript.LoggerFieldName, _args.Logger);
+            _args.Logger.Do(logger =>
+            {
+                Set(destinationSource, DestinationMovementSourceScript.LoggerFieldName, logger);
+                Set(locomotionSource, LocomotionMovementSourceScript.LoggerFieldName, logger);
+                Set(sync, MovementAnimationSyncScript.LoggerFieldName, logger);
+            });
 
-            if (!NeedsRelay(motor))
+            if (!NeedsRelay(motor, animator))
                 return;
 
-            var relay = Ensure<RootMotionRelayScript>(_args.Animator.gameObject);
+            var relay = Ensure<RootMotionRelayScript>(animator.gameObject);
             Set(relay, RootMotionRelayScript.MotorFieldName, motor);
         }
 
@@ -192,7 +203,7 @@ namespace Strawhenge.Navigation.Unity.Editor
         // characters without pivots don't). The CharacterController motor needs it only when the Animator isn't on its
         // GameObject: Unity's own root motion goes through a CharacterController beside the Animator, but moves the
         // Animator's own GameObject otherwise. In a preview the motor may not be there yet: the one chosen is used.
-        bool NeedsRelay(CharacterMotorScript motor)
+        bool NeedsRelay(CharacterMotorScript motor, Animator animator)
         {
             if (!_args.Locomotion)
                 return false;
@@ -202,7 +213,7 @@ namespace Strawhenge.Navigation.Unity.Editor
                 : _args.Motor == CharacterSetupMotor.CharacterController;
 
             return isCharacterController
-                ? _args.Animator.gameObject != _root
+                ? animator.gameObject != _root
                 : _args.RootMotionRelay;
         }
 

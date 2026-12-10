@@ -1,3 +1,4 @@
+using FunctionalUtilities;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor.Animations;
@@ -20,7 +21,9 @@ namespace Strawhenge.Navigation.Unity.Editor
             Transitions = AnimatorControllerWalker.WalkTransitions(Controller).ToArray();
 
             var layers = Controller.layers;
-            LayerRoot = Layout.LayerIndex < layers.Length ? layers[Layout.LayerIndex].stateMachine : null;
+            LayerRoot = Layout.LayerIndex < layers.Length && layers[Layout.LayerIndex].stateMachine != null
+                ? layers[Layout.LayerIndex].stateMachine
+                : Maybe.None<AnimatorStateMachine>();
         }
 
         public AnimatorCheckArgs Args { get; }
@@ -31,8 +34,8 @@ namespace Strawhenge.Navigation.Unity.Editor
 
         public NavigationAnimatorLayout Layout { get; }
 
-        // The root state machine of the layer the package's parts are on; null if the controller has no layers.
-        public AnimatorStateMachine LayerRoot { get; }
+        // The root state machine of the layer the package's parts are on; None if the controller has no layers.
+        public Maybe<AnimatorStateMachine> LayerRoot { get; }
 
         public IReadOnlyList<WalkedTransition> Transitions { get; }
 

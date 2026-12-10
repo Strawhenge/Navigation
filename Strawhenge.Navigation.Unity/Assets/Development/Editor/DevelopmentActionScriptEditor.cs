@@ -18,7 +18,7 @@ namespace Development.Editor
 
             EditorGUI.BeginDisabledGroup(!Application.isPlaying);
 
-            EditorGUI.BeginDisabledGroup(actions.Current != null);
+            EditorGUI.BeginDisabledGroup(actions.Current.HasSome());
 
             if (GUILayout.Button("Backflip (held, no gravity)"))
                 actions.Backflip();
@@ -45,9 +45,9 @@ namespace Development.Editor
 
             EditorGUILayout.Separator();
             EditorGUILayout.HelpBox(
-                actions.Current == null
-                    ? "No held action playing."
-                    : $"Playing '{actions.Current}'. Restricting movement: {actions.IsRestricting}.",
+                actions.Current
+                    .Map(current => $"Playing '{current}'. Restricting movement: {actions.IsRestricting}.")
+                    .Reduce("No held action playing."),
                 MessageType.None);
         }
 

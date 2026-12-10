@@ -16,6 +16,9 @@ namespace Strawhenge.Navigation.Unity.Destination
         // The start of the path and its first corner; reused to avoid garbage.
         readonly Vector3[] _corners = new Vector3[2];
 
+        // The request it was entered for.
+        DestinationArgs _args;
+
         public Preparing(Agent agent, TargetResolver targets, Pivoting pivoting)
         {
             _agent = agent;
@@ -23,8 +26,12 @@ namespace Strawhenge.Navigation.Unity.Destination
             _pivoting = pivoting;
         }
 
-        public override PhaseStep Update(DestinationArgs args, float deltaTime)
+        public override void Enter(DestinationArgs args, bool strafe) => _args = args;
+
+        public override PhaseStep Update(float deltaTime)
         {
+            var args = _args;
+
             if (_agent.NavMeshAgent.isOnOffMeshLink)
                 return PhaseStep.Continue;
 

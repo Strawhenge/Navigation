@@ -1,4 +1,5 @@
-﻿using Strawhenge.Common.Unity;
+﻿using FunctionalUtilities;
+using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity.Destination;
 using UnityEditor;
 using UnityEngine;
@@ -204,14 +205,17 @@ namespace Strawhenge.Navigation.Unity.Editor
             Facing = _facing,
             Warp = _warp,
             Restrictions = _restrictions,
-            Animator = _animation ? _animator : null,
+            Animator = _animation ? Optional(_animator) : Maybe.None<Animator>(),
             RootMotionRelay = _rootMotionRelay,
-            LocomotionSettings = _locomotionSettings,
-            DestinationSettings = _destinationSettings,
-            AgentModes = _agentModes,
-            Logger = _logger,
-            ChildName = _childName == null ? null : _childName.Trim()
+            LocomotionSettings = Optional(_locomotionSettings),
+            DestinationSettings = Optional(_destinationSettings),
+            AgentModes = Optional(_agentModes),
+            Logger = Optional(_logger),
+            ChildName = _childName == null ? string.Empty : _childName.Trim()
         };
+
+        // Unity's ==, so a missing object counts as not set.
+        static Maybe<T> Optional<T>(T value) where T : Object => value != null ? value : Maybe.None<T>();
 
         void Validate()
         {

@@ -14,45 +14,68 @@ namespace Strawhenge.Navigation.Unity.Editor
     {
         const float StateSpacing = 60f;
 
-        // Why the jump can't be added, or null: the navigation layer must have Locomotion, Strafing and the airborne
-        // state in a Jumping sub-state machine, and neither Locomotion nor Strafing may already enter a jump on any
-        // of the IDs.
-        public static string FindProblem(AnimatorController controller, IReadOnlyCollection<int> ids)
+        // Why the jump can't be added: false if it can. The navigation layer must have Locomotion, Strafing and the
+        // airborne state in a Jumping sub-state machine, and neither Locomotion nor Strafing may already enter a jump
+        // on any of the IDs.
+        public static bool TryFindProblem(
+            AnimatorController controller,
+            IReadOnlyCollection<int> ids,
+            out string problem)
         {
-            var layout = NavigationAnimatorLayout.Find(controller);
-
-            if (layout.Locomotion == null || layout.Strafing == null || layout.Airborne == null ||
-                layout.Jumping == null)
+            if (!TryGetParts(NavigationAnimatorLayout.Find(controller), out var parts))
             {
-                return $"'{controller.name}' has no navigation layer (Locomotion, Strafing and a Jumping sub-state " +
-                       "machine with the airborne state). Build one with the Navigation Animator Layer tool first.";
+                problem = $"'{controller.name}' has no navigation layer (Locomotion, Strafing and a Jumping " +
+                          "sub-state machine with the airborne state). Build one with the Navigation Animator Layer " +
+                          "tool first.";
+                return true;
             }
 
             if (ids.Distinct().Count() < ids.Count)
-                return "Each foot's version needs its own jump ID.";
+            {
+                problem = "Each foot's version needs its own jump ID.";
+                return true;
+            }
 
-            return FindUsedId(layout.Locomotion, ids) ?? FindUsedId(layout.Strafing, ids);
+            problem = FindUsedId(parts.Locomotion, ids) ?? FindUsedId(parts.Strafing, ids);
+            return problem != null;
         }
 
         // The states added: one, or the right-foot then the left-foot version.
         public static IReadOnlyList<AnimatorState> AddJump(AnimatorController controller, AddJumpArgs args)
         {
             var ids = args.IsPair ? new[] { args.Id, args.LeftFootPlantedId.Value } : new[] { args.Id };
-            var problem = FindProblem(controller, ids);
-            if (problem != null)
+            if (TryFindProblem(controller, ids, out var problem))
                 throw new System.InvalidOperationException(problem);
 
-            var layout = NavigationAnimatorLayout.Find(controller);
+            // Found: TryFindProblem checked.
+            TryGetParts(NavigationAnimatorLayout.Find(controller), out var parts);
 
             if (!args.IsPair)
-                return new[] { AddState(layout, args.Name, args.Id, mirror: false, args) };
+                return new[] { AddState(parts, args.Name, args.Id, mirror: false, args) };
 
             return new[]
             {
-                AddState(layout, FootVariantNames.RightPlanted(args.Name), args.Id, args.ClipStartsOnLeftFoot, args),
-                AddState(layout, FootVariantNames.LeftPlanted(args.Name), args.LeftFootPlantedId.Value,
+                AddState(parts, FootVariantNames.RightPlanted(args.Name), args.Id, args.ClipStartsOnLeftFoot, args),
+                AddState(parts, FootVariantNames.LeftPlanted(args.Name), args.LeftFootPlantedId.Value,
                     !args.ClipStartsOnLeftFoot, args)
             };
+        }
+
+        // The parts a jump goes between: false if any is missing.
+        static bool TryGetParts(
+            NavigationAnimatorLayout layout,
+            out (AnimatorState Locomotion, AnimatorState Strafing, AnimatorState Airborne, AnimatorStateMachine Jumping)
+                parts)
+        {
+            if (layout.Locomotion.HasSome(out var locomotion) && layout.Strafing.HasSome(out var strafing) &&
+                layout.Airborne.HasSome(out var airborne) && layout.Jumping.HasSome(out var jumping))
+            {
+                parts = (locomotion, strafing, airborne, jumping);
+                return true;
+            }
+
+            parts = default;
+            return false;
         }
 
         static string FindUsedId(AnimatorState source, IReadOnlyCollection<int> ids)
@@ -73,23 +96,24 @@ namespace Strawhenge.Navigation.Unity.Editor
         }
 
         static AnimatorState AddState(
-            NavigationAnimatorLayout layout,
+            (AnimatorState Locomotion, AnimatorState Strafing, AnimatorState Airborne, AnimatorStateMachine Jumping)
+                parts,
             string name,
             int id,
             bool mirror,
             AddJumpArgs args)
         {
-            var position = new Vector3(0f, StateSpacing * layout.Jumping.states.Length);
-            var state = layout.Jumping.AddState(layout.Jumping.MakeUniqueStateName(name), position);
+            var position = new Vector3(0f, StateSpacing * parts.Jumping.states.Length);
+            var state = parts.Jumping.AddState(parts.Jumping.MakeUniqueStateName(name), position);
             state.motion = args.Clip;
             state.mirror = mirror;
             state.speed = args.Speed;
             state.tag = GeneratedStateTags.Jump;
 
-            AddEnter(layout.Locomotion, state, id, args);
-            AddEnter(layout.Strafing, state, id, args);
+            AddEnter(parts.Locomotion, state, id, args);
+            AddEnter(parts.Strafing, state, id, args);
 
-            var launched = state.AddTransition(layout.Airborne);
+            var launched = state.AddTransition(parts.Airborne);
             launched.hasExitTime = true;
             launched.exitTime = args.ExitTime;
             launched.hasFixedDuration = true;

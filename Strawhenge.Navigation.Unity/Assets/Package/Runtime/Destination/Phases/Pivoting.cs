@@ -48,7 +48,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         // velocity of its last move.
         public override Vector3 Velocity => _velocity;
 
-        public override bool IsStrafing(DestinationArgs current) => _strafe;
+        public override bool KeptStrafe => _strafe;
 
         // Called by Preparing and Moving: true if a pivot matches, and they should hand over to this phase.
         // turnAngle is the signed angle from the character's facing to the way the path goes.
@@ -95,8 +95,8 @@ namespace Strawhenge.Navigation.Unity.Destination
             return false;
         }
 
-        // args isn't used: it's null if the request was cancelled meanwhile.
-        public override void Enter(DestinationArgs args, bool strafe)
+        // The request isn't needed: it may be cancelled meanwhile.
+        public override void Enter(bool strafe)
         {
             _strafe = strafe;
             _waitTime = 0f;
@@ -124,7 +124,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             PivotRequested?.Invoke(_pivotId);
         }
 
-        public override PhaseStep Update(DestinationArgs args, float deltaTime)
+        public override PhaseStep Update(float deltaTime)
         {
             _agentUnavailable |= IsAgentUnavailable();
 

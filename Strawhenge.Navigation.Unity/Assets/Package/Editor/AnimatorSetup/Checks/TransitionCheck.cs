@@ -42,10 +42,10 @@ namespace Strawhenge.Navigation.Unity.Editor
         // Unity blends states with and without Write Defaults badly, so a layer should use one or the other.
         static void CheckWriteDefaults(AnimatorCheckContext context)
         {
-            if (context.LayerRoot == null)
+            if (!context.LayerRoot.HasSome(out var layerRoot))
                 return;
 
-            var states = AnimatorControllerWalker.States(context.LayerRoot).ToArray();
+            var states = AnimatorControllerWalker.States(layerRoot).ToArray();
             var on = states.Where(x => x.writeDefaultValues).ToArray();
             var off = states.Where(x => !x.writeDefaultValues).ToArray();
 

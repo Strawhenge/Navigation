@@ -36,8 +36,8 @@ namespace Strawhenge.Navigation.Unity
 
         ILogger _unityLogger;
 
-        // What the controllers are facing, for the inspector and tests. Null for nothing.
-        internal FacingTarget Current { get; private set; }
+        // What the controllers are facing, for the inspector and tests. FacingTarget.None for nothing.
+        internal FacingTarget Current { get; private set; } = FacingTarget.None;
 
         void Awake()
         {
@@ -79,7 +79,7 @@ namespace Strawhenge.Navigation.Unity
         }
 
         // Nothing is faced.
-        public void Clear() => Apply(null);
+        public void Clear() => Apply(FacingTarget.None);
 
         ILogger Logger => _loggerOverride ?? (_logger != null
             ? _logger.Logger
