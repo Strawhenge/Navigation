@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity.Destination
 {
-    public interface IDestinationSettings
+    interface IDestinationSettings
     {
         // Horizontal speed while jumping across an off-mesh link.
         float JumpSpeed { get; }

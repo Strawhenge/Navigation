@@ -73,37 +73,37 @@ namespace Strawhenge.Navigation.Unity.Destination
                  "before carrying on without it. Must be longer than the longest pivot or landing animation.")]
         [SerializeField] float _animatorWaitTimeout = DefaultDestinationSettings.AnimatorWaitTimeout;
 
-        public float JumpSpeed => _jumpSpeed;
+        float IDestinationSettings.JumpSpeed => _jumpSpeed;
 
-        public float FallHorizontalSpeed => _fallHorizontalSpeed;
+        float IDestinationSettings.FallHorizontalSpeed => _fallHorizontalSpeed;
 
-        public float FallAcceleration => _fallAcceleration;
+        float IDestinationSettings.FallAcceleration => _fallAcceleration;
 
-        public LayerMask GroundLayers => _groundLayers;
+        LayerMask IDestinationSettings.GroundLayers => _groundLayers;
 
-        public float ApproximateSearchDistance => _approximateSearchDistance;
+        float IDestinationSettings.ApproximateSearchDistance => _approximateSearchDistance;
 
         // The profile lists are resolved on every read; DestinationController reads them through
         // CachedDestinationSettings.
-        public IPivotProfile[] StationaryPivots =>
+        IPivotProfile[] IDestinationSettings.StationaryPivots =>
             ProfileSources.Resolve(_stationaryPivots);
 
-        public IPivotProfile[] MovingPivots =>
+        IPivotProfile[] IDestinationSettings.MovingPivots =>
             ProfileSources.Resolve(_movingPivots);
 
-        public IJumpProfile[] Jumps =>
+        IJumpProfile[] IDestinationSettings.Jumps =>
             ProfileSources.Resolve(_jumps);
 
-        public IStrafeJumpProfile[] StrafeJumps =>
+        IStrafeJumpProfile[] IDestinationSettings.StrafeJumps =>
             ProfileSources.Resolve(_strafeJumps);
 
-        public ILandingProfile[] JumpLandings =>
+        ILandingProfile[] IDestinationSettings.JumpLandings =>
             ProfileSources.Resolve(_jumpLandings);
 
-        public ILandingProfile[] FallLandings =>
+        ILandingProfile[] IDestinationSettings.FallLandings =>
             ProfileSources.Resolve(_fallLandings);
 
-        public float AnimatorWaitTimeout => _animatorWaitTimeout;
+        float IDestinationSettings.AnimatorWaitTimeout => _animatorWaitTimeout;
 
         void OnValidate() => ProfileCacheVersion.Invalidate();
     }
