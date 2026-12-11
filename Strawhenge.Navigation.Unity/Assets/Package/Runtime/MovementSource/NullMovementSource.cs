@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity
 {
-    sealed class NullMovementSource : IMovementSource
+    public sealed class NullMovementSource : IMovementSource
     {
         internal static NullMovementSource Instance { get; } = new();
 
@@ -96,4 +96,3 @@ namespace Strawhenge.Navigation.Unity
         }
     }
 }
-
