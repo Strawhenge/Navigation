@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add
 {
     // How the add tools name each foot's version of a pivot or jump, and how the checker recognises them.
     static class FootVariantNames

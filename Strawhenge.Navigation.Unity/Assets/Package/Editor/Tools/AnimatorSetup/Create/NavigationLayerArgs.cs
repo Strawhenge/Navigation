@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
 {
     // The clips for a navigation layer (NavigationLayerGenerator). Any can be left out: its state or blend tree
     // child is left empty, for the user to fill in (the checker lists them).

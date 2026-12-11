@@ -1,12 +1,13 @@
 using Strawhenge.Common.Unity.Editor.Helpers;
 using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Editor.Ids;
 using Strawhenge.Navigation.Unity.Maneuvers.Landings;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add
 {
     // Adds a landing to an Animator controller's navigation layer (LandingStateGenerator), with a new landing asset
     // in the selected folder (given a free ID) or an existing one (keeping its ID).

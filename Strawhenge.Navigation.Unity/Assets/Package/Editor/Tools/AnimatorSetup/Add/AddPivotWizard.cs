@@ -1,5 +1,6 @@
 using Strawhenge.Common.Unity.Editor.Helpers;
 using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Editor.Ids;
 using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +8,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add
 {
     // Adds a pivot to an Animator controller's navigation layer (PivotStateGenerator), with new pivot assets in the
     // selected folder (given free IDs) or existing ones (keeping theirs, so one pivot plays the same in every

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
 {
     static class StrafeDirections
     {

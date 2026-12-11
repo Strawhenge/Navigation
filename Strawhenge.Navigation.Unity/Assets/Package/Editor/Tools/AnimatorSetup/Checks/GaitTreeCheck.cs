@@ -5,7 +5,7 @@ using System.Linq;
 using UnityEditor.Animations;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // The Locomotion and Strafing blend trees blend on gaits with fixed thresholds (GaitMapping), the same for every
     // character whatever its clips, and play at the speed parameters the sync script sets.

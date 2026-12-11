@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Editors
 {
     [CustomEditor(typeof(DestinationScript))]
     class DestinationScriptEditor : UnityEditor.Editor

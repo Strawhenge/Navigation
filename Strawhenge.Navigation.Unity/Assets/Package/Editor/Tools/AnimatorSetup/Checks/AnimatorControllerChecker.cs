@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // Checks an Animator controller (or override controller) against what MovementAnimationSyncScript and the
     // package's StateMachineBehaviours need, and optionally against the ID assets and the characters' settings.

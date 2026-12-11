@@ -2,7 +2,7 @@ using FunctionalUtilities;
 using System.Collections.Generic;
 using UnityEditor.Animations;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup
 {
     // The parts of a controller the package works with, found by their behaviours rather than their names, so they
     // can be renamed and moved into other sub-state machines:

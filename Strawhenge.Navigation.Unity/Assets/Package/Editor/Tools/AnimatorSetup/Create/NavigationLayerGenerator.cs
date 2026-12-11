@@ -1,4 +1,8 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Editor.Helpers;
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Animation.Gait;
+using Strawhenge.Navigation.Unity.Animation.Maneuvers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,12 +10,8 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 using Object = UnityEngine.Object;
-using Strawhenge.Common.Unity.Editor.Helpers;
-using Strawhenge.Navigation.Unity.Animation;
-using Strawhenge.Navigation.Unity.Animation.Gait;
-using Strawhenge.Navigation.Unity.Animation.Maneuvers;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
 {
     // Builds the package's navigation layer into an empty layer of a controller:
     // - every parameter MovementAnimationSyncScript sets (other parameters are left alone);

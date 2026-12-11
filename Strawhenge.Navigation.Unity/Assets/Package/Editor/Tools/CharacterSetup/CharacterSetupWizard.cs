@@ -2,11 +2,12 @@
 using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity.Destination.Modes;
 using Strawhenge.Navigation.Unity.Destination.Settings;
+using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks;
 using Strawhenge.Navigation.Unity.Locomotion.Settings;
 using UnityEditor;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.CharacterSetup
 {
     // Sets up a character (CharacterSetupGenerator) on the root GameObject chosen, listing what it will add before
     // it does. Can be run again on a character already set up: it only adds what's missing. Locomotion, Destination

@@ -1,11 +1,11 @@
+using Strawhenge.Common.Unity.Editor.Helpers;
+using Strawhenge.Navigation.Unity.Animation;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor.Animations;
 using UnityEngine;
-using Strawhenge.Common.Unity.Editor.Helpers;
-using Strawhenge.Navigation.Unity.Animation;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add
 {
     // Adds a jump wind-up to the navigation layer: a state in the Jumping sub-state machine (or one per planted
     // foot), entered on the 'Jump' trigger and its own Jump ID from both Locomotion and Strafing, going on to the

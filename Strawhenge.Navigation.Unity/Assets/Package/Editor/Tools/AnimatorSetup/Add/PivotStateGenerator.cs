@@ -1,13 +1,13 @@
+using Strawhenge.Common.Unity.Editor.Helpers;
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Animation.Gait;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
-using Strawhenge.Common.Unity.Editor.Helpers;
-using Strawhenge.Navigation.Unity.Animation;
-using Strawhenge.Navigation.Unity.Animation.Gait;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add
 {
     // Adds a pivot to the navigation layer, as the Animation contract needs it: a state in the Pivot sub-state
     // machine (or one per planted foot), entered from Locomotion while 'Pivoting' is set and on its own Pivot ID,

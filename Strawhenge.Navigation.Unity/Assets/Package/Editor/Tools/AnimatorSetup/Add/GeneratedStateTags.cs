@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add
 {
     // The tags the add tools give the states they make, to tell them apart later.
     static class GeneratedStateTags

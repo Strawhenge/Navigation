@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using NUnit.Framework;
-using Strawhenge.Navigation.Unity.Editor;
+using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
+using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add;
 using UnityEditor.Animations;
 
 namespace Strawhenge.Navigation.Unity.Tests

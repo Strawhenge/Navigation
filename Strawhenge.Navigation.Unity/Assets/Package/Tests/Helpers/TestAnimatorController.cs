@@ -1,6 +1,8 @@
+using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
+using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add;
+using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create;
 using UnityEngine;
 #if UNITY_EDITOR
-using Strawhenge.Navigation.Unity.Editor;
 using UnityEditor.Animations;
 #endif
 

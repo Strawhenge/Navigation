@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup
 {
     // A state or state machine, with the index of the layer it's on.
     sealed class LayerItem<T>

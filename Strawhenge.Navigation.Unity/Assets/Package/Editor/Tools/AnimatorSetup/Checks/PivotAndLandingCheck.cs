@@ -1,12 +1,12 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Editor.Helpers;
+using Strawhenge.Navigation.Unity.Animation;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor.Animations;
 using UnityEngine;
-using Strawhenge.Common.Unity.Editor.Helpers;
-using Strawhenge.Navigation.Unity.Animation;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // How pivot and landing states are entered and left (the Animation contract), and IDs entered twice.
     static class PivotAndLandingCheck

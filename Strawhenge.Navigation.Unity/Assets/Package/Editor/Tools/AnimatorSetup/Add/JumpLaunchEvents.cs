@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add
 {
     // The OnJumpLaunch animation event a jump wind-up's clip needs: the MovementAnimationRelayScript that
     // MovementAnimationSyncScript adds to the Animator's GameObject launches the jump when it fires. Without it the

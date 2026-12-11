@@ -1,6 +1,7 @@
+using Strawhenge.Navigation.Unity.Editor.Ids;
 using System.Collections.Generic;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // The pivot, jump and landing assets the checker compares a controller's IDs with.
     sealed class ProjectIds

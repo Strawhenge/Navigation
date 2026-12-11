@@ -7,7 +7,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // Checks an Animator controller or override controller against what the package needs, and optionally against
     // locomotion and destination settings. Report only.

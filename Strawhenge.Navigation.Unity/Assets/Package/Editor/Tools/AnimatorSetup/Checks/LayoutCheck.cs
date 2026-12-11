@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // The parts NavigationAnimatorLayout looks for: missing, duplicated or misplaced.
     static class LayoutCheck

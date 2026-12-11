@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
 {
     // Builds the package's navigation layer (NavigationLayerGenerator) into an existing controller, from the clips
     // given: into a new layer, or in place of an existing layer's contents (the base layer, usually), so a

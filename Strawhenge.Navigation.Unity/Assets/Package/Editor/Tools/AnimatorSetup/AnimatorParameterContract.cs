@@ -4,7 +4,7 @@ using Strawhenge.Navigation.Unity.Animation;
 using System.Collections.Generic;
 using UnityEditor.Animations;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup
 {
     // Every parameter MovementAnimationSyncScript sets (AnimatorParameters), with the type and default value a
     // controller needs for it. The one list the setup tools create, fix and check parameters from.

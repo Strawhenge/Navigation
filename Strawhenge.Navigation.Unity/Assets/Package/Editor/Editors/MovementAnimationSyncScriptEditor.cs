@@ -1,13 +1,15 @@
 using Strawhenge.Navigation.Unity.Animation;
 using Strawhenge.Navigation.Unity.Animation.ClipsSettings;
 using Strawhenge.Navigation.Unity.Animation.ClipsSettings.Resolver;
+using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
+using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Editors
 {
     // Shows what's wrong with the Animator's controller here, as nothing checks it at runtime: problems there show
     // only as pivots, landings and jump wind-ups being skipped after a timeout. Also where its clips settings come

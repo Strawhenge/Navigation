@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add
 {
     // A jump wind-up for JumpStateGenerator: one state, or one per planted foot (the second a mirrored copy).
     sealed class AddJumpArgs

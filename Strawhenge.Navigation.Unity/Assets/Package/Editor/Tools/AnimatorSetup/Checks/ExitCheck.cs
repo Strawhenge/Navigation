@@ -1,9 +1,9 @@
-using System.Linq;
-using UnityEditor.Animations;
 using Strawhenge.Common.Unity.Editor.Helpers;
 using Strawhenge.Navigation.Unity.Animation;
+using System.Linq;
+using UnityEditor.Animations;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // Leaving a landing or a jump goes back to Strafing while 'Strafing' is set, rather than through Locomotion.
     // (Pivots never play while strafing.) The way back can be from the sub-state machine itself or from a state

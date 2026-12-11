@@ -20,7 +20,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using Object = UnityEngine.Object;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.CharacterSetup
 {
     // Sets up a character from its root GameObject, the one that moves. For Locomotion, the motor (with its
     // CharacterController, or Rigidbody and CapsuleCollider) and, for Destination, the NavMeshAgent and

@@ -2,7 +2,7 @@ using FunctionalUtilities;
 using System;
 using System.Collections.Generic;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // What the Animator controller checker checks.
     sealed class AnimatorCheckArgs

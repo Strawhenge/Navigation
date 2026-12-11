@@ -1,12 +1,13 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Editor.Helpers;
+using Strawhenge.Navigation.Unity.Editor.Ids;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using Strawhenge.Common.Unity.Editor.Helpers;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Editors.Maneuvers
 {
     // Shows a pivot, jump or landing asset's ID read-only: the setup tools set it, and Animator controllers' transitions
     // are keyed on it. Warns when another asset of the same type has the same ID, as a copy made with Ctrl+D does,

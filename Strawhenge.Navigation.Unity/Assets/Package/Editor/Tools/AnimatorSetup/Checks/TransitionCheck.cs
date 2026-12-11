@@ -1,8 +1,8 @@
+using Strawhenge.Common.Unity.Editor.Helpers;
 using System.Linq;
 using UnityEditor.Animations;
-using Strawhenge.Common.Unity.Editor.Helpers;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // Transitions that go nowhere, normalized durations, and mixed Write Defaults.
     static class TransitionCheck

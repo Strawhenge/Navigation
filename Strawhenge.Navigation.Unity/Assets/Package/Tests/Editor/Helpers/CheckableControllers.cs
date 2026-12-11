@@ -5,6 +5,7 @@ using UnityEngine;
 using Strawhenge.Common.Unity.Editor.Helpers;
 using Strawhenge.Navigation.Unity.Animation;
 using Strawhenge.Navigation.Unity.Animation.Gait;
+using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
 
 namespace Strawhenge.Navigation.Unity.Editor.Tests
 {

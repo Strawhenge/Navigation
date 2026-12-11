@@ -1,6 +1,6 @@
 using System;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // The parameters MovementAnimationSyncScript sets, and conditions on parameters that don't exist.
     static class ParameterCheck

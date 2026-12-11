@@ -1,11 +1,12 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Editor.Helpers;
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Editor.Ids;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using Strawhenge.Common.Unity.Editor.Helpers;
-using Strawhenge.Navigation.Unity.Animation;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // The controller's pivot, jump and landing IDs against the assets that have them.
     static class IdCheck

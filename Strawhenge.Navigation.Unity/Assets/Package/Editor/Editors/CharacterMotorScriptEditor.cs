@@ -5,7 +5,7 @@ using Strawhenge.Navigation.Unity.Locomotion.Motors.Rigidbody;
 using UnityEditor;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Editors
 {
     // Flags a character whose motor doesn't get the Animator's root motion: an Animator with no RootMotionRelayScript
     // beside it. Shown here rather than logged, so setups that don't need it (and tests) aren't warned. Without one,

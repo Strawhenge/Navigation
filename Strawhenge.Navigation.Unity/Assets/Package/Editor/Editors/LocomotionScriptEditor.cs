@@ -1,11 +1,11 @@
 using FunctionalUtilities;
-using UnityEngine;
-using UnityEditor;
-using UnityEditor.SceneManagement;
 using Strawhenge.Common.Unity.Editor.Helpers;
 using Strawhenge.Navigation.Unity.Locomotion;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Editors
 {
     [CustomEditor(typeof(LocomotionScript))]
     class LocomotionScriptEditor : UnityEditor.Editor

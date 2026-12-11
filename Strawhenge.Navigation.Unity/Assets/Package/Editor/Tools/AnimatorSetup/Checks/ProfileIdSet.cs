@@ -6,7 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // The IDs a character's locomotion or destination settings can ask the Animator to play. Profiles with no
     // asset (no ID) are left out: the runtime skips them, with a warning.

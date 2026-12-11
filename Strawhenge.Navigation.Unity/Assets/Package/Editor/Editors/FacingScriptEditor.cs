@@ -2,7 +2,7 @@ using Strawhenge.Navigation.Unity.Facing;
 using UnityEditor;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Editors
 {
     // Play-mode buttons for trying facing targets in a scene: a transform (followed as it moves) or a fixed
     // position, and Clear. Shows what's being faced.

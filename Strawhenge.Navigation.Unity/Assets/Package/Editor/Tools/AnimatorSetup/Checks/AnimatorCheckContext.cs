@@ -1,11 +1,11 @@
 using FunctionalUtilities;
+using Strawhenge.Common.Unity.Editor.Helpers;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor.Animations;
 using UnityEngine;
-using Strawhenge.Common.Unity.Editor.Helpers;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // What every check reads, worked out once, and the findings they add.
     sealed class AnimatorCheckContext

@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup
 {
     // Something NavigationAnimatorLayout found wrong with a part of a controller, with a message for the user.
     sealed class AnimatorLayoutProblem

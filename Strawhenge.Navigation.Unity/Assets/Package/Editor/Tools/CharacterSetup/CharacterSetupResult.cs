@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.CharacterSetup
 {
     // What CharacterSetupGenerator added, what was already there and kept, and anything it left as it was.
     sealed class CharacterSetupResult

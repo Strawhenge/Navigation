@@ -7,6 +7,7 @@ using Strawhenge.Navigation.Unity.Animation.RootMotion;
 using Strawhenge.Navigation.Unity.Destination;
 using Strawhenge.Navigation.Unity.Destination.Modes;
 using Strawhenge.Navigation.Unity.Destination.Settings;
+using Strawhenge.Navigation.Unity.Editor.Tools.CharacterSetup;
 using Strawhenge.Navigation.Unity.Facing;
 using Strawhenge.Navigation.Unity.Locomotion;
 using Strawhenge.Navigation.Unity.Locomotion.Motors;

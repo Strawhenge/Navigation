@@ -2,7 +2,7 @@ using Strawhenge.Navigation.Unity.Warp;
 using UnityEditor;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Editors
 {
     // Play-mode buttons for trying warps in a scene: to a target transform, or to a position with an optional
     // facing. Shows what the next warp would go through.

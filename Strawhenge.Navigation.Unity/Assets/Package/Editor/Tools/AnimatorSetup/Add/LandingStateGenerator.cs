@@ -1,9 +1,9 @@
-using UnityEditor.Animations;
-using UnityEngine;
 using Strawhenge.Common.Unity.Editor.Helpers;
 using Strawhenge.Navigation.Unity.Animation;
+using UnityEditor.Animations;
+using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add
 {
     // Adds a landing to the navigation layer, as the Animation contract needs it: a state in the Landing sub-state
     // machine, entered from Any State while 'Landing' is set and on its Landing ID (with Can Transition To Self

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor.Animations;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup
 {
     // An Animator controller, or an override controller and the controller underneath it, with the clips the
     // overrides put in place of the controller's. Characters share one base controller with an override per set of

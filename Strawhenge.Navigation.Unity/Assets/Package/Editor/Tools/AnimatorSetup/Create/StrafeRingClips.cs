@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
 {
     // A clip for each direction of one of the Strafing blend tree's rings (walk or run).
     [Serializable]

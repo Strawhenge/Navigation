@@ -1,12 +1,13 @@
 using FunctionalUtilities;
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Editor.Helpers;
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor.Animations;
-using Strawhenge.Common.Unity.Editor.Helpers;
-using Strawhenge.Navigation.Unity.Animation;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // The IDs the characters' settings can ask for against the controller's transitions, and how the profiles pair
     // each foot's version of a pivot or jump.

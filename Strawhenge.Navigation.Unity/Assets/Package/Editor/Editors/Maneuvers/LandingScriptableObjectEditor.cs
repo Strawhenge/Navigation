@@ -1,10 +1,11 @@
 using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Editor.Ids;
 using Strawhenge.Navigation.Unity.Maneuvers.Landings;
 using System.Collections.Generic;
 using UnityEditor;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Editors.Maneuvers
 {
     [CustomEditor(typeof(LandingScriptableObject))]
     class LandingScriptableObjectEditor : IdScriptableObjectEditor

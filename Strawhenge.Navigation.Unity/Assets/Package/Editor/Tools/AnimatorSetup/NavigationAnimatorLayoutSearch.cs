@@ -7,7 +7,7 @@ using System.Linq;
 using UnityEditor.Animations;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup
 {
     // Looks through every layer of a controller, nested sub-state machines included, for the parts
     // NavigationAnimatorLayout describes.

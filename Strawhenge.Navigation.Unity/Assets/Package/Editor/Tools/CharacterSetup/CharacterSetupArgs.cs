@@ -5,7 +5,7 @@ using Strawhenge.Navigation.Unity.Destination.Settings;
 using Strawhenge.Navigation.Unity.Locomotion.Settings;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.CharacterSetup
 {
     // What CharacterSetupGenerator sets up on a character. The settings assets are optional: left out, the scripts'
     // settings stay as they are (their defaults, with a warning, until set).

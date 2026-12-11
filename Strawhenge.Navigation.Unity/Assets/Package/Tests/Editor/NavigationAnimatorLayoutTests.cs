@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Strawhenge.Navigation.Unity.Animation;
 using Strawhenge.Navigation.Unity.Animation.Gait;
 using Strawhenge.Navigation.Unity.Animation.Maneuvers;
+using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
 using System.Linq;
 using UnityEditor.Animations;
 using UnityEngine;

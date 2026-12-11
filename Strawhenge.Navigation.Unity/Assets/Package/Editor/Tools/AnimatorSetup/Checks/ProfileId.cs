@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks
 {
     // The ID (and left-foot ID) a pivot, jump or landing profile plays, and where it's from.
     sealed class ProfileId
