@@ -8,8 +8,8 @@ namespace Strawhenge.Navigation.Unity
     {
         [SerializeField] JumpScriptableObject _jump;
 
-        [Tooltip(JumpProfileExtensions.LeftFootPlantedTooltip)]
-        [SerializeField] JumpScriptableObject _leftFootPlantedJump;
+        [SerializeField, Tooltip(JumpProfileExtensions.LeftFootPlantedTooltip)]
+        JumpScriptableObject _leftFootPlantedJump;
 
         [SerializeField] SerializedFloatRange _speedRange;
 

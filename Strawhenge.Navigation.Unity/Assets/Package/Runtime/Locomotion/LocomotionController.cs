@@ -263,7 +263,7 @@ namespace Strawhenge.Navigation.Unity
         // being waited for is cancelled (PivotCancelled / LandingCancelled / JumpTriggerCancelled), so whatever
         // plays it drops it. Falls count from the new height, and there's no coyote time until it has stood on the
         // ground again. It faces rotation when given, else keeps its facing.
-        public void Warp(Vector3 position, Quaternion? rotation = null)
+        internal void Warp(Vector3 position, Quaternion? rotation = null)
         {
             var wasPivoting = _isPivoting;
             var wasLanding = _isLanding;

@@ -10,8 +10,8 @@ namespace Strawhenge.Navigation.Unity
     {
         [SerializeField] PivotScriptableObject _pivot;
 
-        [Tooltip(PivotProfileExtensions.LeftFootPlantedTooltip)]
-        [SerializeField] PivotScriptableObject _leftFootPlantedPivot;
+        [SerializeField, Tooltip(PivotProfileExtensions.LeftFootPlantedTooltip)]
+        PivotScriptableObject _leftFootPlantedPivot;
 
         [SerializeField] SerializedFloatRange _speedRange;
         [SerializeField] SerializedFloatRange[] _angleRanges;
@@ -22,7 +22,8 @@ namespace Strawhenge.Navigation.Unity
 
         SerializedFloatRange IPivotProfile.SpeedRange => _speedRange;
 
-        IReadOnlyList<SerializedFloatRange> IPivotProfile.AngleRanges => _angleRanges ?? Array.Empty<SerializedFloatRange>();
+        IReadOnlyList<SerializedFloatRange> IPivotProfile.AngleRanges =>
+            _angleRanges ?? Array.Empty<SerializedFloatRange>();
 
         // Assigning or clearing the pivot asset changes whether settings include this profile.
         void OnValidate() => CachedLocomotionSettings.Invalidate();

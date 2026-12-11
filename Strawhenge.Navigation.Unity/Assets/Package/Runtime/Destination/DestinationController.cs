@@ -183,7 +183,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         // and FallBegan/FallEnded and raising the cancels), and the trip starts again from the new position through
         // Preparing, or stays paused while a pause is held. It isn't a pause itself: IsPaused doesn't change. A jump,
         // drop, pivot or landing finishing after its request was cancelled just stops. Faces rotation when given.
-        public void Warp(Vector3 position, Quaternion? rotation = null)
+        internal void Warp(Vector3 position, Quaternion? rotation = null)
         {
             // First, so anything a stop sets off (Deactivated turning Locomotion on) finds the character there. The
             // agent is disabled next, before it can put the transform back.
