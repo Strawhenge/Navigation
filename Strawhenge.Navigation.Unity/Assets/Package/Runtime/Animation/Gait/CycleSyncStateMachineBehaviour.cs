@@ -2,7 +2,7 @@ using Strawhenge.Common.Unity.AnimatorBehaviours;
 using Strawhenge.Common.Unity;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.Gait
 {
     // Put on both the Locomotion and the Strafing state, to keep their walk and run cycles in step, so switching
     // between them (strafe turned on or off) carries on with the same foot landing rather than jumping to another
