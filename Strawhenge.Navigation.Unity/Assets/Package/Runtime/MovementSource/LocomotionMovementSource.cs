@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity
 {
-    public class LocomotionMovementSource : IMovementSource
+    class LocomotionMovementSource : IMovementSource
     {
         readonly LocomotionController _locomotion;
 

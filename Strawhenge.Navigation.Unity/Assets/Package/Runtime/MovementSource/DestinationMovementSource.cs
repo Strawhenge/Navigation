@@ -6,7 +6,7 @@ namespace Strawhenge.Navigation.Unity
 {
     // Active while a trip is in progress and not paused: while paused something else (Locomotion, say) moves the
     // character, so MovementSourceManagerScript picks that, and the animation sync follows it.
-    public class DestinationMovementSource : IMovementSource
+    class DestinationMovementSource : IMovementSource
     {
         readonly DestinationController _destinationController;
         bool _isActive;

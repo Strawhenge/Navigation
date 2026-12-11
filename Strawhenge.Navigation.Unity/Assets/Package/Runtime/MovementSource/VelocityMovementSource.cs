@@ -11,7 +11,7 @@ namespace Strawhenge.Navigation.Unity
     //
     // MovementSourceManagerScript uses the first active source, so put one for something that holds Locomotion
     // (which stays active while held) before the Locomotion source.
-    public sealed class VelocityMovementSource : IMovementSource
+    sealed class VelocityMovementSource : IMovementSource
     {
         readonly Func<Vector3> _getVelocity;
 
