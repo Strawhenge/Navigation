@@ -16,13 +16,13 @@ namespace Strawhenge.Navigation.Unity
         [SerializeField] SerializedFloatRange _speedRange;
         [SerializeField] SerializedFloatRange[] _angleRanges;
 
-        public FootVariantId? Id => FootVariantId.From(
+        FootVariantId? IPivotProfile.Id => FootVariantId.From(
             _pivot != null ? _pivot.Id : null,
             _leftFootPlantedPivot != null ? _leftFootPlantedPivot.Id : null);
 
-        public SerializedFloatRange SpeedRange => _speedRange;
+        SerializedFloatRange IPivotProfile.SpeedRange => _speedRange;
 
-        public IReadOnlyList<SerializedFloatRange> AngleRanges => _angleRanges ?? Array.Empty<SerializedFloatRange>();
+        IReadOnlyList<SerializedFloatRange> IPivotProfile.AngleRanges => _angleRanges ?? Array.Empty<SerializedFloatRange>();
 
         // Assigning or clearing the pivot asset changes whether settings include this profile.
         void OnValidate() => CachedLocomotionSettings.Invalidate();

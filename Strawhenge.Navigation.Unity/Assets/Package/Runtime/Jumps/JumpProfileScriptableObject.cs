@@ -13,11 +13,11 @@ namespace Strawhenge.Navigation.Unity
 
         [SerializeField] SerializedFloatRange _speedRange;
 
-        public FootVariantId? Id => FootVariantId.From(
+        FootVariantId? IJumpProfile.Id => FootVariantId.From(
             _jump != null ? _jump.Id : null,
             _leftFootPlantedJump != null ? _leftFootPlantedJump.Id : null);
 
-        public SerializedFloatRange SpeedRange => _speedRange;
+        SerializedFloatRange IJumpProfile.SpeedRange => _speedRange;
 
         // Assigning or clearing the jump asset changes whether settings include this profile.
         void OnValidate() => CachedLocomotionSettings.Invalidate();

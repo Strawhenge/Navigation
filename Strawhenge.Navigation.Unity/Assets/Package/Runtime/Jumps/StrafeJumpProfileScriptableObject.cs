@@ -10,21 +10,24 @@ namespace Strawhenge.Navigation.Unity
     {
         [SerializeField] JumpScriptableObject _jump;
 
-        [Tooltip(JumpProfileExtensions.LeftFootPlantedTooltip)]
-        [SerializeField] JumpScriptableObject _leftFootPlantedJump;
+        [Tooltip(JumpProfileExtensions.LeftFootPlantedTooltip)] 
+        [SerializeField]
+        JumpScriptableObject _leftFootPlantedJump;
 
         [SerializeField] SerializedFloatRange _speedRange;
 
-        [Tooltip(StrafeJumpProfileExtensions.DirectionRangesTooltip)]
-        [SerializeField] SerializedFloatRange[] _directionRanges;
+        [Tooltip(StrafeJumpProfileExtensions.DirectionRangesTooltip)] 
+        [SerializeField]
+        SerializedFloatRange[] _directionRanges;
 
-        public FootVariantId? Id => FootVariantId.From(
+        FootVariantId? IStrafeJumpProfile.Id => FootVariantId.From(
             _jump != null ? _jump.Id : null,
             _leftFootPlantedJump != null ? _leftFootPlantedJump.Id : null);
 
-        public SerializedFloatRange SpeedRange => _speedRange;
+        SerializedFloatRange IStrafeJumpProfile.SpeedRange => _speedRange;
 
-        public IReadOnlyList<SerializedFloatRange> DirectionRanges => _directionRanges ?? Array.Empty<SerializedFloatRange>();
+        IReadOnlyList<SerializedFloatRange> IStrafeJumpProfile.DirectionRanges =>
+            _directionRanges ?? Array.Empty<SerializedFloatRange>();
 
         // Assigning or clearing the jump asset, or the direction ranges, changes whether settings include
         // this profile.

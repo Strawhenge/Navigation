@@ -5,7 +5,7 @@ using Strawhenge.Common.Unity.Serialization;
 namespace Strawhenge.Navigation.Unity
 {
     [Serializable]
-    public class SerializedJumpProfile : IJumpProfile
+    class SerializedJumpProfile : IJumpProfile
     {
         [SerializeField] JumpScriptableObject _jump;
 
@@ -14,10 +14,10 @@ namespace Strawhenge.Navigation.Unity
 
         [SerializeField] SerializedFloatRange _speedRange;
 
-        public FootVariantId? Id => FootVariantId.From(
+        FootVariantId? IJumpProfile.Id => FootVariantId.From(
             _jump != null ? _jump.Id : null,
             _leftFootPlantedJump != null ? _leftFootPlantedJump.Id : null);
 
-        public SerializedFloatRange SpeedRange => _speedRange;
+        SerializedFloatRange IJumpProfile.SpeedRange => _speedRange;
     }
 }

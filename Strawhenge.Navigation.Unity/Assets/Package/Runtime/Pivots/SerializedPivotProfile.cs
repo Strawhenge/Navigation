@@ -6,7 +6,7 @@ using Strawhenge.Common.Unity.Serialization;
 namespace Strawhenge.Navigation.Unity
 {
     [Serializable]
-    public class SerializedPivotProfile : IPivotProfile
+    class SerializedPivotProfile : IPivotProfile
     {
         [SerializeField] PivotScriptableObject _pivot;
 
@@ -16,12 +16,12 @@ namespace Strawhenge.Navigation.Unity
         [SerializeField] SerializedFloatRange _speedRange;
         [SerializeField] SerializedFloatRange[] _angleRanges;
 
-        public FootVariantId? Id => FootVariantId.From(
+        FootVariantId? IPivotProfile.Id => FootVariantId.From(
             _pivot != null ? _pivot.Id : null,
             _leftFootPlantedPivot != null ? _leftFootPlantedPivot.Id : null);
 
-        public SerializedFloatRange SpeedRange => _speedRange;
+        SerializedFloatRange IPivotProfile.SpeedRange => _speedRange;
 
-        public IReadOnlyList<SerializedFloatRange> AngleRanges => _angleRanges ?? Array.Empty<SerializedFloatRange>();
+        IReadOnlyList<SerializedFloatRange> IPivotProfile.AngleRanges => _angleRanges ?? Array.Empty<SerializedFloatRange>();
     }
 }

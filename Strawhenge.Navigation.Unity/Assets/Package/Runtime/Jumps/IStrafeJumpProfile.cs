@@ -5,7 +5,7 @@ namespace Strawhenge.Navigation.Unity
 {
     // A jump played while strafing. Matched on speed and on the direction of the jump relative to the
     // character's facing, as a strafing character can move any way.
-    public interface IStrafeJumpProfile
+    interface IStrafeJumpProfile
     {
         // The jump asset's ID, with the left-foot jump asset's if the profile has one. Null when the profile has no
         // jump asset; such profiles are ignored by the settings caches.

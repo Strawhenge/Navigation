@@ -4,7 +4,7 @@ namespace Strawhenge.Navigation.Unity
 {
     // A jump played while not strafing. A non-strafing character faces the way it's going, so there's no
     // direction to match on.
-    public interface IJumpProfile
+    interface IJumpProfile
     {
         // The jump asset's ID, with the left-foot jump asset's if the profile has one. Null when the profile has no
         // jump asset; such profiles are ignored by the settings caches.
