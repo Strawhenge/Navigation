@@ -187,7 +187,7 @@ namespace Strawhenge.Navigation.Unity
         // face it once it's FacingTurnStartAngle off (after FacingTurnDelay), playing a stationary pivot if one
         // matches, until it's within FacingTurnStopAngle. Ignored while moving and not strafing, and while
         // airborne except when strafing with AllowAirborneRotation. FacingTarget.None for none.
-        public FacingTarget FacingTarget { get; set; } = FacingTarget.None;
+        internal FacingTarget FacingTarget { get; set; } = FacingTarget.None;
 
         public bool Walk { get; set; }
 

@@ -6,7 +6,7 @@ namespace Strawhenge.Navigation.Unity
     // A point in world space for a character to face: fixed, a transform's position, or any moving point. Given to
     // LocomotionController.FacingTarget and DestinationController.FacingTarget (FacingScript sets both), which read
     // it every step, so a moving target needs no updates from outside. Made once; reading it allocates nothing.
-    public sealed class FacingTarget
+    sealed class FacingTarget
     {
         // The default for DeadZone, in metres.
         public const float DefaultDeadZone = 0.5f;
