@@ -115,7 +115,7 @@ namespace Strawhenge.Navigation.Unity
         float _facingTurnDelayTime;
 
         // settings: pass a CachedLocomotionSettings; the profile arrays are read every step.
-        public LocomotionController(
+        internal LocomotionController(
             ICharacterMotor motor,
             ILocomotionSettings settings,
             float animatorWaitTimeout,
@@ -442,7 +442,7 @@ namespace Strawhenge.Navigation.Unity
             // demand does that once).
             _isGrounded = _motor.IsGrounded;
 
-                // Something else moves the character (see Hold).
+            // Something else moves the character (see Hold).
             if (IsHeld)
                 return BeginHeldStep(deltaTime);
 
