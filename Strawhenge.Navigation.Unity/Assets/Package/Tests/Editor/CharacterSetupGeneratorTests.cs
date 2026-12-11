@@ -29,7 +29,7 @@ using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor
 {
     // The character setup tool puts the motor, NavMeshAgent and NavMeshObstacle on the character's root and the
     // package's other scripts on a child (Locomotion's and Destination's on children of it), with every reference

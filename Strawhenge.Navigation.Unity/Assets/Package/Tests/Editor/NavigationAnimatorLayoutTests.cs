@@ -7,7 +7,7 @@ using System.Linq;
 using UnityEditor.Animations;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor
 {
     // The setup tools find the parts of a controller by their behaviours, so consumers can rename and rearrange them.
     public class NavigationAnimatorLayoutTests

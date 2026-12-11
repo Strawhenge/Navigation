@@ -9,7 +9,7 @@ using UnityEditor.Animations;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor
 {
     // The contract lists every parameter MovementAnimationSyncScript sets, with the types and defaults it needs.
     // Adding them to a controller is Common's EnsureParameters, tested there.

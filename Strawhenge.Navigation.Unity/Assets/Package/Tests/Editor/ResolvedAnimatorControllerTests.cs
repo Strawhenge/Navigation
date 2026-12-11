@@ -3,7 +3,7 @@ using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
 using UnityEditor.Animations;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor
 {
     // Characters share a base controller with an override per set of clips: the tools edit the base controller and
     // read the clips through the override.

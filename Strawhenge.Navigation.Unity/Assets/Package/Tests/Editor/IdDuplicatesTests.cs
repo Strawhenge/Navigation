@@ -3,7 +3,7 @@ using Strawhenge.Navigation.Unity.Editor.Ids;
 using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor
 {
     // Two assets of a type with one ID can't be told apart by the Animator, so the ID inspector warns about them.
     public class IdDuplicatesTests

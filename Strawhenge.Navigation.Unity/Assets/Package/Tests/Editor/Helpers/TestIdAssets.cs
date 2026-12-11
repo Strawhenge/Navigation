@@ -5,7 +5,7 @@ using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using UnityEditor;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor
 {
     // In-memory pivot, jump and landing assets with an ID, for the checker's tests. Destroy them in the tear-down.
     static class TestIdAssets

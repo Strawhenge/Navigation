@@ -11,7 +11,7 @@ using UnityEditor.Animations;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor
 {
     // The checker finds nothing wrong with a controller set up as the package needs, and reports each way one can be
     // set up wrong. Each test breaks one thing in a controller it would otherwise pass.

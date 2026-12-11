@@ -13,7 +13,7 @@ using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor
 {
     // Add jump puts a jump wind-up in the navigation layer, entered on the 'Jump' trigger and its ID from both
     // Locomotion and Strafing (the settings decide which jumps play while strafing), going on to the airborne state.

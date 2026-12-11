@@ -11,7 +11,7 @@ using UnityEditor.Animations;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor
 {
     // The navigation layer is built into a layer of an existing controller: a new one, or one cleared first.
     public class NavigationLayerGeneratorTests

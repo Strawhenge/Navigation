@@ -12,7 +12,7 @@ using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor
 {
     // Add landing puts a landing in the navigation layer as the Animation contract needs it.
     public class LandingStateGeneratorTests
