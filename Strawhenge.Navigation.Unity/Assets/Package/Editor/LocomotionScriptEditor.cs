@@ -1,3 +1,4 @@
+using FunctionalUtilities;
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -16,8 +17,10 @@ namespace Strawhenge.Navigation.Unity.Editor
             var locomotion = (LocomotionScript)target;
 
             // The logic and its state live in the controller.
-            _privateFieldInspector ??= new PrivateFieldInspector<LocomotionController>(
-                () => IsRunning(locomotion) ? locomotion.LocomotionController : null);
+            _privateFieldInspector ??= new PrivateFieldInspector<LocomotionController>(() =>
+                IsRunning(locomotion)
+                    ? locomotion.LocomotionController
+                    : ValueMaybe.None<LocomotionController>());
         }
 
         // Reading LocomotionController creates it if Awake hasn't yet (e.g. on an inactive GameObject), which Awake then
