@@ -1,6 +1,6 @@
 ﻿namespace Strawhenge.Navigation.Unity.Destination
 {
-    public interface INavMeshAgentModes
+    interface INavMeshAgentModes
     {
         INavMeshAgentMode Default { get; }
 

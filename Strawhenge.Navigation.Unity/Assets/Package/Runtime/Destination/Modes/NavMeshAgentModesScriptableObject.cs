@@ -8,8 +8,8 @@ namespace Strawhenge.Navigation.Unity.Destination
         [SerializeField] SerializedNavMeshAgentMode _default = new();
         [SerializeField] SerializedNavMeshAgentMode _leisurely = new();
 
-        public INavMeshAgentMode Default => _default;
+        INavMeshAgentMode INavMeshAgentModes.Default => _default;
 
-        public INavMeshAgentMode Leisurely => _leisurely;
+        INavMeshAgentMode INavMeshAgentModes.Leisurely => _leisurely;
     }
 }

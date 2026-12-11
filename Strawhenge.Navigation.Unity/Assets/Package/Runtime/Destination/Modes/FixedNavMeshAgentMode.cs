@@ -1,7 +1,7 @@
 ﻿namespace Strawhenge.Navigation.Unity.Destination
 {
     // An area mask with no cost overrides: every area keeps its project-wide cost.
-    public class FixedNavMeshAgentMode : INavMeshAgentMode
+    class FixedNavMeshAgentMode : INavMeshAgentMode
     {
         public FixedNavMeshAgentMode(int areaMask)
         {

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Strawhenge.Navigation.Unity.Destination
 {
     [Serializable]
-    public class SerializedNavMeshAgentMode : INavMeshAgentMode
+    class SerializedNavMeshAgentMode : INavMeshAgentMode
     {
         [SerializeField] NavMeshAreaMask _areaMask = new();
         [SerializeField] SerializedAreaCost[] _areaCosts = Array.Empty<SerializedAreaCost>();
