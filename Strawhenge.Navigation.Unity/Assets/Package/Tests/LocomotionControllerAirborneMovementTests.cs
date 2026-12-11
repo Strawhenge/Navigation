@@ -9,11 +9,11 @@ namespace Strawhenge.Navigation.Unity.Tests
         const float FallDistance = 1f;
         const float VelocityTolerance = 0.01f;
 
-        [TestCase(AirborneMovement.Controlled)]
-        [TestCase(AirborneMovement.ControlledKeepsMomentum)]
-        public void Steers_in_the_air_when_controlled(AirborneMovement movement)
+        [TestCase((int)AirborneMovement.Controlled)]
+        [TestCase((int)AirborneMovement.ControlledKeepsMomentum)]
+        public void Steers_in_the_air_when_controlled(int movement)
         {
-            var harness = RunAndJump(new FakeLocomotionSettings { AirborneMovement = movement });
+            var harness = RunAndJump(new FakeLocomotionSettings { AirborneMovement = (AirborneMovement)movement });
 
             harness.Controller.Move(Vector3.right);
             harness.StepFor(0.2f);
@@ -25,11 +25,11 @@ namespace Strawhenge.Navigation.Unity.Tests
 
         // Not straight to the input at the same speed: slows to a stop at Deceleration, then speeds up the other
         // way at Acceleration.
-        [TestCase(AirborneMovement.Controlled)]
-        [TestCase(AirborneMovement.ControlledKeepsMomentum)]
-        public void Slows_down_then_speeds_up_turning_around_in_the_air_when_controlled(AirborneMovement movement)
+        [TestCase((int)AirborneMovement.Controlled)]
+        [TestCase((int)AirborneMovement.ControlledKeepsMomentum)]
+        public void Slows_down_then_speeds_up_turning_around_in_the_air_when_controlled(int movement)
         {
-            var harness = RunAndJump(new FakeLocomotionSettings { AirborneMovement = movement });
+            var harness = RunAndJump(new FakeLocomotionSettings { AirborneMovement = (AirborneMovement)movement });
 
             harness.Controller.Move(Vector3.back);
             harness.Step();
@@ -175,11 +175,11 @@ namespace Strawhenge.Navigation.Unity.Tests
                 "The character should move the way it's steered.");
         }
 
-        [TestCase(AirborneMovement.Momentum)]
-        [TestCase(AirborneMovement.ControlledKeepsMomentum)]
-        public void Momentum_is_stopped_by_a_wall(AirborneMovement movement)
+        [TestCase((int)AirborneMovement.Momentum)]
+        [TestCase((int)AirborneMovement.ControlledKeepsMomentum)]
+        public void Momentum_is_stopped_by_a_wall(int movement)
         {
-            var harness = RunAndJump(new FakeLocomotionSettings { AirborneMovement = movement });
+            var harness = RunAndJump(new FakeLocomotionSettings { AirborneMovement = (AirborneMovement)movement });
             harness.Controller.Move(Vector3.zero);
             harness.Step();
             Assert.Greater(harness.LastRequestedSpeed, 1f, "Setup failed: the character isn't carrying momentum.");
@@ -192,11 +192,11 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.AreEqual(0f, harness.LastRequestedSpeed, VelocityTolerance, "A wall should stop the momentum.");
         }
 
-        [TestCase(AirborneMovement.Momentum)]
-        [TestCase(AirborneMovement.ControlledKeepsMomentum)]
-        public void Has_control_again_once_it_lands(AirborneMovement movement)
+        [TestCase((int)AirborneMovement.Momentum)]
+        [TestCase((int)AirborneMovement.ControlledKeepsMomentum)]
+        public void Has_control_again_once_it_lands(int movement)
         {
-            var harness = RunAndJump(new FakeLocomotionSettings { AirborneMovement = movement });
+            var harness = RunAndJump(new FakeLocomotionSettings { AirborneMovement = (AirborneMovement)movement });
             harness.Controller.Move(Vector3.zero);
             Assert.IsTrue(harness.StepUntil(() => harness.Motor.IsGrounded), "Setup failed: the character never landed.");
             Assert.Greater(harness.LastRequestedSpeed, 1f, "Setup failed: the character didn't carry its momentum.");

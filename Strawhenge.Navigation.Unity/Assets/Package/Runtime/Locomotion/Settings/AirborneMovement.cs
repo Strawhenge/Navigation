@@ -2,7 +2,7 @@ namespace Strawhenge.Navigation.Unity
 {
     // How much control there is over horizontal movement while airborne (jumping, or falling once the character
     // has dropped FallDistance). Speeds and acceleration are the ground ones.
-    public enum AirborneMovement
+    enum AirborneMovement
     {
         // Steers and changes speed in the air as on the ground; slows to a stop when the input is released.
         Controlled,
