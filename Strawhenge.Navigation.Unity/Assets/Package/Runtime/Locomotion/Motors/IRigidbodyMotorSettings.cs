@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity
 {
-    public interface IRigidbodyMotorSettings
+    interface IRigidbodyMotorSettings
     {
         // What counts as ground (and steps). Leave out the character's own layers if they aren't ignored otherwise.
         LayerMask GroundLayers { get; }

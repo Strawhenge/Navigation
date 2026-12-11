@@ -6,7 +6,7 @@ namespace Strawhenge.Navigation.Unity
     // except while locomotion is held with gravity, when only its horizontal part and turn do, and gravity owns the
     // height. Without a relay the Animator's own root motion moves it through the CharacterController all the same,
     // height included.
-    public sealed class CharacterControllerMotor : ICharacterMotor, IRootMotionHandler
+    sealed class CharacterControllerMotor : ICharacterMotor, IRootMotionHandler
     {
         // How far up inside the capsule the ground probe starts, so it finds ground it's already touching, and how
         // much smaller than the capsule it is, so it doesn't catch walls.

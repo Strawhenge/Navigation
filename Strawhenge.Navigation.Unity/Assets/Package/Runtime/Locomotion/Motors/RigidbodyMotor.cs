@@ -12,7 +12,7 @@ namespace Strawhenge.Navigation.Unity
     // with the body held kinematic and uninterpolated meanwhile, exactly as the CharacterController motor gets it.
     // Driving it through the dynamic, interpolated body instead had the Animator (per frame) and physics (per
     // step) fighting over the rotation, and the turn shook.
-    public sealed class RigidbodyMotor : ICharacterMotor, IRootMotionHandler
+    sealed class RigidbodyMotor : ICharacterMotor, IRootMotionHandler
     {
         // The ground probe starts this far up inside the capsule, so it can't start overlapping the ground.
         const float CastOffset = 0.1f;
