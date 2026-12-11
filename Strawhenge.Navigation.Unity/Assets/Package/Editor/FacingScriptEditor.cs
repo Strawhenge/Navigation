@@ -6,7 +6,7 @@ namespace Strawhenge.Navigation.Unity.Editor
     // Play-mode buttons for trying facing targets in a scene: a transform (followed as it moves) or a fixed
     // position, and Clear. Shows what's being faced.
     [CustomEditor(typeof(FacingScript))]
-    public class FacingScriptEditor : UnityEditor.Editor
+    class FacingScriptEditor : UnityEditor.Editor
     {
         FacingScript _target;
         Transform _transformTarget;

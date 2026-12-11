@@ -7,7 +7,7 @@ using UnityEngine.AI;
 namespace Strawhenge.Navigation.Unity.Editor
 {
     [CustomEditor(typeof(DestinationScript))]
-    public class DestinationScriptEditor : UnityEditor.Editor
+    class DestinationScriptEditor : UnityEditor.Editor
     {
         DestinationScript _target;
         Vector3 _location;

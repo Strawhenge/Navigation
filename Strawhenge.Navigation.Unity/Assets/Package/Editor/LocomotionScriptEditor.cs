@@ -7,7 +7,7 @@ using Strawhenge.Common.Unity.Editor.Helpers;
 namespace Strawhenge.Navigation.Unity.Editor
 {
     [CustomEditor(typeof(LocomotionScript))]
-    public class LocomotionScriptEditor : UnityEditor.Editor
+    class LocomotionScriptEditor : UnityEditor.Editor
     {
         PrivateFieldInspector<LocomotionController> _privateFieldInspector;
 

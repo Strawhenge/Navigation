@@ -9,7 +9,7 @@ namespace Strawhenge.Navigation.Unity.Editor
     // isn't on its GameObject: Unity's own root motion goes through a CharacterController beside the Animator, but
     // moves the Animator's own GameObject otherwise.
     [CustomEditor(typeof(CharacterMotorScript), editorForChildClasses: true)]
-    public class CharacterMotorScriptEditor : UnityEditor.Editor
+    class CharacterMotorScriptEditor : UnityEditor.Editor
     {
         public override void OnInspectorGUI()
         {

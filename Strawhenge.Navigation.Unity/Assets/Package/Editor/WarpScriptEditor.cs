@@ -6,7 +6,7 @@ namespace Strawhenge.Navigation.Unity.Editor
     // Play-mode buttons for trying warps in a scene: to a target transform, or to a position with an optional
     // facing. Shows what the next warp would go through.
     [CustomEditor(typeof(WarpScript))]
-    public class WarpScriptEditor : UnityEditor.Editor
+    class WarpScriptEditor : UnityEditor.Editor
     {
         WarpScript _target;
         Transform _warpTarget;
