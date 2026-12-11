@@ -1,6 +1,6 @@
 {
-    "name": "Strawhenge.Navigation.Unity.Editor.Tests",
-    "rootNamespace": "Strawhenge.Navigation.Unity.Editor.Tests",
+    "name": "Strawhenge.Navigation.Unity.Tests.Editor",
+    "rootNamespace": "Strawhenge.Navigation.Unity.Tests.Editor",
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
