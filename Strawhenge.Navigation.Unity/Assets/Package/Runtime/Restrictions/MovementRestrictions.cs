@@ -98,7 +98,7 @@ namespace Strawhenge.Navigation.Unity
         }
 
         // Every restriction held, as when the character is disabled or destroyed.
-        public void ReleaseAll()
+        internal void ReleaseAll()
         {
             var held = new MovementRestriction[_held.Count];
             _held.CopyTo(held);
