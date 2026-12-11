@@ -5,7 +5,7 @@ namespace Strawhenge.Navigation.Unity
 {
     public sealed class NullMovementSource : IMovementSource
     {
-        internal static NullMovementSource Instance { get; } = new();
+        public static NullMovementSource Instance { get; } = new();
 
         NullMovementSource()
         {
