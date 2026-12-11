@@ -4,7 +4,7 @@ using UnityEngine.AI;
 
 namespace Strawhenge.Navigation.Unity.Destination
 {
-    public class AgentPriorityManager
+    class AgentPriorityManager
     {
         readonly NavMeshAgent[] _navMeshAgents;
         Queue<NavMeshAgent> _awaitingPriority = new();
