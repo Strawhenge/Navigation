@@ -29,7 +29,7 @@ namespace Strawhenge.Navigation.Unity
         }
 
         // The animation event on a jump wind-up's clip, where the character leaves the ground.
-        public void OnJumpLaunch()
+        internal void OnJumpLaunch()
         {
             if (_sync != null)
                 _sync.LaunchJump();
