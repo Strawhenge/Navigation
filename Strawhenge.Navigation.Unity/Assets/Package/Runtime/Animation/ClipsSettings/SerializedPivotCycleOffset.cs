@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Strawhenge.Navigation.Unity
 {
     [Serializable]
-    public class SerializedPivotCycleOffset : IPivotCycleOffset
+    class SerializedPivotCycleOffset : IPivotCycleOffset
     {
         [Tooltip("The pivot, as played: a pivot's left-foot version is its own asset, with its own entry.")]
         [SerializeField] PivotScriptableObject _pivot;
