@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Strawhenge.Navigation.Unity
 {
     // Used when no motor is found: the character stays where it is. Never grounded, so it can't jump.
-    sealed class NullCharacterMotor : ICharacterMotor
+    public sealed class NullCharacterMotor : ICharacterMotor
     {
-        internal static NullCharacterMotor Instance { get; } = new();
+        public static NullCharacterMotor Instance { get; } = new();
 
         NullCharacterMotor()
         {
