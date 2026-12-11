@@ -128,31 +128,31 @@ namespace Strawhenge.Navigation.Unity
         }
 
         // A jump profile matched: its wind-up animation should play, and launch the jump (TriggerJump).
-        public event Action<FootVariantId> JumpTriggerRequested;
+        internal event Action<FootVariantId> JumpTriggerRequested;
 
         // A requested jump wind-up timed out, or the character was warped, and the jump was cancelled, so nothing
         // should launch it.
-        public event Action JumpTriggerCancelled;
+        internal event Action JumpTriggerCancelled;
 
         public event Action JumpBegan;
 
         public event Action JumpEnded;
 
-        public event Action<FootVariantId> PivotRequested;
+        internal event Action<FootVariantId> PivotRequested;
 
         // A requested pivot was given up before it was completed, as it carried the character off the ground (its
         // root motion over a ledge) or the character was warped, so whatever plays it should drop it.
-        public event Action PivotCancelled;
+        internal event Action PivotCancelled;
 
         public event Action FallBegan;
 
         public event Action FallEnded;
 
-        public event Action<int> LandingRequested;
+        internal event Action<int> LandingRequested;
 
         // A requested landing was given up before it was completed, as the character was warped or held, so
         // whatever plays it should drop it. Landings that time out are completed instead.
-        public event Action LandingCancelled;
+        internal event Action LandingCancelled;
 
         // IsHeld changed.
         public event Action<bool> HeldChanged;
@@ -539,7 +539,7 @@ namespace Strawhenge.Navigation.Unity
             }
         }
 
-        public void TriggerJump()
+        internal void TriggerJump()
         {
             if (!_isAwaitingJumpTrigger) return;
             _isAwaitingJumpTrigger = false;
@@ -567,7 +567,7 @@ namespace Strawhenge.Navigation.Unity
         }
 
         // Root motion has turned the character while the pivot played, so there's nothing left to apply.
-        public void CompletePivot()
+        internal void CompletePivot()
         {
             if (!_isPivoting) return;
 
@@ -594,7 +594,7 @@ namespace Strawhenge.Navigation.Unity
             PivotCancelled?.Invoke();
         }
 
-        public void CompleteLanding()
+        internal void CompleteLanding()
         {
             if (!_isLanding) return;
             _isLanding = false;

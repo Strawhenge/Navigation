@@ -72,7 +72,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         // A jump reached its off-mesh link and a jump profile matched: it waits there for the profile's wind-up
         // animation, until TriggerJump is called (the OnJumpLaunch animation event does this), or the
         // AnimatorWaitTimeout passes.
-        public event Action<FootVariantId> JumpTriggerRequested;
+        internal event Action<FootVariantId> JumpTriggerRequested;
         public event Action JumpBegan;
         public event Action JumpEnded;
         public event Action FallBegan;
@@ -81,18 +81,18 @@ namespace Strawhenge.Navigation.Unity.Destination
         // A pivot profile matched the turn towards the path, before setting off or on the way: the agent
         // waits until CompletePivot is called (MovementAnimationSyncScript does this), or the settings'
         // AnimatorWaitTimeout passes. Never while strafing.
-        public event Action<FootVariantId> PivotRequested;
+        internal event Action<FootVariantId> PivotRequested;
 
         // A jump or drop landed and a landing profile matched: the agent waits until CompleteLanding is
         // called (MovementAnimationSyncScript does this), or the settings' AnimatorWaitTimeout passes.
-        public event Action<int> LandingRequested;
+        internal event Action<int> LandingRequested;
 
         // A requested pivot, landing or deferred jump trigger is no longer wanted, and won't be completed:
         // the character couldn't navigate, or a pivot or landing timed out. Whatever plays them (e.g.
         // MovementAnimationSyncScript) should drop them.
-        public event Action PivotCancelled;
-        public event Action LandingCancelled;
-        public event Action JumpTriggerCancelled;
+        internal event Action PivotCancelled;
+        internal event Action LandingCancelled;
+        internal event Action JumpTriggerCancelled;
 
         // A point to face (FacingScript sets it on both controllers), read every update. A strafe trip turns to
         // face it while moving, at the agent's angular speed; jumps, drops, pivots and landings keep their facing,

@@ -18,16 +18,16 @@ namespace Strawhenge.Navigation.Unity
         // Raised when a different movement source becomes the active one.
         public event Action ActiveSourceChanged;
 
-        public event Action<FootVariantId> JumpTriggerRequested;
+        internal event Action<FootVariantId> JumpTriggerRequested;
         public event Action JumpBegan;
         public event Action JumpEnded;
-        public event Action<FootVariantId> PivotRequested;
+        internal event Action<FootVariantId> PivotRequested;
         public event Action FallBegan;
         public event Action FallEnded;
-        public event Action<int> LandingRequested;
-        public event Action PivotCancelled;
-        public event Action LandingCancelled;
-        public event Action JumpTriggerCancelled;
+        internal event Action<int> LandingRequested;
+        internal event Action PivotCancelled;
+        internal event Action LandingCancelled;
+        internal event Action JumpTriggerCancelled;
 
         public Vector3 CurrentVelocity => _activeSource.CurrentVelocity;
 
@@ -49,11 +49,11 @@ namespace Strawhenge.Navigation.Unity
                 UnsubscribeFromSourceActivity(source);
         }
 
-        public void TriggerJump() => _activeSource.TriggerJump();
+        internal void TriggerJump() => _activeSource.TriggerJump();
 
-        public void CompletePivot() => _activeSource.CompletePivot();
+        internal void CompletePivot() => _activeSource.CompletePivot();
 
-        public void CompleteLanding() => _activeSource.CompleteLanding();
+        internal void CompleteLanding() => _activeSource.CompleteLanding();
 
         void InitializeMovementSources()
         {
