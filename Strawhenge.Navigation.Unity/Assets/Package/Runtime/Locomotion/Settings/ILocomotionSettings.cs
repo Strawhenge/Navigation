@@ -1,6 +1,6 @@
 namespace Strawhenge.Navigation.Unity
 {
-    public interface ILocomotionSettings
+    interface ILocomotionSettings
     {
         float WalkSpeed { get; }
      

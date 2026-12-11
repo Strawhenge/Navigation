@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Strawhenge.Navigation.Unity
 {
     [Serializable]
-    public class SerializedLocomotionSettings : ILocomotionSettings
+    class SerializedLocomotionSettings : ILocomotionSettings
     {
         [Header("Speed")]
         [SerializeField] float _walkSpeed = DefaultLocomotionSettings.WalkSpeed;
@@ -119,72 +119,72 @@ namespace Strawhenge.Navigation.Unity
                  "straight away.")]
         [SerializeField] float _facingTurnDelay = DefaultLocomotionSettings.FacingTurnDelay;
 
-        public float WalkSpeed => _walkSpeed;
+        float ILocomotionSettings.WalkSpeed => _walkSpeed;
 
-        public float RunSpeed => _runSpeed;
+        float ILocomotionSettings.RunSpeed => _runSpeed;
 
-        public float SprintSpeed => _sprintSpeed;
+        float ILocomotionSettings.SprintSpeed => _sprintSpeed;
 
-        public float StrafeWalkSpeed => _strafeWalkSpeed;
+        float ILocomotionSettings.StrafeWalkSpeed => _strafeWalkSpeed;
 
-        public float StrafeRunSpeed => _strafeRunSpeed;
+        float ILocomotionSettings.StrafeRunSpeed => _strafeRunSpeed;
 
-        public float MinimumMoveSpeed => _minimumMoveSpeed;
+        float ILocomotionSettings.MinimumMoveSpeed => _minimumMoveSpeed;
 
-        public float Acceleration => _acceleration;
+        float ILocomotionSettings.Acceleration => _acceleration;
 
-        public float Deceleration => _deceleration;
+        float ILocomotionSettings.Deceleration => _deceleration;
 
-        public float TurnSpeed => _turnSpeed;
+        float ILocomotionSettings.TurnSpeed => _turnSpeed;
 
-        public float SharpTurnAngle => _sharpTurnAngle;
+        float ILocomotionSettings.SharpTurnAngle => _sharpTurnAngle;
 
-        public float ReversalAngle => _reversalAngle;
+        float ILocomotionSettings.ReversalAngle => _reversalAngle;
 
-        public float StationaryPivotMaxSpeed => _stationaryPivotMaxSpeed;
+        float ILocomotionSettings.StationaryPivotMaxSpeed => _stationaryPivotMaxSpeed;
 
-        public float StationaryPivotDecisionTime => _stationaryPivotDecisionTime;
+        float ILocomotionSettings.StationaryPivotDecisionTime => _stationaryPivotDecisionTime;
 
         // The profile lists are resolved on every read; LocomotionScript reads them through CachedLocomotionSettings.
-        public IPivotProfile[] StationaryPivots =>
+        IPivotProfile[] ILocomotionSettings.StationaryPivots =>
             ProfileSources.Resolve(_stationaryPivots);
 
-        public IPivotProfile[] StartPivots =>
+        IPivotProfile[] ILocomotionSettings.StartPivots =>
             ProfileSources.Resolve(_startPivots);
 
-        public IPivotProfile[] MovingPivots =>
+        IPivotProfile[] ILocomotionSettings.MovingPivots =>
             ProfileSources.Resolve(_movingPivots);
 
-        public float JumpHeight => _jumpHeight;
+        float ILocomotionSettings.JumpHeight => _jumpHeight;
 
-        public float CoyoteTime => _coyoteTime;
+        float ILocomotionSettings.CoyoteTime => _coyoteTime;
 
-        public IJumpProfile[] Jumps =>
+        IJumpProfile[] ILocomotionSettings.Jumps =>
             ProfileSources.Resolve(_jumps);
 
-        public IStrafeJumpProfile[] StrafeJumps =>
+        IStrafeJumpProfile[] ILocomotionSettings.StrafeJumps =>
             ProfileSources.Resolve(_strafeJumps);
 
-        public ILandingProfile[] JumpLandings =>
+        ILandingProfile[] ILocomotionSettings.JumpLandings =>
             ProfileSources.Resolve(_jumpLandings);
 
-        public float Gravity => _gravity;
+        float ILocomotionSettings.Gravity => _gravity;
 
-        public float FallStartSpeed => _fallStartSpeed;
+        float ILocomotionSettings.FallStartSpeed => _fallStartSpeed;
 
-        public float FallDistance => _fallDistance;
+        float ILocomotionSettings.FallDistance => _fallDistance;
 
-        public ILandingProfile[] FallLandings =>
+        ILandingProfile[] ILocomotionSettings.FallLandings =>
             ProfileSources.Resolve(_fallLandings);
 
-        public bool AllowAirborneRotation => _allowAirborneRotation;
+        bool ILocomotionSettings.AllowAirborneRotation => _allowAirborneRotation;
 
-        public AirborneMovement AirborneMovement => _airborneMovement;
+        AirborneMovement ILocomotionSettings.AirborneMovement => _airborneMovement;
 
-        public float FacingTurnStartAngle => _facingTurnStartAngle;
+        float ILocomotionSettings.FacingTurnStartAngle => _facingTurnStartAngle;
 
-        public float FacingTurnStopAngle => _facingTurnStopAngle;
+        float ILocomotionSettings.FacingTurnStopAngle => _facingTurnStopAngle;
 
-        public float FacingTurnDelay => _facingTurnDelay;
+        float ILocomotionSettings.FacingTurnDelay => _facingTurnDelay;
     }
 }
