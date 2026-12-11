@@ -1,4 +1,5 @@
-﻿using Strawhenge.Navigation.Unity.Destination;
+﻿using Strawhenge.Common.Unity.Editor.Helpers;
+using Strawhenge.Navigation.Unity.Destination;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -390,20 +391,20 @@ namespace Strawhenge.Navigation.Unity.Editor
 
             var serializedTarget = new SerializedObject(target);
             var source = serializedTarget.FindProperty(fieldName);
-            var type = source.FindPropertyRelative(SerializedSourceFields.Type);
-            var scriptableObject = source.FindPropertyRelative(SerializedSourceFields.ScriptableObject);
+            var type = source.FindPropertyRelative(SerializedSourceInternals.TypeFieldName);
+            var scriptableObject = source.FindPropertyRelative(SerializedSourceInternals.ScriptableObjectFieldName);
 
-            if (type.intValue == SerializedSourceFields.ScriptableObjectType &&
+            if (type.intValue == SerializedSourceInternals.ScriptableObjectTypeValue &&
                 scriptableObject.objectReferenceValue == asset)
                 return;
 
-            if (type.intValue != SerializedSourceFields.NoneType)
+            if (type.intValue != SerializedSourceInternals.NoneTypeValue)
             {
                 _result.Note($"{Describe(target)}: {ObjectNames.NicifyVariableName(fieldName)}.");
                 return;
             }
 
-            type.intValue = SerializedSourceFields.ScriptableObjectType;
+            type.intValue = SerializedSourceInternals.ScriptableObjectTypeValue;
             scriptableObject.objectReferenceValue = asset;
             serializedTarget.ApplyModifiedProperties();
         }

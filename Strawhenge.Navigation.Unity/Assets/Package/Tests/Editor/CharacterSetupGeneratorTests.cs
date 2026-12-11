@@ -1,6 +1,7 @@
 ﻿using FunctionalUtilities;
 using NUnit.Framework;
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Editor.Helpers;
 using Strawhenge.Navigation.Unity.Destination;
 using System;
 using System.Collections.Generic;
@@ -526,10 +527,10 @@ namespace Strawhenge.Navigation.Unity.Editor.Tests
         {
             var source = new SerializedObject(target).FindProperty(fieldName);
             Assert.AreEqual(
-                SerializedSourceFields.ScriptableObjectType,
-                source.FindPropertyRelative(SerializedSourceFields.Type).intValue,
+                SerializedSourceInternals.ScriptableObjectTypeValue,
+                source.FindPropertyRelative(SerializedSourceInternals.TypeFieldName).intValue,
                 $"{target.GetType().Name}'s {fieldName} should be set to an asset.");
-            var scriptableObject = source.FindPropertyRelative(SerializedSourceFields.ScriptableObject);
+            var scriptableObject = source.FindPropertyRelative(SerializedSourceInternals.ScriptableObjectFieldName);
             Assert.AreSame(asset, scriptableObject.objectReferenceValue);
         }
 
