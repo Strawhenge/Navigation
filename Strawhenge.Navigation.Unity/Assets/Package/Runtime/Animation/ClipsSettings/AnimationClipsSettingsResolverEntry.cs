@@ -4,19 +4,17 @@ using UnityEngine;
 namespace Strawhenge.Navigation.Unity
 {
     [Serializable]
-    public class AnimationClipsSettingsResolverEntry
+    class AnimationClipsSettingsResolverEntry
     {
         [Tooltip("The controller these settings go with: the base controller, or one of its " +
                  "AnimatorOverrideControllers.")]
-        [SerializeField] RuntimeAnimatorController _controller;
+        [SerializeField]
+        RuntimeAnimatorController _controller;
 
         [Tooltip("What the controller's animation clips are like: how fast they move the character, and their " +
                  "cycle timing.")]
-        [SerializeField] AnimationClipsSettingsScriptableObject _settings;
-
-        public AnimationClipsSettingsResolverEntry()
-        {
-        }
+        [SerializeField]
+        AnimationClipsSettingsScriptableObject _settings;
 
         internal AnimationClipsSettingsResolverEntry(
             RuntimeAnimatorController controller,
@@ -24,6 +22,11 @@ namespace Strawhenge.Navigation.Unity
         {
             _controller = controller;
             _settings = settings;
+        }
+
+        // Required for serialization.
+        AnimationClipsSettingsResolverEntry()
+        {
         }
 
         public RuntimeAnimatorController Controller => _controller;
