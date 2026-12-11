@@ -10,14 +10,12 @@ namespace Strawhenge.Navigation.Unity
     {
         [SerializeField] JumpScriptableObject _jump;
 
-        [Tooltip(JumpProfileExtensions.LeftFootPlantedTooltip)] 
-        [SerializeField]
+        [SerializeField, Tooltip(JumpProfileExtensions.LeftFootPlantedTooltip)]
         JumpScriptableObject _leftFootPlantedJump;
 
         [SerializeField] SerializedFloatRange _speedRange;
 
-        [Tooltip(StrafeJumpProfileExtensions.DirectionRangesTooltip)] 
-        [SerializeField]
+        [SerializeField, Tooltip(StrafeJumpProfileExtensions.DirectionRangesTooltip)]
         SerializedFloatRange[] _directionRanges;
 
         FootVariantId? IStrafeJumpProfile.Id => FootVariantId.From(
