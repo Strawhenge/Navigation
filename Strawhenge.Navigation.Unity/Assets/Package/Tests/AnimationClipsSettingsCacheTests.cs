@@ -1,4 +1,6 @@
 using NUnit.Framework;
+using Strawhenge.Navigation.Unity.Animation.ClipsSettings;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {

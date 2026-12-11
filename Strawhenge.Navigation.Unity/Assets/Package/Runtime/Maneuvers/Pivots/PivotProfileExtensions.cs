@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Pivots
 {
     // Matching used every frame by LocomotionScript: plain loops over the ranges, so nothing allocates.
     static class PivotProfileExtensions

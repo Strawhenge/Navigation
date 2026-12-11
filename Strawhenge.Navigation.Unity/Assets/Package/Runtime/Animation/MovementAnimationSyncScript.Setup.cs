@@ -1,7 +1,8 @@
+using Strawhenge.Navigation.Unity.MovementSource;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation
 {
     // Test hooks. Call them before Awake (while the GameObject is inactive); Awake keeps what was set.
     public partial class MovementAnimationSyncScript

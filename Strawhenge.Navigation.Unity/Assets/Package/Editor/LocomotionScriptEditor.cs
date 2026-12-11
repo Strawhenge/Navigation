@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using Strawhenge.Common.Unity.Editor.Helpers;
+using Strawhenge.Navigation.Unity.Locomotion;
 
 namespace Strawhenge.Navigation.Unity.Editor
 {

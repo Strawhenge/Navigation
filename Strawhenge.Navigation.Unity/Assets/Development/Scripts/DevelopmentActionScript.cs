@@ -1,6 +1,8 @@
 using FunctionalUtilities;
 using Strawhenge.Common.Unity.Helpers;
-using Strawhenge.Navigation.Unity;
+using Strawhenge.Navigation.Unity.Locomotion;
+using Strawhenge.Navigation.Unity.Locomotion.Motors;
+using Strawhenge.Navigation.Unity.Restrictions;
 using UnityEngine;
 
 namespace Development

@@ -1,7 +1,7 @@
 using Strawhenge.Common.Unity.AnimatorBehaviours;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.Maneuvers
 {
     // Put on the pivot sub-state machine. Tells the character's MovementAnimationSyncScript when the pivot animation
     // starts and ends. It's found through the MovementAnimationRelayScript on the Animator's GameObject, so it

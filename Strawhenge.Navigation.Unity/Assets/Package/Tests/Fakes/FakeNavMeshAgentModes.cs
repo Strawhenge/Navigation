@@ -1,4 +1,4 @@
-using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Destination.Modes;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {

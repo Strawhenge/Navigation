@@ -1,4 +1,8 @@
-﻿using System;
+﻿using Strawhenge.Navigation.Unity.Destination.Phases;
+using Strawhenge.Navigation.Unity.Destination.Settings;
+using Strawhenge.Navigation.Unity.Facing;
+using Strawhenge.Navigation.Unity.Maneuvers;
+using System;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
@@ -19,7 +23,7 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         // The request being carried out. Null when there is none, including while a jump or drop
         // finishes after its request was cancelled.
-        DestinationArgs _current;
+        DestinationArgs.DestinationArgs _current;
 
         // What the agent is doing. Null when idle. Can outlive _current: a phase that can't be interrupted
         // (a jump, drop, pivot or landing) always finishes.
@@ -123,7 +127,7 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         // The previous request, if any, is called back straight away, even mid-jump or drop. The new
         // request is followed once the jump or drop lands.
-        public void GoTo(DestinationArgs args)
+        public void GoTo(DestinationArgs.DestinationArgs args)
         {
             var previous = _current;
             var wasIdle = _phase == null;

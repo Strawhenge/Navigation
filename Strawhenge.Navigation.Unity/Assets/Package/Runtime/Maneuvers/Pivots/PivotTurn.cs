@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Pivots
 {
     // Whether a completed pivot turned the character. Measured from its rotation before and after, as root
     // motion plays the turn; a pivot that didn't turn it would otherwise match again straight away.

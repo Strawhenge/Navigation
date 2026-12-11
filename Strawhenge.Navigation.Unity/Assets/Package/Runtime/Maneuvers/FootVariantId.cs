@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers
 {
     // The ID of a pivot or jump animation, with the ID of its version for when the left foot is planted, if the
     // profile has one (such as a mirrored copy). Movement sources request both; MovementAnimationSyncScript plays the

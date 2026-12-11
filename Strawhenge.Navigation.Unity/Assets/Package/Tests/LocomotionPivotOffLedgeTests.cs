@@ -6,6 +6,10 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Navigation.Unity.Animation.RootMotion;
+using Strawhenge.Navigation.Unity.Locomotion;
+using Strawhenge.Navigation.Unity.Locomotion.Motors;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {

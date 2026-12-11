@@ -1,3 +1,4 @@
+using Strawhenge.Navigation.Unity.Animation.ClipsSettings;
 using System.Collections.Generic;
 
 namespace Strawhenge.Navigation.Unity.Tests

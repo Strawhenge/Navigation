@@ -1,7 +1,7 @@
 using Strawhenge.Common.Unity.AnimatorBehaviours;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.Gait
 {
     // Put on a state that goes back to the Locomotion state, such as a moving pivot, to say where in the walk and
     // run cycle Locomotion picks up, so the legs carry on from where this state's clip leaves them. It sets

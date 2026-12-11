@@ -1,6 +1,6 @@
 using Strawhenge.Common.Unity;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation
 {
     static class AnimatorParameters
     {

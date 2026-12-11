@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.RootMotion
 {
     // Takes the Animator's root motion from a RootMotionRelayScript (e.g. a motor that moves the character by it).
     public interface IRootMotionHandler

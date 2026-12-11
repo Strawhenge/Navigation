@@ -1,6 +1,6 @@
 ﻿using FunctionalUtilities;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.Phases
 {
     // What a phase wants next: carry on, move to another phase, or end the request with a result.
     // A struct, so returning one every frame allocates nothing.

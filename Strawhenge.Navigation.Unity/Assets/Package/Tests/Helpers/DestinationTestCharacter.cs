@@ -1,4 +1,5 @@
 using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Destination.Settings;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;

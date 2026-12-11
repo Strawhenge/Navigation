@@ -1,4 +1,6 @@
 using Strawhenge.Common.Unity.Editor.Helpers;
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;

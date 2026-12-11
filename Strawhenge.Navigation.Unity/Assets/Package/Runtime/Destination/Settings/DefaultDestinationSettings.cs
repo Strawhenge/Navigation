@@ -1,7 +1,10 @@
+using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
+using Strawhenge.Navigation.Unity.Maneuvers.Landings;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.Settings
 {
     sealed class DefaultDestinationSettings : IDestinationSettings
     {

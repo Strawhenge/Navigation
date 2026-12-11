@@ -1,4 +1,4 @@
-﻿namespace Strawhenge.Navigation.Unity.Destination
+﻿namespace Strawhenge.Navigation.Unity.Destination.PriorityManager
 {
     static class SingleAgentPriorityManager
     {

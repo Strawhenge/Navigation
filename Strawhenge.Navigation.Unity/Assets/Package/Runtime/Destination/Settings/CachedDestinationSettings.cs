@@ -1,7 +1,11 @@
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
+using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
+using Strawhenge.Navigation.Unity.Maneuvers.Landings;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.Settings
 {
     // How DestinationController reads its settings. Values are passed through, so inspector edits apply at
     // once. The profile lists are cached, because pivots are checked every frame and resolving them

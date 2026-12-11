@@ -1,6 +1,6 @@
 using Strawhenge.Common.Unity.Serialization;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Jumps
 {
     // A jump played while not strafing. A non-strafing character faces the way it's going, so there's no
     // direction to match on.

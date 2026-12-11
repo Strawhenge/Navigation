@@ -1,6 +1,7 @@
+using Strawhenge.Navigation.Unity.Animation.ClipsSettings;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.Gait
 {
     // The Locomotion and Strafing blend trees blend on a gait, not a speed, so their thresholds are the same for every
     // character whatever its clips: Locomotion has idle at 0, the slowest walk at 0.5, walk at 1, run at 2 and sprint

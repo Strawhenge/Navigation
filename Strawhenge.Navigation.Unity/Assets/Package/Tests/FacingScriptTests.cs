@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Strawhenge.Navigation.Unity.Facing;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;

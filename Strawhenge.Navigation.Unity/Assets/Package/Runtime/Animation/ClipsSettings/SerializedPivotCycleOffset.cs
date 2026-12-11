@@ -1,7 +1,8 @@
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings
 {
     [Serializable]
     class SerializedPivotCycleOffset : IPivotCycleOffset

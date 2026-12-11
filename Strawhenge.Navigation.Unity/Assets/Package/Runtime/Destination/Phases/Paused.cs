@@ -1,4 +1,4 @@
-﻿namespace Strawhenge.Navigation.Unity.Destination
+﻿namespace Strawhenge.Navigation.Unity.Destination.Phases
 {
     // A pause is held (DestinationController.Pause). Disables the agent as soon as it's entered, so it stops
     // moving the character and frees its avoidance priority slot straight away. Waits: releasing the last pause

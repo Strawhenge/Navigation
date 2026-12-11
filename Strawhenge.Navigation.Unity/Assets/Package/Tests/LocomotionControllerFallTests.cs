@@ -2,6 +2,8 @@ using NUnit.Framework;
 using System.Linq;
 using UnityEngine;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
+using Strawhenge.Navigation.Unity.Maneuvers.Landings;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {

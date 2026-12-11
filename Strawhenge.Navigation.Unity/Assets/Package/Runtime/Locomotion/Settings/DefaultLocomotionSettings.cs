@@ -1,6 +1,9 @@
+using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
+using Strawhenge.Navigation.Unity.Maneuvers.Landings;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using System;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Settings
 {
     sealed class DefaultLocomotionSettings : ILocomotionSettings
     {
@@ -23,7 +26,7 @@ namespace Strawhenge.Navigation.Unity
         internal const float FallStartSpeed = 2;
         internal const float FallDistance = 1;
         internal const bool AllowAirborneRotation = true;
-        internal const AirborneMovement AirborneMovement = Unity.AirborneMovement.Controlled;
+        internal const AirborneMovement AirborneMovement = Settings.AirborneMovement.Controlled;
         internal const float FacingTurnStartAngle = 30;
         internal const float FacingTurnStopAngle = 5;
         internal const float FacingTurnDelay = 0;

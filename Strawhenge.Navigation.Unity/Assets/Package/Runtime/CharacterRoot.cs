@@ -1,4 +1,5 @@
 ﻿using FunctionalUtilities;
+using Strawhenge.Navigation.Unity.Locomotion.Motors;
 using UnityEngine;
 using UnityEngine.AI;
 

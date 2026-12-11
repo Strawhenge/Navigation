@@ -1,3 +1,4 @@
+using Strawhenge.Navigation.Unity.Facing;
 using UnityEditor;
 using UnityEngine;
 

@@ -1,10 +1,12 @@
 using Strawhenge.Common.Unity;
 using Strawhenge.Common.Unity.Helpers;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Navigation.Unity.Locomotion.Motors;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion
 {
     // Wires up and steps a LocomotionController, which holds the logic, and the motor that moves the character.
     public sealed partial class LocomotionScript : MonoBehaviour

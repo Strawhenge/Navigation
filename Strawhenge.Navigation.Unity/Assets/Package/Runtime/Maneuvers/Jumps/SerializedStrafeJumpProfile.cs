@@ -1,9 +1,9 @@
+using Strawhenge.Common.Unity.Serialization;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Strawhenge.Common.Unity.Serialization;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Jumps
 {
     [Serializable]
     class SerializedStrafeJumpProfile : IStrafeJumpProfile

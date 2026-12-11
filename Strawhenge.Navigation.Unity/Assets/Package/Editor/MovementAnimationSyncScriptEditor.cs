@@ -1,3 +1,6 @@
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Animation.ClipsSettings;
+using Strawhenge.Navigation.Unity.Animation.ClipsSettings.Resolver;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,3 +1,5 @@
+using Strawhenge.Navigation.Unity.Destination.Modes;
+using Strawhenge.Navigation.Unity.Destination.Settings;
 using UnityEngine.AI;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 

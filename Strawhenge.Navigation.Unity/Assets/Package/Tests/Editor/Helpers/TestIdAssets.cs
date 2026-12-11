@@ -1,3 +1,6 @@
+using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
+using Strawhenge.Navigation.Unity.Maneuvers.Landings;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using UnityEditor;
 using UnityEngine;
 

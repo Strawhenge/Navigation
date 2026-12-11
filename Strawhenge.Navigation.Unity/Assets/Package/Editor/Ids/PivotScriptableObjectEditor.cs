@@ -1,4 +1,6 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using System.Collections.Generic;
 using UnityEditor;
 

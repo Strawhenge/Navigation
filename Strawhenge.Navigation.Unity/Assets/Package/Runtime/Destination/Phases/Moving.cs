@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.AI;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.Phases
 {
     // The agent follows its path at the request's speed, whether that's a walk, jog or run, handing
     // over to Jumping or Falling at off-mesh links, and to Pivoting when a moving pivot matches a turn.
@@ -14,7 +14,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         readonly Pivoting _pivoting;
 
         // The request it was entered for, or redirected to.
-        DestinationArgs _args;
+        DestinationArgs.DestinationArgs _args;
 
         public Moving(Agent agent, TargetResolver targets, Pivoting pivoting)
         {
@@ -31,7 +31,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         // Every redirect is applied in place, so the agent keeps moving.
         public override bool CanRedirectInPlace() => true;
 
-        public override void Enter(DestinationArgs args, bool strafe)
+        public override void Enter(DestinationArgs.DestinationArgs args, bool strafe)
         {
             _args = args;
 
@@ -45,7 +45,7 @@ namespace Strawhenge.Navigation.Unity.Destination
                 _agent.NavMeshAgent.isStopped = true;
         }
 
-        public override PhaseStep Redirect(DestinationArgs args)
+        public override PhaseStep Redirect(DestinationArgs.DestinationArgs args)
         {
             _args = args;
 
@@ -117,7 +117,7 @@ namespace Strawhenge.Navigation.Unity.Destination
 
         // With a stopping distance of 0, remainingDistance can stay just above 0, so arrival allows at
         // least MinArrivalDistance. Applied here rather than to the agent, so its settings are left alone.
-        bool IsAtDestination(DestinationArgs args) =>
+        bool IsAtDestination(DestinationArgs.DestinationArgs args) =>
             !_agent.NavMeshAgent.pathPending &&
             _agent.NavMeshAgent.remainingDistance <=
             (args.TargetDistance ?? Mathf.Max(_agent.NavMeshAgent.stoppingDistance, MinArrivalDistance));
@@ -148,7 +148,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             !_agent.NavMeshAgent.isOnNavMesh;
 
         // pathStatus, not path.status: the path getter allocates a new NavMeshPath on every read.
-        bool IsPathAccessible(DestinationArgs args) =>
+        bool IsPathAccessible(DestinationArgs.DestinationArgs args) =>
             _agent.NavMeshAgent.pathStatus == NavMeshPathStatus.PathComplete ||
             (!args.LocationMustBeExact && _agent.NavMeshAgent.pathStatus == NavMeshPathStatus.PathPartial);
     }

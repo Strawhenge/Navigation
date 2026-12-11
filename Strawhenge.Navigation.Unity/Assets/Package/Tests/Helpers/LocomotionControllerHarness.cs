@@ -1,3 +1,5 @@
+using Strawhenge.Navigation.Unity.Locomotion;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
 using System;
 using UnityEngine;
 

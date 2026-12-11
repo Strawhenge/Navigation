@@ -1,6 +1,9 @@
+using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
+using Strawhenge.Navigation.Unity.Maneuvers.Landings;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Settings
 {
     // How LocomotionScript reads its settings. Values are passed through, so inspector edits apply at once.
     // The profile lists are cached, because they're read every frame and resolving them allocates.

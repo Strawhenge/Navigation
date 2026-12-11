@@ -1,5 +1,6 @@
 using FunctionalUtilities;
 using NUnit.Framework;
+using Strawhenge.Navigation.Unity.Animation.Gait;
 using System;
 using System.Collections.Generic;
 using System.Linq;

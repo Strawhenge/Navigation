@@ -1,9 +1,12 @@
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Destination.Settings;
+using Strawhenge.Navigation.Unity.Maneuvers.Landings;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.Phases
 {
     // Plays a landing animation after a jump or drop: the agent stands still until the Animator completes
     // it, or AnimatorWaitTimeout passes. Can't be interrupted: a new request or a cancel is called back

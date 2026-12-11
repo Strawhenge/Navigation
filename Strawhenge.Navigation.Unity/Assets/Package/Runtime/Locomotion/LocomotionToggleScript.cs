@@ -1,10 +1,11 @@
 using Strawhenge.Common.Unity;
 using Strawhenge.Common.Unity.Helpers;
 using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Restrictions;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion
 {
     // Turns LocomotionScript on while Destination isn't moving the character (no trip, or the trip is paused), and
     // MovementRestrictionsScript isn't disabling it; off otherwise. So while a trip is paused, Locomotion is the character's body:

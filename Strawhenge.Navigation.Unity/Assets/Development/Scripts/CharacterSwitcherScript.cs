@@ -1,4 +1,5 @@
-using Strawhenge.Navigation.Unity;
+using Strawhenge.Navigation.Unity.Locomotion;
+using Strawhenge.Navigation.Unity.Locomotion.Motors;
 using UnityEngine;
 using UnityEngine.InputSystem;
 

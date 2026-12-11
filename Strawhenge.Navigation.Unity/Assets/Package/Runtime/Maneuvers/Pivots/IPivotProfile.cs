@@ -1,7 +1,7 @@
-using System.Collections.Generic;
 using Strawhenge.Common.Unity.Serialization;
+using System.Collections.Generic;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Pivots
 {
     interface IPivotProfile
     {

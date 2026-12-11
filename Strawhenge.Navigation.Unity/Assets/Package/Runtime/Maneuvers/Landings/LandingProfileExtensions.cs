@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Landings
 {
     // Matching used by LocomotionScript when landing; nothing allocates.
     static class LandingProfileExtensions

@@ -1,6 +1,8 @@
 using NUnit.Framework;
 using UnityEngine;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using System;
 
 namespace Strawhenge.Navigation.Unity.Tests

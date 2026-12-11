@@ -1,4 +1,10 @@
 using NUnit.Framework;
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Animation.Gait;
+using Strawhenge.Navigation.Unity.Animation.Maneuvers;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
+using Strawhenge.Navigation.Unity.Maneuvers;
+using Strawhenge.Navigation.Unity.MovementSource;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;

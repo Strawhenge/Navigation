@@ -1,7 +1,10 @@
+using Strawhenge.Navigation.Unity.Destination.Settings;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
+using Strawhenge.Navigation.Unity.Maneuvers;
+using Strawhenge.Navigation.Unity.Maneuvers.Landings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Strawhenge.Navigation.Unity.Destination;
 
 namespace Strawhenge.Navigation.Unity.Editor
 {

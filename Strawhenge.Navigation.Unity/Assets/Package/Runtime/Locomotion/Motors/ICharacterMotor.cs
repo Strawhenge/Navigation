@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Motors
 {
     // Moves the character for LocomotionController: a CharacterController, a Rigidbody, a third-party
     // controller... The controller decides how the character should move; the motor carries it out.

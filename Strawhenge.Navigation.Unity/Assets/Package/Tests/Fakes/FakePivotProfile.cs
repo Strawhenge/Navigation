@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Navigation.Unity.Maneuvers;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {

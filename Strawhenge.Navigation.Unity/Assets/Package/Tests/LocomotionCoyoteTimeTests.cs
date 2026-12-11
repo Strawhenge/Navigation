@@ -1,4 +1,7 @@
 using NUnit.Framework;
+using Strawhenge.Navigation.Unity.Locomotion;
+using Strawhenge.Navigation.Unity.Locomotion.Motors;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
 using System;
 using System.Collections;
 using System.Collections.Generic;

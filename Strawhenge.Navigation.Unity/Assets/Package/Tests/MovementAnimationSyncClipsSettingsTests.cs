@@ -1,4 +1,8 @@
 using NUnit.Framework;
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Animation.ClipsSettings;
+using Strawhenge.Navigation.Unity.Animation.ClipsSettings.Resolver;
+using Strawhenge.Navigation.Unity.MovementSource;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;

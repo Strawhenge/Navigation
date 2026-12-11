@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Jumps
 {
     // Matching used when a jump starts: plain loops over the ranges, so nothing allocates.
     static class StrafeJumpProfileExtensions

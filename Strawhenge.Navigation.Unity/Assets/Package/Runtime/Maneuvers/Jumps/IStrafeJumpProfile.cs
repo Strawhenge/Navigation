@@ -1,7 +1,7 @@
-using System.Collections.Generic;
 using Strawhenge.Common.Unity.Serialization;
+using System.Collections.Generic;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Jumps
 {
     // A jump played while strafing. Matched on speed and on the direction of the jump relative to the
     // character's facing, as a strafing character can move any way.

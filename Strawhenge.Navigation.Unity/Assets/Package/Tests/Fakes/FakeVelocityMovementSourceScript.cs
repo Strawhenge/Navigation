@@ -1,3 +1,4 @@
+using Strawhenge.Navigation.Unity.MovementSource.Velocity;
 using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity.Tests

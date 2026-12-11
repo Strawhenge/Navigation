@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
 using System;
 
 namespace Strawhenge.Navigation.Unity.Tests

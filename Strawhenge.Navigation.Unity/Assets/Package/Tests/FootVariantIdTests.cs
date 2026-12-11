@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Strawhenge.Navigation.Unity.Maneuvers;
 
 namespace Strawhenge.Navigation.Unity.Tests
 {

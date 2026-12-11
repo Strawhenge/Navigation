@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.MovementSource.Velocity
 {
     // Base for a script that's a velocity-only movement source (see VelocityMovementSource): implement Velocity, and
     // call Activate / Deactivate as whatever moves the character starts and stops, typically from its events.

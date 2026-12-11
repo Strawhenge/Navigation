@@ -1,6 +1,8 @@
+using Strawhenge.Navigation.Unity.Locomotion.Motors;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion
 {
     // Test hooks. Call them before Awake (while the GameObject is inactive); Awake keeps what was set.
     public sealed partial class LocomotionScript

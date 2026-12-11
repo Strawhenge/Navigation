@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Strawhenge.Navigation.Unity.Animation.Gait;
 using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity.Tests

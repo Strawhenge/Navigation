@@ -1,7 +1,8 @@
-using UnityEngine;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
+using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Landings
 {
     [CreateAssetMenu(menuName = "Strawhenge/Navigation/Landing Profile")]
     public class LandingProfileScriptableObject : ScriptableObject, ILandingProfile

@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.Gait
 {
     // Test hooks.
     public partial class LocomotionCycleOffsetStateMachineBehaviour

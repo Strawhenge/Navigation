@@ -1,11 +1,12 @@
 using FunctionalUtilities;
+using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Locomotion;
 using System;
 using System.Collections.Generic;
-using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Restrictions
 {
     // Stops the character moving as usual while something else is in charge of it, one MovementRestriction per
     // reason. Reasons combine: each holds its own, and the character moves as usual again once the last is released.

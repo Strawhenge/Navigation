@@ -1,7 +1,8 @@
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
 using System.Collections.Generic;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings
 {
     // How MovementAnimationSyncScript reads its clips settings. Values are passed through, so inspector edits apply
     // at once. The pivot cycle offsets are kept by pivot ID, as they're looked up every frame a pivot plays; see

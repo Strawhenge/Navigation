@@ -1,3 +1,7 @@
+using Strawhenge.Navigation.Unity.Animation.RootMotion;
+using Strawhenge.Navigation.Unity.Locomotion.Motors;
+using Strawhenge.Navigation.Unity.Locomotion.Motors.CharacterController;
+using Strawhenge.Navigation.Unity.Locomotion.Motors.Rigidbody;
 using UnityEditor;
 using UnityEngine;
 

@@ -1,5 +1,6 @@
 using Strawhenge.Common.Unity;
 using Strawhenge.Common.Unity.Editor.Helpers;
+using Strawhenge.Navigation.Unity.Animation;
 using System.Collections.Generic;
 using UnityEditor.Animations;
 

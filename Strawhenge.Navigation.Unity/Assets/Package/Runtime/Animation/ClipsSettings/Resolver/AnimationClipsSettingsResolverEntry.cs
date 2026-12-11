@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings.Resolver
 {
     [Serializable]
     class AnimationClipsSettingsResolverEntry

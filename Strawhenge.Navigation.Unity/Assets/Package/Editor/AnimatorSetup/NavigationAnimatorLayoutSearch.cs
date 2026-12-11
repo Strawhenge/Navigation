@@ -1,4 +1,7 @@
 using FunctionalUtilities;
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Animation.Gait;
+using Strawhenge.Navigation.Unity.Animation.Maneuvers;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor.Animations;

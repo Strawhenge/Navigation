@@ -1,9 +1,17 @@
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Facing;
+using Strawhenge.Navigation.Unity.Locomotion.Motors;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
+using Strawhenge.Navigation.Unity.Maneuvers;
+using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
+using Strawhenge.Navigation.Unity.Maneuvers.Landings;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion
 {
     // Direct-control locomotion: speeds, turning, pivots, jumps, coyote time, falls and landings. Knows nothing
     // about how the character is moved; ICharacterMotor does that. LocomotionScript wires it up, steps it and

@@ -1,6 +1,6 @@
 using Strawhenge.Common.Unity.Serialization;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Landings
 {
     interface ILandingProfile
     {

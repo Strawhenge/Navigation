@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Settings
 {
     // Shared by every settings cache (CachedLocomotionSettings, CachedDestinationSettings). In the Editor,
     // OnValidate on anything that can change a profile list calls Invalidate(), and every cache rebuilds

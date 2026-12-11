@@ -1,10 +1,11 @@
 using FunctionalUtilities;
 using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Locomotion;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Restrictions
 {
     // The character's MovementRestrictions: what consumers call when something else takes charge of the character's
     // movement (see MovementRestrictions). Every restriction held is released when this is disabled or destroyed, so a

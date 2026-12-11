@@ -1,6 +1,8 @@
 ﻿using FunctionalUtilities;
 using Strawhenge.Common.Unity;
-using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Destination.Modes;
+using Strawhenge.Navigation.Unity.Destination.Settings;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
 using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity.Editor

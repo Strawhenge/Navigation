@@ -1,5 +1,6 @@
 using Strawhenge.Common.Unity.Editor.Helpers;
-using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Destination.Settings;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
 using System;
 using System.Collections.Generic;
 using UnityEditor;

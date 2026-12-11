@@ -1,3 +1,8 @@
+using Strawhenge.Navigation.Unity.Locomotion;
+using Strawhenge.Navigation.Unity.Locomotion.Motors;
+using Strawhenge.Navigation.Unity.Locomotion.Motors.CharacterController;
+using Strawhenge.Navigation.Unity.Locomotion.Motors.Rigidbody;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
 using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings.Resolver
 {
     // Which clips settings go with each Animator controller, for every MovementAnimationSyncScript. Each finds the one
     // in use (Current) in its Start, after every Awake and OnEnable, and asks it again whenever its Animator is given

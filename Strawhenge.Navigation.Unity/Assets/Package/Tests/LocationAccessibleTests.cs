@@ -1,5 +1,7 @@
 using NUnit.Framework;
 using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Destination.Modes;
+using Strawhenge.Navigation.Unity.Destination.PriorityManager;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;

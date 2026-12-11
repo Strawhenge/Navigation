@@ -1,10 +1,16 @@
 using FunctionalUtilities;
-using UnityEngine;
 using Strawhenge.Common.Unity;
+using Strawhenge.Navigation.Unity.Animation.ClipsSettings;
+using Strawhenge.Navigation.Unity.Animation.ClipsSettings.Resolver;
+using Strawhenge.Navigation.Unity.Animation.Gait;
+using Strawhenge.Navigation.Unity.Animation.Maneuvers;
+using Strawhenge.Navigation.Unity.Maneuvers;
+using Strawhenge.Navigation.Unity.MovementSource;
 using System.Collections.Generic;
+using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation
 {
     // Drives the character's Animator from the active movement source. Can go anywhere on the character: on the
     // Animator's GameObject, or on a child of the character's root. It adds a MovementAnimationRelayScript to the

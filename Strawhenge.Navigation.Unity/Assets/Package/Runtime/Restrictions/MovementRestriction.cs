@@ -1,7 +1,8 @@
 using FunctionalUtilities;
 using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Locomotion;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Restrictions
 {
     // One reason the character isn't moving as usual (MovementRestrictions.Disable or Hold). Release it when the
     // reason ends, including when its holder is disabled or destroyed: one that's never released keeps the character

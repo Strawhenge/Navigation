@@ -2,7 +2,7 @@
 using System.Linq;
 using UnityEngine.AI;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.PriorityManager
 {
     class AgentPriorityManager
     {

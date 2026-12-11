@@ -1,6 +1,7 @@
+using Strawhenge.Navigation.Unity.Locomotion.Motors;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.RootMotion
 {
     // Put on the Animator's GameObject (the character's root or a child). Hands the Animator's root motion to the
     // character's motor when it's an IRootMotionHandler (the rigidbody motor is), so it can move the character by

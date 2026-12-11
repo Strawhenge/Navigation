@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Jumps
 {
     // Picks the jump to play when a jump starts, for locomotion and destination alike. Nothing allocates.
     static class JumpMatching

@@ -1,7 +1,7 @@
 using Strawhenge.Navigation.Unity.Destination;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.MovementSource.Destination
 {
     // Test hooks. Call them before MovementSource is first read.
     public partial class DestinationMovementSourceScript

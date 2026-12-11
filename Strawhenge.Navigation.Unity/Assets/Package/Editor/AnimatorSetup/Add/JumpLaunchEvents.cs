@@ -1,3 +1,4 @@
+using Strawhenge.Navigation.Unity.Animation;
 using System;
 using System.Linq;
 using UnityEditor;

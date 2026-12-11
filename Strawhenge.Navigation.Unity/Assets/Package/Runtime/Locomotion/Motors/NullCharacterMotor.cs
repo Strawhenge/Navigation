@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Motors
 {
     // Used when no motor is found: the character stays where it is. Never grounded, so it can't jump.
     public sealed class NullCharacterMotor : ICharacterMotor

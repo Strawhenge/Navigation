@@ -1,8 +1,9 @@
+using Strawhenge.Navigation.Unity.Maneuvers;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.MovementSource
 {
     public sealed partial class MovementSourceManagerScript : MonoBehaviour
     {

@@ -1,5 +1,8 @@
 using NUnit.Framework;
 using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Destination.DestinationArgs;
+using Strawhenge.Navigation.Unity.MovementSource;
+using Strawhenge.Navigation.Unity.MovementSource.Destination;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;

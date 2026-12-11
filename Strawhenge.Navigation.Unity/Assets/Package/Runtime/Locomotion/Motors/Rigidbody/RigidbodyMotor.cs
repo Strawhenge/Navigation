@@ -1,6 +1,7 @@
+using Strawhenge.Navigation.Unity.Animation.RootMotion;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Motors.Rigidbody
 {
     // Moves a dynamic Rigidbody with an upright CapsuleCollider by setting its velocity each physics step. The
     // locomotion controller owns gravity (the Rigidbody doesn't use its own), so jump height and coyote time mean
@@ -29,7 +30,7 @@ namespace Strawhenge.Navigation.Unity
 
         const int MaxHits = 8;
 
-        readonly Rigidbody _rigidbody;
+        readonly UnityEngine.Rigidbody _rigidbody;
         readonly CapsuleCollider _capsule;
         readonly IRigidbodyMotorSettings _settings;
         readonly Transform _root;
@@ -49,7 +50,7 @@ namespace Strawhenge.Navigation.Unity
         // As the last step said: locomotion is held without gravity, so root motion owns the height too.
         bool _rootMotionOwnsHeight;
 
-        public RigidbodyMotor(Rigidbody rigidbody, CapsuleCollider capsule, IRigidbodyMotorSettings settings)
+        public RigidbodyMotor(UnityEngine.Rigidbody rigidbody, CapsuleCollider capsule, IRigidbodyMotorSettings settings)
         {
             _rigidbody = rigidbody;
             _capsule = capsule;

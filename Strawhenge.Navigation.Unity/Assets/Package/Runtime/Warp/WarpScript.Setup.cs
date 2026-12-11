@@ -1,7 +1,8 @@
 using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Locomotion;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Warp
 {
     // Test hooks. Call them before Awake (while the GameObject is inactive), or Awake finds the scripts itself.
     public sealed partial class WarpScript

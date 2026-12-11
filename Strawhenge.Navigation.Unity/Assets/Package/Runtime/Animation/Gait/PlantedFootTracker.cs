@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.Gait
 {
     // Works out which foot is planted from how fast each foot moves over the ground, whatever the clip: a planted
     // foot stays almost still while the other swings past at about twice the character's speed. Through a run's

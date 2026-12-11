@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Landings
 {
     // Created by the Add Landing tool (Assets > Create > Strawhenge > Navigation > Landing...), which also adds its
     // state to the Animator controller and gives it a free ID.

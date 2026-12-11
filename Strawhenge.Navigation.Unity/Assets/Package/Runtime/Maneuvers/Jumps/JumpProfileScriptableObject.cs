@@ -1,7 +1,8 @@
-using UnityEngine;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
+using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Maneuvers.Jumps
 {
     [CreateAssetMenu(menuName = "Strawhenge/Navigation/Jump Profile")]
     public class JumpProfileScriptableObject : ScriptableObject, IJumpProfile

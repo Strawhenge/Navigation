@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity.Editor.Tests

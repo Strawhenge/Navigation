@@ -1,8 +1,9 @@
 using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Locomotion;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Restrictions
 {
     // Test hooks. Call them before Awake (while the GameObject is inactive), or Awake finds the references itself.
     public sealed partial class MovementRestrictionsScript
