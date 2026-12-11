@@ -6,7 +6,7 @@ using Strawhenge.Common.Unity.Serialization;
 namespace Strawhenge.Navigation.Unity
 {
     [Serializable]
-    public class SerializedStrafeJumpProfile : IStrafeJumpProfile
+    class SerializedStrafeJumpProfile : IStrafeJumpProfile
     {
         [SerializeField] JumpScriptableObject _jump;
 

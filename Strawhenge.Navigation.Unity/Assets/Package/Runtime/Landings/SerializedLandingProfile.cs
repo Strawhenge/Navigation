@@ -5,7 +5,7 @@ using Strawhenge.Common.Unity.Serialization;
 namespace Strawhenge.Navigation.Unity
 {
     [Serializable]
-    public class SerializedLandingProfile : ILandingProfile
+    class SerializedLandingProfile : ILandingProfile
     {
         [SerializeField] LandingScriptableObject _landing;
         [SerializeField] SerializedFloatRange _fallDistanceRange;
