@@ -6,14 +6,14 @@ namespace Strawhenge.Navigation.Unity
     [Serializable]
     class AnimationClipsSettingsResolverEntry
     {
-        [Tooltip("The controller these settings go with: the base controller, or one of its " +
-                 "AnimatorOverrideControllers.")]
-        [SerializeField]
+        [SerializeField, Tooltip(
+             "The controller these settings go with: the base controller, or one of its " +
+             "AnimatorOverrideControllers.")]
         RuntimeAnimatorController _controller;
 
-        [Tooltip("What the controller's animation clips are like: how fast they move the character, and their " +
-                 "cycle timing.")]
-        [SerializeField]
+        [SerializeField, Tooltip(
+             "What the controller's animation clips are like: how fast they move the character, " +
+             "and their cycle timing.")]
         AnimationClipsSettingsScriptableObject _settings;
 
         internal AnimationClipsSettingsResolverEntry(
