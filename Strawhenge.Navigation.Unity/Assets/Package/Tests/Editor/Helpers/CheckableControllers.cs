@@ -1,13 +1,13 @@
-using System.Collections.Generic;
-using UnityEditor;
-using UnityEditor.Animations;
-using UnityEngine;
 using Strawhenge.Common.Unity.Editor.Helpers;
 using Strawhenge.Navigation.Unity.Animation;
 using Strawhenge.Navigation.Unity.Animation.Gait;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Tests.Editor
+namespace Strawhenge.Navigation.Unity.Tests.Editor.Helpers
 {
     // A controller the checker finds nothing wrong with: TestControllers.ReferenceShaped, plus the parameters, gait
     // trees, clips (the wind-up's with an OnJumpLaunch event), the transitions that stop pivots and landings, and

@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
+using Strawhenge.Navigation.Unity.Tests.Editor.Helpers;
 using UnityEditor.Animations;
 using UnityEngine;
 

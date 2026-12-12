@@ -3,6 +3,7 @@ using Strawhenge.Navigation.Unity.Animation;
 using Strawhenge.Navigation.Unity.Editor.Ids;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks;
+using Strawhenge.Navigation.Unity.Tests.Editor.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;

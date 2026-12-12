@@ -11,6 +11,7 @@ using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create;
+using Strawhenge.Navigation.Unity.Tests.Editor.Helpers;
 
 namespace Strawhenge.Navigation.Unity.Tests.Editor
 {

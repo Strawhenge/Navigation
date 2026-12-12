@@ -1,6 +1,6 @@
 using UnityEditor.Animations;
 
-namespace Strawhenge.Navigation.Unity.Tests.Editor
+namespace Strawhenge.Navigation.Unity.Tests.Editor.Helpers
 {
     // An in-memory controller shaped like the reference controller, and its parts (TestControllers.ReferenceShaped).
     sealed class ReferenceShapedController
