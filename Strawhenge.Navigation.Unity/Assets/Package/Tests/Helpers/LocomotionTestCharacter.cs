@@ -3,11 +3,12 @@ using Strawhenge.Navigation.Unity.Locomotion.Motors;
 using Strawhenge.Navigation.Unity.Locomotion.Motors.CharacterController;
 using Strawhenge.Navigation.Unity.Locomotion.Motors.Rigidbody;
 using Strawhenge.Navigation.Unity.Locomotion.Settings;
+using Strawhenge.Navigation.Unity.Tests.Fakes;
 using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Helpers
 {
     static class LocomotionTestCharacter
     {

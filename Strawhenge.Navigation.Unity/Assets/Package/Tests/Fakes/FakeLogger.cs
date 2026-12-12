@@ -3,7 +3,7 @@ using Strawhenge.Common.Logging;
 using System;
 using System.Collections.Generic;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Fakes
 {
     // Writes every message to the test output and records it, so tests can assert on what was logged.
     // Errors and exceptions fail the test, as Unity's test runner does for an unexpected Debug.LogError, unless

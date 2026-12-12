@@ -1,12 +1,10 @@
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create;
-using UnityEngine;
-#if UNITY_EDITOR
 using UnityEditor.Animations;
-#endif
+using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Helpers
 {
     // Animator controllers for tests, built with UnityEditor.Animations, so only in the Editor, where PlayMode
     // tests run. Without a controller, every parameter MovementAnimationSyncScript sets logs "Animator is not

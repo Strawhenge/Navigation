@@ -2,7 +2,7 @@ using Strawhenge.Navigation.Unity.Locomotion.Motors;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Fakes
 {
     // A motor without physics, for testing LocomotionController on its own. It moves exactly as told, onto a
     // flat floor at GroundHeight (no floor when null), and is grounded while standing on it. Records every move.

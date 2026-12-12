@@ -1,7 +1,7 @@
 using Strawhenge.Navigation.Unity.Animation.ClipsSettings;
 using System.Collections.Generic;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Fakes
 {
     // Starts with DefaultAnimationClipsSettings' values, so each test sets only what it needs.
     sealed class FakeAnimationClipsSettings : IAnimationClipsSettings

@@ -1,9 +1,9 @@
-using System;
 using Strawhenge.Common.Unity.Serialization;
 using Strawhenge.Navigation.Unity.Maneuvers;
 using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
+using System;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Fakes
 {
     sealed class FakeJumpProfile : IJumpProfile
     {

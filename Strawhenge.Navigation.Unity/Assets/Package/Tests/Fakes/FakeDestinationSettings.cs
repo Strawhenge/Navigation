@@ -5,7 +5,7 @@ using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Fakes
 {
     sealed class FakeDestinationSettings : IDestinationSettings
     {
