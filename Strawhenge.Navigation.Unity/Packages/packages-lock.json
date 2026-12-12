@@ -7,7 +7,7 @@
       "dependencies": {
         "com.strawhenge.functionalutilities": "https://github.com/Strawhenge/FunctionalUtilities.git?path=/Package#release"
       },
-      "hash": "bfab8048b7f07335fe5a8a8d016fb6bfc2358bd4"
+      "hash": "83c6443da3f72fe7cb6e85c251c9ecf9cff27a27"
     },
     "com.strawhenge.functionalutilities": {
       "version": "https://github.com/Strawhenge/FunctionalUtilities.git?path=/Package#release",
