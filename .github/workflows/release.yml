@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # run_number counts this workflow's runs from 1, so the first release is 1.0.0.
+      - name: Version
+        run: echo "VERSION=1.0.$(${{ github.run_number }} - 1)" >> $env:GITHUB_ENV
+
+      # Commits the version to package.json on a temporary branch, then makes that commit the release branch,
+      # which consumers' git URLs point at (#release).
+      - name: Release Unity Package
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          git config user.name "GitHub Actions Bot"
+          git config user.email "<>"
+          git checkout -b $env:TEMP_BRANCH
+
+          $packagePath = 'Strawhenge.Navigation.Unity\Assets\Package\package.json'
+          $package = Get-Content $packagePath -Raw | ConvertFrom-Json
+          $package.version = $env:VERSION
+          $package | ConvertTo-Json -Depth 10 | Set-Content $packagePath
+
+          git add $packagePath
+          git commit -m "Prepare Release $env:VERSION"
+          git push --set-upstream origin $env:TEMP_BRANCH
+
+          if (git ls-remote --heads origin release) { git push --delete origin release }
+          git checkout -b release
+          git push --set-upstream origin release
+          git push --delete origin $env:TEMP_BRANCH
+        env:
+          TEMP_BRANCH: temp-${{ github.run_number }}
