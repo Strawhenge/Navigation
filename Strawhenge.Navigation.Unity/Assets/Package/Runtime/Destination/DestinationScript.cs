@@ -6,6 +6,7 @@ using Strawhenge.Navigation.Unity.Destination.PriorityManager;
 using Strawhenge.Navigation.Unity.Destination.Settings;
 using UnityEngine;
 using UnityEngine.AI;
+using ILogger = Strawhenge.Common.Logging.ILogger;
 
 namespace Strawhenge.Navigation.Unity.Destination
 {
@@ -61,7 +62,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         }
 
         // Read live rather than copied, so edits to the settings apply straight away.
-        IDestinationSettings ResolveSettings()
+        IDestinationSettings ResolveSettings(ILogger logger)
         {
             if (_settingsOverride != null)
                 return _settingsOverride;
@@ -69,7 +70,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             if (_settings != null && _settings.TryGetValue(out var settings))
                 return settings;
 
-            Debug.LogWarning($"'{nameof(_settings)}' not set - using defaults.", this);
+            logger.LogWarning($"'{nameof(_settings)}' not set - using defaults.");
             return DefaultDestinationSettings.Instance;
         }
 
@@ -88,7 +89,7 @@ namespace Strawhenge.Navigation.Unity.Destination
 
             if (modes == null)
             {
-                Debug.LogWarning($"Missing '{nameof(_modes)}'.", this);
+                logger.LogWarning($"Missing '{nameof(_modes)}'.");
                 modes = new FixedNavMeshAgentModes(_navMeshAgent.areaMask);
             }
 
@@ -99,7 +100,7 @@ namespace Strawhenge.Navigation.Unity.Destination
                 logger,
                 _navMeshObstacle);
 
-            return new DestinationController(agent, logger, ResolveSettings());
+            return new DestinationController(agent, logger, ResolveSettings(logger));
         }
     }
 }

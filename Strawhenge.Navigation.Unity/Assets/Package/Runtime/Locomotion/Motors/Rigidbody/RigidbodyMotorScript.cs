@@ -66,14 +66,9 @@ namespace Strawhenge.Navigation.Unity.Locomotion.Motors.Rigidbody
 
         ICharacterMotor Create()
         {
+            // RequireComponent keeps both on this GameObject.
             var body = GetComponent<UnityEngine.Rigidbody>();
             var capsule = GetComponent<CapsuleCollider>();
-
-            if (body == null || capsule == null)
-            {
-                Debug.LogError("A Rigidbody and a CapsuleCollider are needed on this GameObject - the character won't move.", this);
-                return NullCharacterMotor.Instance;
-            }
 
             // Locomotion owns gravity and turning; the body only resolves collisions.
             body.useGravity = false;

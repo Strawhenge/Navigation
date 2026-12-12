@@ -116,6 +116,8 @@ namespace Strawhenge.Navigation.Unity.Locomotion
                 : NullCharacterMotor.Instance;
         }
 
+        // _controllerLogger is set by now: Create sets it first, and OnValidate only gets here once the controller
+        // exists.
         ILocomotionSettings ResolveSettings()
         {
             if (_settingsOverride != null)
@@ -124,7 +126,7 @@ namespace Strawhenge.Navigation.Unity.Locomotion
             if (_settings != null && _settings.TryGetValue(out var settings))
                 return settings;
 
-            Debug.LogWarning($"'{nameof(_settings)}' not set - using defaults.", this);
+            _controllerLogger.LogWarning($"'{nameof(_settings)}' not set - using defaults.");
             return DefaultLocomotionSettings.Instance;
         }
     }

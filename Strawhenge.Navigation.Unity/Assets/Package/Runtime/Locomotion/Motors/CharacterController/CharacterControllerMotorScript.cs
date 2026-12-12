@@ -16,13 +16,8 @@ namespace Strawhenge.Navigation.Unity.Locomotion.Motors.CharacterController
 
         float ICharacterControllerMotorSettings.GroundedPush => _groundedPush;
 
-        ICharacterMotor Create()
-        {
-            if (TryGetComponent(out UnityEngine.CharacterController characterController))
-                return new CharacterControllerMotor(characterController, this);
-
-            Debug.LogError("A CharacterController is needed on this GameObject - the character won't move.", this);
-            return NullCharacterMotor.Instance;
-        }
+        // RequireComponent keeps the CharacterController on this GameObject.
+        ICharacterMotor Create() =>
+            new CharacterControllerMotor(GetComponent<UnityEngine.CharacterController>(), this);
     }
 }
