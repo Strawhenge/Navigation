@@ -1,7 +1,10 @@
+using Strawhenge.Navigation.Unity.Locomotion;
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
+using Strawhenge.Navigation.Unity.Tests.Fakes;
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Helpers
 {
     // A LocomotionController on a FakeMotor, active and stepped by hand at a fixed frame time. No GameObjects or
     // physics, so tests run instantly and frame by frame.

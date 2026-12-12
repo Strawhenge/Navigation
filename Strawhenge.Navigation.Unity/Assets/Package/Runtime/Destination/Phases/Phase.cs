@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.Phases
 {
     // One stage of moving the agent. Phases know nothing about requests: they never make callbacks or
     // switch phase themselves. DestinationController enters them with the current args, if there are any, and
@@ -20,7 +20,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         // Entered for the current request. strafe is the facing to keep: the request's Strafe option, or, when the
         // previous phase couldn't be interrupted, the one that phase kept. Phases that don't need the request
         // override Enter(strafe) instead.
-        public virtual void Enter(DestinationArgs args, bool strafe) => Enter(strafe);
+        public virtual void Enter(DestinationArgs.DestinationArgs args, bool strafe) => Enter(strafe);
 
         // Entered without a request: a phase that can't be interrupted handed over to this one (a jump's landing)
         // after its request was cancelled.
@@ -39,7 +39,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         public virtual bool CanRedirectInPlace() => false;
 
         // Can end the request, e.g. Finish(Inaccessible) when the new destination can't be reached.
-        public virtual PhaseStep Redirect(DestinationArgs args) => PhaseStep.Continue;
+        public virtual PhaseStep Redirect(DestinationArgs.DestinationArgs args) => PhaseStep.Continue;
 
         // The character's GameObject was reactivated. Unity resets a NavMeshAgent when its GameObject
         // is deactivated, so its path is gone: phases that rely on it must set it up again.

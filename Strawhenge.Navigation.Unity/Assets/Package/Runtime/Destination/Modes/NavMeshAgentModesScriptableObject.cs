@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.Modes
 {
     [CreateAssetMenu(menuName = "Strawhenge/Navigation/NavMeshAgent Modes")]
     public class NavMeshAgentModesScriptableObject : ScriptableObject, INavMeshAgentModes

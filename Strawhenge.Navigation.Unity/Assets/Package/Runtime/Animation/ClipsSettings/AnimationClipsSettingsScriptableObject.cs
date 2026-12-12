@@ -1,8 +1,9 @@
+using Strawhenge.Navigation.Unity.Locomotion.Settings;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings
 {
     // One per Animator controller (the base one, and each AnimatorOverrideController): the settings for its clips,
     // which the scene's AnimationClipsSettingsResolverScript gives the characters using it.

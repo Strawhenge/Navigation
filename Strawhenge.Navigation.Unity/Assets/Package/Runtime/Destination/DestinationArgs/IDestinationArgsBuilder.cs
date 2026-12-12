@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.DestinationArgs
 {
     public interface IDestinationArgsBuilder
     {

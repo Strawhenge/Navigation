@@ -1,10 +1,11 @@
-using System;
 using Strawhenge.Common.Unity;
 using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Locomotion;
+using System;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Facing
 {
     // Sets where the character faces, on both LocomotionController and DestinationController at once, so the facing
     // carries over when one takes over from the other. Set it once when, say, a lock-on starts, and clear it when it

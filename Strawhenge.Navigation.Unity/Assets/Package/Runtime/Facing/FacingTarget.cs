@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Facing
 {
     // A point in world space for a character to face: fixed, a transform's position, or any moving point. Given to
     // LocomotionController.FacingTarget and DestinationController.FacingTarget (FacingScript sets both), which read

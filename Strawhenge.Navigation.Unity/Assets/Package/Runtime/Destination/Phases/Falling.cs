@@ -1,7 +1,8 @@
+using Strawhenge.Navigation.Unity.Destination.Settings;
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.Phases
 {
     // Moves the character along a drop-down off-mesh link by hand, then hands over to Landing if it fell
     // and a fall landing matches. Can't be interrupted: a new request or a cancel is called back straight
@@ -48,7 +49,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         // Keeps the facing of the request it started with, even if the request changes mid-drop.
         public override bool KeptStrafe => _strafe;
 
-        public override void Enter(DestinationArgs args, bool strafe)
+        public override void Enter(DestinationArgs.DestinationArgs args, bool strafe)
         {
             _strafe = strafe;
             _approachSpeed = args.Speed;

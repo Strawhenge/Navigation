@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Motors.Rigidbody
 {
     interface IRigidbodyMotorSettings
     {

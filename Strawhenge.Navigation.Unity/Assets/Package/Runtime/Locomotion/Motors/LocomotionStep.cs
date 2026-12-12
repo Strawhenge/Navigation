@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Motors
 {
     // What LocomotionController wants the motor to do for one step.
     public readonly struct LocomotionStep

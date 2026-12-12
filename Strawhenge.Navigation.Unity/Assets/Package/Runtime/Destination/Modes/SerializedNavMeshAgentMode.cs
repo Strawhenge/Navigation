@@ -2,7 +2,7 @@
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.Modes
 {
     [Serializable]
     class SerializedNavMeshAgentMode : INavMeshAgentMode

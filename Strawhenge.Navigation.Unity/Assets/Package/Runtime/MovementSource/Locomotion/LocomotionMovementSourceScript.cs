@@ -1,9 +1,10 @@
 using Strawhenge.Common.Unity;
 using Strawhenge.Common.Unity.Helpers;
+using Strawhenge.Navigation.Unity.Locomotion;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.MovementSource.Locomotion
 {
     public partial class LocomotionMovementSourceScript : MovementSourceScript
     {

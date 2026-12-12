@@ -1,4 +1,6 @@
-namespace Strawhenge.Navigation.Unity.Tests
+using Strawhenge.Navigation.Unity.Animation.ClipsSettings;
+
+namespace Strawhenge.Navigation.Unity.Tests.Fakes
 {
     sealed class FakePivotCycleOffset : IPivotCycleOffset
     {

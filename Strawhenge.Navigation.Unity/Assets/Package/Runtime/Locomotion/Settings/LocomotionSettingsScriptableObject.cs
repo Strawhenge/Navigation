@@ -1,7 +1,10 @@
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
+using Strawhenge.Navigation.Unity.Maneuvers.Landings;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Settings
 {
     [CreateAssetMenu(menuName = "Strawhenge/Navigation/Locomotion Settings")]
     public class LocomotionSettingsScriptableObject : ScriptableObject, ILocomotionSettings

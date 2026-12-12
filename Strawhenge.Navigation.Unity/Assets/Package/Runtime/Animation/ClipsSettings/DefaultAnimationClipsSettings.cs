@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings
 {
     // The reference clips' values (the development scene's Mixamo locomotion and Kevin Iglesias strafing), used
     // when a character has no clips settings.

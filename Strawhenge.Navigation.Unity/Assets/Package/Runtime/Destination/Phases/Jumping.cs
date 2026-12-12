@@ -1,9 +1,13 @@
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Destination.Settings;
+using Strawhenge.Navigation.Unity.Maneuvers;
+using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.Phases
 {
     // Moves the character along a jump-across off-mesh link by hand, then hands over to Landing if a jump
     // landing matches. If a jump profile matches, it first waits at the start of the link for the profile's
@@ -58,7 +62,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         // Keeps the facing of the request it started with, even if the request changes mid-jump.
         public override bool KeptStrafe => _strafe;
 
-        public override void Enter(DestinationArgs args, bool strafe)
+        public override void Enter(DestinationArgs.DestinationArgs args, bool strafe)
         {
             _strafe = strafe;
             _approachSpeed = args.Speed;

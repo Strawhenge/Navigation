@@ -1,7 +1,8 @@
+using Strawhenge.Navigation.Unity.Maneuvers;
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.MovementSource.Velocity
 {
     // A movement source that only reports a velocity, for whatever moves the character without pivots, jumps, falls
     // or landings (being dragged, placed at a point), so MovementAnimationSyncScript follows it while it's active.

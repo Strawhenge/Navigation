@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Strawhenge.Navigation.Unity.Destination.Settings;
+using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity.Destination
 {
@@ -17,7 +18,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             _settings = settings;
         }
 
-        public bool TryResolve(DestinationArgs args, out Vector3 target)
+        public bool TryResolve(DestinationArgs.DestinationArgs args, out Vector3 target)
         {
             if (args.LocationMustBeExact)
             {

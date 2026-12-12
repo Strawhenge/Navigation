@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation
 {
     // What the Animator talks to, on its GameObject: its state machine behaviours' callbacks (pivots and landings
     // starting and ending, cycle offsets) and the clips' animation events (a jump wind-up's OnJumpLaunch). It passes

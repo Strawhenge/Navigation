@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using Object = UnityEngine.Object;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Helpers
 {
     // Builds a NavMesh in code from flat walkable boxes, so tests need no scene geometry.
     static class TestNavMesh

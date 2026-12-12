@@ -4,7 +4,7 @@ using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.MovementSource.Destination
 {
     public partial class DestinationMovementSourceScript : MovementSourceScript
     {

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor.Animations;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor.Helpers
 {
     // A reference-shaped controller the checker finds nothing wrong with (TestControllers.Checkable), and what was
     // made for it.

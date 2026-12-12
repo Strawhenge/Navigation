@@ -1,8 +1,9 @@
 using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Maneuvers;
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.MovementSource.Destination
 {
     // Active while a trip is in progress and not paused: while paused something else (Locomotion, say) moves the
     // character, so MovementSourceManagerScript picks that, and the animation sync follows it.

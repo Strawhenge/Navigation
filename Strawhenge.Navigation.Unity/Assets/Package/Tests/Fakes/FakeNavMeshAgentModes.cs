@@ -1,6 +1,6 @@
-using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Destination.Modes;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Fakes
 {
     sealed class FakeNavMeshAgentModes : INavMeshAgentModes
     {

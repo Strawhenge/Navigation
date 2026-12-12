@@ -1,7 +1,7 @@
 using FunctionalUtilities;
 using NUnit.Framework;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor.Helpers
 {
     // A NavigationAnimatorLayout part a test needs: the test fails if it's missing.
     static class FoundPart

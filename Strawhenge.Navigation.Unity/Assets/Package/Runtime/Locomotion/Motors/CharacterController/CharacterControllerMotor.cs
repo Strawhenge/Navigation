@@ -1,6 +1,7 @@
+using Strawhenge.Navigation.Unity.Animation.RootMotion;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Motors.CharacterController
 {
     // Root motion (from a RootMotionRelayScript) goes through the CharacterController, so it collides: all of it,
     // except while locomotion is held with gravity, when only its horizontal part and turn do, and gravity owns the
@@ -13,7 +14,7 @@ namespace Strawhenge.Navigation.Unity
         const float ProbeCastOffset = 0.05f;
         const float ProbeRadiusScale = 0.9f;
 
-        readonly CharacterController _characterController;
+        readonly UnityEngine.CharacterController _characterController;
         readonly ICharacterControllerMotorSettings _settings;
         readonly Transform _transform;
         readonly RaycastHit[] _probeHits = new RaycastHit[32];
@@ -29,7 +30,7 @@ namespace Strawhenge.Navigation.Unity
         bool _isHeldWithGravity;
 
         public CharacterControllerMotor(
-            CharacterController characterController,
+            UnityEngine.CharacterController characterController,
             ICharacterControllerMotorSettings settings)
         {
             _characterController = characterController;

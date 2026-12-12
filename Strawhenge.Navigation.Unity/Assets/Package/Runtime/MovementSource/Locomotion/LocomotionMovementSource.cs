@@ -1,7 +1,9 @@
+using Strawhenge.Navigation.Unity.Locomotion;
+using Strawhenge.Navigation.Unity.Maneuvers;
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.MovementSource.Locomotion
 {
     class LocomotionMovementSource : IMovementSource
     {

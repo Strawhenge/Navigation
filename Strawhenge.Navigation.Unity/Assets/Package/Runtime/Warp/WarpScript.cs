@@ -1,7 +1,8 @@
 using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Locomotion;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Warp
 {
     // Puts the character somewhere else straight away (loading a save, placing a character), through whatever is
     // moving it: Destination on a trip, Locomotion while it's on (normally only one of them is, through

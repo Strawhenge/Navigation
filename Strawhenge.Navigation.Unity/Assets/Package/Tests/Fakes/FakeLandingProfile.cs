@@ -1,6 +1,7 @@
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Navigation.Unity.Maneuvers.Landings;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Fakes
 {
     sealed class FakeLandingProfile : ILandingProfile
     {

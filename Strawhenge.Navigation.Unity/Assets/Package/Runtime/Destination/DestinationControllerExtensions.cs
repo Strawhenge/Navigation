@@ -44,6 +44,6 @@ namespace Strawhenge.Navigation.Unity.Destination
             Action<DestinationResult> callback,
             bool leisurely,
             bool strafe) =>
-            controller.GoTo(new DestinationArgs(location, speed, mustBeExact, leisurely, strafe, callback));
+            controller.GoTo(new DestinationArgs.DestinationArgs(location, speed, mustBeExact, leisurely, strafe, callback));
     }
 }

@@ -1,7 +1,9 @@
+using Strawhenge.Navigation.Unity.Maneuvers;
+using Strawhenge.Navigation.Unity.MovementSource;
 using System;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Fakes
 {
     // A movement source the test drives by hand: it makes requests, cancels them, begins jumps and falls, and
     // records the completions and jump triggers it gets back.

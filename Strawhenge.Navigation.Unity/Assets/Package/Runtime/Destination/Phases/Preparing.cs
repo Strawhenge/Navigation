@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.AI;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.Phases
 {
     // Enables the agent, warps it to where the character is and calculates the path to the request's
     // target (see TargetResolver). Hands over to Pivoting first if a stationary pivot matches the turn
@@ -17,7 +17,7 @@ namespace Strawhenge.Navigation.Unity.Destination
         readonly Vector3[] _corners = new Vector3[2];
 
         // The request it was entered for.
-        DestinationArgs _args;
+        DestinationArgs.DestinationArgs _args;
 
         public Preparing(Agent agent, TargetResolver targets, Pivoting pivoting)
         {
@@ -26,7 +26,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             _pivoting = pivoting;
         }
 
-        public override void Enter(DestinationArgs args, bool strafe) => _args = args;
+        public override void Enter(DestinationArgs.DestinationArgs args, bool strafe) => _args = args;
 
         public override PhaseStep Update(float deltaTime)
         {
@@ -106,7 +106,7 @@ namespace Strawhenge.Navigation.Unity.Destination
             return velocity.magnitude;
         }
 
-        bool IsAccessible(DestinationArgs args) =>
+        bool IsAccessible(DestinationArgs.DestinationArgs args) =>
             _path.status == NavMeshPathStatus.PathComplete ||
             (!args.LocationMustBeExact && _path.status == NavMeshPathStatus.PathPartial);
     }

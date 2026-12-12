@@ -1,8 +1,10 @@
+using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Navigation.Unity.Maneuvers;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using System;
 using System.Collections.Generic;
-using Strawhenge.Common.Unity.Serialization;
 
-namespace Strawhenge.Navigation.Unity.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Fakes
 {
     sealed class FakePivotProfile : IPivotProfile
     {

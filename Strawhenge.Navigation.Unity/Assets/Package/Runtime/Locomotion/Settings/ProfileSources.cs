@@ -5,7 +5,7 @@ using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 using Object = UnityEngine.Object;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Settings
 {
     static class ProfileSources
     {

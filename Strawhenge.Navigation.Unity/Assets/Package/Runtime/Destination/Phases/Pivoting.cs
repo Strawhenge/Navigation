@@ -1,9 +1,13 @@
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Destination.Settings;
+using Strawhenge.Navigation.Unity.Maneuvers;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity.Destination
+namespace Strawhenge.Navigation.Unity.Destination.Phases
 {
     // Plays a pivot animation in place of the agent turning: before a trip sets off (a stationary pivot,
     // matched by Preparing) or on a sharp turn along the path (a moving pivot, matched by Moving). The

@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Motors.CharacterController
 {
     interface ICharacterControllerMotorSettings
     {

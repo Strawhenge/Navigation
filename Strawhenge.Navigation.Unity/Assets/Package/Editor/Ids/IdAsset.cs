@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Editor
+namespace Strawhenge.Navigation.Unity.Editor.Ids
 {
     // A pivot, jump or landing asset and its ID.
     sealed class IdAsset

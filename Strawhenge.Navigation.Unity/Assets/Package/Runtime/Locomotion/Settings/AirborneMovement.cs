@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Settings
 {
     // How much control there is over horizontal movement while airborne (jumping, or falling once the character
     // has dropped FallDistance). Speeds and acceleration are the ground ones.

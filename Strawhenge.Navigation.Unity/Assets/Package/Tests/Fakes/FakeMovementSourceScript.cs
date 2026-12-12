@@ -1,4 +1,6 @@
-namespace Strawhenge.Navigation.Unity.Tests
+using Strawhenge.Navigation.Unity.MovementSource;
+
+namespace Strawhenge.Navigation.Unity.Tests.Fakes
 {
     class FakeMovementSourceScript : MovementSourceScript
     {

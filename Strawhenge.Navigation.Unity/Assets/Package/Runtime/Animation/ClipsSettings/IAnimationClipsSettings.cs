@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings
 {
     // What a character's animation clips are like, for MovementAnimationSyncScript. Characters share one base
     // Animator controller, with an AnimatorOverrideController per set of clips; the controller's own values (blend

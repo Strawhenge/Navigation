@@ -1,6 +1,9 @@
+using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Animation.Gait;
+using Strawhenge.Navigation.Unity.Animation.Maneuvers;
 using UnityEditor.Animations;
 
-namespace Strawhenge.Navigation.Unity.Editor.Tests
+namespace Strawhenge.Navigation.Unity.Tests.Editor.Helpers
 {
     // Animator controllers for the setup tools' tests, built in memory. Destroy them in the test's tear-down.
     static class TestControllers

@@ -1,7 +1,7 @@
 ﻿using Strawhenge.Common.Unity.AnimatorBehaviours;
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Animation
 {
     static class MovementAnimationRelayCacheExtensions
     {

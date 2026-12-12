@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion.Motors.Rigidbody
 {
     // Moves the character with the Rigidbody and CapsuleCollider on this GameObject (the character's root).
     // Runs after LocomotionScript, so at the end of each physics step it knows whether it was moved.
@@ -10,7 +10,7 @@ namespace Strawhenge.Navigation.Unity
     // meanwhile. Without one, the Animator's own root motion would go through the body, which the motor holds
     // still and won't let turn, so a pivot's turn would be lost. Setups without pivots don't need the relay.
     [DefaultExecutionOrder(100)]
-    [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
+    [RequireComponent(typeof(UnityEngine.Rigidbody), typeof(CapsuleCollider))]
     public sealed class RigidbodyMotorScript : CharacterMotorScript, IRigidbodyMotorSettings
     {
         [Tooltip("What counts as ground (and steps). Leave out the character's own layers.")]
@@ -66,7 +66,7 @@ namespace Strawhenge.Navigation.Unity
 
         ICharacterMotor Create()
         {
-            var body = GetComponent<Rigidbody>();
+            var body = GetComponent<UnityEngine.Rigidbody>();
             var capsule = GetComponent<CapsuleCollider>();
 
             if (body == null || capsule == null)

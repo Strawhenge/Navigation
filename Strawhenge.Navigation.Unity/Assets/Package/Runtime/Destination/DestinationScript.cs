@@ -1,6 +1,9 @@
 using Strawhenge.Common.Unity;
 using Strawhenge.Common.Unity.Helpers;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Navigation.Unity.Destination.Modes;
+using Strawhenge.Navigation.Unity.Destination.PriorityManager;
+using Strawhenge.Navigation.Unity.Destination.Settings;
 using UnityEngine;
 using UnityEngine.AI;
 

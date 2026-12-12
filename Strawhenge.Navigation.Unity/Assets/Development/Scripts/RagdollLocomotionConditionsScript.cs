@@ -1,5 +1,5 @@
 using Strawhenge.Common.Unity.Helpers;
-using Strawhenge.Navigation.Unity;
+using Strawhenge.Navigation.Unity.Restrictions;
 using UnityEngine;
 
 namespace Development

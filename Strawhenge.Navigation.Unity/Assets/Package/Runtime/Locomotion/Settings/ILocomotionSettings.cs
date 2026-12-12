@@ -1,4 +1,8 @@
-namespace Strawhenge.Navigation.Unity
+using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
+using Strawhenge.Navigation.Unity.Maneuvers.Landings;
+using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
+
+namespace Strawhenge.Navigation.Unity.Locomotion.Settings
 {
     interface ILocomotionSettings
     {

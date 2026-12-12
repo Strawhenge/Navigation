@@ -1,4 +1,4 @@
-namespace Strawhenge.Navigation.Unity
+namespace Strawhenge.Navigation.Unity.Locomotion
 {
     // A hold on a LocomotionController (LocomotionController.Hold). Release it when whatever is moving the
     // character has finished, including when its holder is disabled or destroyed: one that's never released keeps
