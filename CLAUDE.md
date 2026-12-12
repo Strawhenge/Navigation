@@ -248,6 +248,7 @@ PlayMode tests live in `Assets/Package/Tests/` (asmdef `Strawhenge.Navigation.Un
 ## Git workflow
 
 - Work on a branch and open a pull request for the user to review. Don't merge it yourself.
+- **Releasing:** run the **Release** workflow by hand (GitHub → Actions → Release → Run workflow, from `master`). It commits the version, 1.0.(run number - 1), to `package.json` on a temporary branch and makes that commit the `release` branch, which consumers' git URLs point at (`#release`). `package.json` on `master` keeps `1.0.0`. The workflow doesn't build or run tests: run the PlayMode and EditMode tests in Unity before releasing.
 - The repo stores LF line endings, and Windows checkouts use `core.autocrlf=true`, so files on disk are CRLF. Some files have a UTF-8 BOM. Preserve both when editing.
 
 ## Known gaps / TODOs
