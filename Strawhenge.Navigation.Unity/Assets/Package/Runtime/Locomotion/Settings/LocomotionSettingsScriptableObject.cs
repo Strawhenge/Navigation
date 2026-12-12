@@ -12,62 +12,6 @@ namespace Strawhenge.Navigation.Unity.Locomotion.Settings
         // The same settings as inline ones, drawn as if they were this asset's own fields.
         [SerializeField, Flatten] SerializedLocomotionSettings _settings = new();
 
-        // The settings' fields before they moved into _settings, kept only for Strawhenge → Common → Migrate To
-        // Nested Field to copy from. To be removed once every asset is migrated.
-#pragma warning disable CS0169 // Read only by the migration tool, through serialization.
-        [SerializeField, HideInInspector] float _walkSpeed;
-        [SerializeField, HideInInspector] float _runSpeed;
-        [SerializeField, HideInInspector] float _sprintSpeed;
-        [SerializeField, HideInInspector] float _strafeWalkSpeed;
-        [SerializeField, HideInInspector] float _strafeRunSpeed;
-        [SerializeField, HideInInspector] float _minimumMoveSpeed;
-        [SerializeField, HideInInspector] float _acceleration;
-        [SerializeField, HideInInspector] float _deceleration;
-        [SerializeField, HideInInspector] float _turnSpeed;
-        [SerializeField, HideInInspector] float _sharpTurnAngle;
-        [SerializeField, HideInInspector] float _reversalAngle;
-        [SerializeField, HideInInspector] float _stationaryPivotMaxSpeed;
-        [SerializeField, HideInInspector] float _stationaryPivotDecisionTime;
-        [SerializeField, HideInInspector] SerializedSource<
-            IPivotProfile,
-            SerializedPivotProfile,
-            PivotProfileScriptableObject>[] _stationaryPivots;
-        [SerializeField, HideInInspector] SerializedSource<
-            IPivotProfile,
-            SerializedPivotProfile,
-            PivotProfileScriptableObject>[] _startPivots;
-        [SerializeField, HideInInspector] SerializedSource<
-            IPivotProfile,
-            SerializedPivotProfile,
-            PivotProfileScriptableObject>[] _movingPivots;
-        [SerializeField, HideInInspector] float _jumpHeight;
-        [SerializeField, HideInInspector] float _coyoteTime;
-        [SerializeField, HideInInspector] SerializedSource<
-            IJumpProfile,
-            SerializedJumpProfile,
-            JumpProfileScriptableObject>[] _jumps;
-        [SerializeField, HideInInspector] SerializedSource<
-            IStrafeJumpProfile,
-            SerializedStrafeJumpProfile,
-            StrafeJumpProfileScriptableObject>[] _strafeJumps;
-        [SerializeField, HideInInspector] SerializedSource<
-            ILandingProfile,
-            SerializedLandingProfile,
-            LandingProfileScriptableObject>[] _jumpLandings;
-        [SerializeField, HideInInspector] float _gravity;
-        [SerializeField, HideInInspector] float _fallStartSpeed;
-        [SerializeField, HideInInspector] float _fallDistance;
-        [SerializeField, HideInInspector] SerializedSource<
-            ILandingProfile,
-            SerializedLandingProfile,
-            LandingProfileScriptableObject>[] _fallLandings;
-        [SerializeField, HideInInspector] bool _allowAirborneRotation;
-        [SerializeField, HideInInspector] AirborneMovement _airborneMovement;
-        [SerializeField, HideInInspector] float _facingTurnStartAngle;
-        [SerializeField, HideInInspector] float _facingTurnStopAngle;
-        [SerializeField, HideInInspector] float _facingTurnDelay;
-#pragma warning restore CS0169
-
         ILocomotionSettings Settings => _settings;
 
         // The profile lists are resolved on every read; LocomotionScript reads them through CachedLocomotionSettings.
