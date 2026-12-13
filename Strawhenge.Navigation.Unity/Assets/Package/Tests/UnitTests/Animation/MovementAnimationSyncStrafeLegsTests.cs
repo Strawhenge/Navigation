@@ -102,23 +102,6 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.AreEqual(1f, StrafeLegs, Tolerance);
         }
 
-        [UnityTest]
-        public IEnumerator A_controller_without_Strafe_Legs_is_left_without_it()
-        {
-            CreateCharacter(controller: TestAnimatorController.CreateWithoutStrafeLegs());
-
-            yield return Strafe(new Vector3(0f, 0f, -1f));
-
-            Assert.AreEqual(
-                Speed,
-                new Vector2(
-                    _animator.GetFloat(AnimatorParameters.StrafeX.Id),
-                    _animator.GetFloat(AnimatorParameters.StrafeY.Id)).magnitude,
-                0.1f,
-                "Setup failed: the other parameters should still be set.");
-            LogAssert.NoUnexpectedReceived();
-        }
-
         float StrafeLegs => _animator.GetFloat(AnimatorParameters.StrafeLegs.Id);
 
         IEnumerator Strafe(Vector3 direction) => Move(direction, strafe: true);
@@ -130,15 +113,13 @@ namespace Strawhenge.Navigation.Unity.Tests
             yield return new WaitForSeconds(0.75f);
         }
 
-        void CreateCharacter(RuntimeAnimatorController controller = null, float? blendTime = null)
+        void CreateCharacter(float? blendTime = null)
         {
             var character = new GameObject("Character");
             character.SetActive(false);
             _created.Add(character);
 
-            if (controller == null)
-                controller = TestAnimatorController.Create();
-
+            var controller = TestAnimatorController.Create();
             _created.Add(controller);
 
             _animator = character.AddComponent<Animator>();

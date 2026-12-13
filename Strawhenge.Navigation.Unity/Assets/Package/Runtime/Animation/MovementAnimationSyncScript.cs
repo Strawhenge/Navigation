@@ -63,11 +63,6 @@ namespace Strawhenge.Navigation.Unity.Animation
         PlantedFootTracker _plantedFoot;
         readonly StrafeLegs _strafeLegs = new();
 
-        // Whether the controller has 'Strafe Legs': controllers set up before the Strafing tree could split its legs
-        // don't, and setting a parameter that doesn't exist warns every frame. Found out once per controller.
-        bool _isStrafeLegsParameterKnown;
-        bool _hasStrafeLegsParameter;
-
         // What the movement source last said. Set on the Animator again every LateUpdate, as Unity resets its
         // parameters when it's turned off and on.
         bool _isJumping;
@@ -329,7 +324,6 @@ namespace Strawhenge.Navigation.Unity.Animation
                 return;
 
             _controller = _animator.runtimeAnimatorController;
-            _isStrafeLegsParameterKnown = false;
             CompleteAnimatorRequests();
             _plantedFoot.Reset();
 
@@ -410,30 +404,7 @@ namespace Strawhenge.Navigation.Unity.Animation
                 GetDeltaTime(),
                 snap: !_movementSourceManager.Strafe);
 
-            if (HasStrafeLegsParameter())
-                _animator.SetFloat(AnimatorParameters.StrafeLegs, _strafeLegs.Blend);
-        }
-
-        // Read from the Animator once per controller, while it's on (its parameters are empty until then).
-        bool HasStrafeLegsParameter()
-        {
-            if (_isStrafeLegsParameterKnown)
-                return _hasStrafeLegsParameter;
-
-            _hasStrafeLegsParameter = false;
-
-            foreach (var parameter in _animator.parameters)
-            {
-                if (parameter.nameHash != AnimatorParameters.StrafeLegs.Id ||
-                    parameter.type != AnimatorControllerParameterType.Float)
-                    continue;
-
-                _hasStrafeLegsParameter = true;
-                break;
-            }
-
-            _isStrafeLegsParameterKnown = true;
-            return _hasStrafeLegsParameter;
+            _animator.SetFloat(AnimatorParameters.StrafeLegs, _strafeLegs.Blend);
         }
 
         // After the Animator has posed the skeleton this frame, so a pivot or jump requested later can be played in
