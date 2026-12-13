@@ -72,6 +72,29 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [UnityTest]
+        public IEnumerator Agent_is_disabled_as_soon_as_a_trip_is_cancelled()
+        {
+            yield return StartMoving();
+
+            _controller.Cancel();
+
+            Assert.IsFalse(_navMeshAgent.enabled, "The agent should be disabled as soon as the trip is cancelled.");
+        }
+
+        // A trip cancelled in reaction to whatever then takes a pause (an AI reacting to its character being
+        // ragdolled): the pause has no trip to pause, so the agent must already be off.
+        [UnityTest]
+        public IEnumerator Agent_is_disabled_when_a_pause_is_taken_straight_after_cancelling()
+        {
+            yield return StartMoving();
+
+            _controller.Cancel();
+            _pause = _controller.Pause();
+
+            Assert.IsFalse(_navMeshAgent.enabled, "The agent should be off before the next update.");
+        }
+
+        [UnityTest]
         public IEnumerator Priority_slot_is_freed_as_soon_as_a_pause_is_taken()
         {
             yield return StartMoving();

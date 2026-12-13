@@ -415,6 +415,11 @@ namespace Strawhenge.Navigation.Unity.Destination
             _phase = null;
             _restartWhenSettled = false;
 
+            // Off as soon as the trip ends, before anything hears of it, not on the next Update: a pause taken
+            // straight after (a ragdoll, when cancelling was a reaction to it) has no trip to pause, and the agent
+            // would otherwise keep moving the character until then.
+            _agent.Disable();
+
             if (wasPaused)
                 PausedChanged?.Invoke();
 
