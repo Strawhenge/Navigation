@@ -34,6 +34,10 @@ namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings
 
         public float MinimumWalkPlaybackSpeed => _settings.MinimumWalkPlaybackSpeed;
 
+        public float StrafeBackwardLegsAngle => _settings.StrafeBackwardLegsAngle;
+
+        public float StrafeForwardLegsAngle => _settings.StrafeForwardLegsAngle;
+
         public float? StrafePhaseShift => _settings.StrafePhaseShift;
 
         // Read TryGetPivotCycleOffset instead: these are the entries as set, unfiltered.

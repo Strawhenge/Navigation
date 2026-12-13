@@ -15,6 +15,10 @@ namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings
         internal const float StrafeRunSpeed = 3.795f;
         internal const float MinimumWalkPlaybackSpeed = 0.33f;
 
+        // The Kevin Iglesias strafe clips turn the legs round between Right and Back-Right (90° and 135°).
+        internal const float StrafeBackwardLegsAngle = 120f;
+        internal const float StrafeForwardLegsAngle = 105f;
+
         public static IAnimationClipsSettings Instance { get; } = new DefaultAnimationClipsSettings();
 
         DefaultAnimationClipsSettings()
@@ -32,6 +36,10 @@ namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings
         float IAnimationClipsSettings.StrafeRunSpeed => StrafeRunSpeed;
 
         float IAnimationClipsSettings.MinimumWalkPlaybackSpeed => MinimumWalkPlaybackSpeed;
+
+        float IAnimationClipsSettings.StrafeBackwardLegsAngle => StrafeBackwardLegsAngle;
+
+        float IAnimationClipsSettings.StrafeForwardLegsAngle => StrafeForwardLegsAngle;
 
         public float? StrafePhaseShift => null;
 

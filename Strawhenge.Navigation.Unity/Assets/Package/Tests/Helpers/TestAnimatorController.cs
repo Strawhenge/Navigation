@@ -1,3 +1,4 @@
+using Strawhenge.Navigation.Unity.Animation;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Add;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create;
@@ -33,6 +34,20 @@ namespace Strawhenge.Navigation.Unity.Tests.Helpers
             var controller = CreateEmpty();
             controller.layers[0].stateMachine.defaultState = controller.layers[0].stateMachine.AddState("Idle");
             AnimatorParameterContract.Ensure(controller);
+            return controller;
+#else
+            return null;
+#endif
+        }
+
+        // As Create, without 'Strafe Legs': a controller set up before the Strafing tree could split its legs.
+        public static RuntimeAnimatorController CreateWithoutStrafeLegs()
+        {
+#if UNITY_EDITOR
+            var controller = (AnimatorController)Create();
+            var parameters = controller.parameters;
+            var index = System.Array.FindIndex(parameters, x => x.name == AnimatorParameters.StrafeLegs.Name);
+            controller.RemoveParameter(index);
             return controller;
 #else
             return null;

@@ -44,6 +44,11 @@ namespace Strawhenge.Navigation.Unity.Animation
                  "planted stays planted, so standing still keeps the foot that last landed.")]
         [SerializeField] float _plantedFootMargin = 0.1f;
 
+        [Tooltip("How long (seconds) 'Strafe Legs' takes to cross-fade between the Strafing tree's forward-legs and " +
+                 "backward-legs clips, for strafe clips that turn the legs round going backwards. The two sets " +
+                 "slide the feet while they blend, so keep it short.")]
+        [SerializeField] float _strafeLegsBlendTime = 0.15f;
+
         // Optional: without one, warnings go through a UnityLogger on this GameObject.
         [SerializeField] LoggerScript _logger;
 
@@ -56,6 +61,12 @@ namespace Strawhenge.Navigation.Unity.Animation
         Transform _leftFoot;
         Transform _rightFoot;
         PlantedFootTracker _plantedFoot;
+        readonly StrafeLegs _strafeLegs = new();
+
+        // Whether the controller has 'Strafe Legs': controllers set up before the Strafing tree could split its legs
+        // don't, and setting a parameter that doesn't exist warns every frame. Found out once per controller.
+        bool _isStrafeLegsParameterKnown;
+        bool _hasStrafeLegsParameter;
 
         // What the movement source last said. Set on the Animator again every LateUpdate, as Unity resets its
         // parameters when it's turned off and on.
@@ -318,6 +329,7 @@ namespace Strawhenge.Navigation.Unity.Animation
                 return;
 
             _controller = _animator.runtimeAnimatorController;
+            _isStrafeLegsParameterKnown = false;
             CompleteAnimatorRequests();
             _plantedFoot.Reset();
 
@@ -387,6 +399,41 @@ namespace Strawhenge.Navigation.Unity.Animation
             _animator.SetFloat(
                 AnimatorParameters.StrafeAnimationSpeed,
                 GaitMapping.StrafeAnimationSpeed(strafeSpeed, _cachedClipsSettings));
+
+            // Straight to the legs for the direction while Strafing isn't playing, so switching strafe on starts with
+            // them rather than cross-fading.
+            _strafeLegs.Update(
+                strafeGait,
+                _cachedClipsSettings.StrafeBackwardLegsAngle,
+                _cachedClipsSettings.StrafeForwardLegsAngle,
+                _strafeLegsBlendTime,
+                GetDeltaTime(),
+                snap: !_movementSourceManager.Strafe);
+
+            if (HasStrafeLegsParameter())
+                _animator.SetFloat(AnimatorParameters.StrafeLegs, _strafeLegs.Blend);
+        }
+
+        // Read from the Animator once per controller, while it's on (its parameters are empty until then).
+        bool HasStrafeLegsParameter()
+        {
+            if (_isStrafeLegsParameterKnown)
+                return _hasStrafeLegsParameter;
+
+            _hasStrafeLegsParameter = false;
+
+            foreach (var parameter in _animator.parameters)
+            {
+                if (parameter.nameHash != AnimatorParameters.StrafeLegs.Id ||
+                    parameter.type != AnimatorControllerParameterType.Float)
+                    continue;
+
+                _hasStrafeLegsParameter = true;
+                break;
+            }
+
+            _isStrafeLegsParameterKnown = true;
+            return _hasStrafeLegsParameter;
         }
 
         // After the Animator has posed the skeleton this frame, so a pivot or jump requested later can be played in
