@@ -32,6 +32,20 @@ namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings
         [SerializeField, Range(0.1f, 1f)] float _minimumWalkPlaybackSpeed =
             DefaultAnimationClipsSettings.MinimumWalkPlaybackSpeed;
 
+        [Header("Strafe Legs")]
+        [Tooltip("For strafe clips that turn the legs round going backwards (the Strafing tree split into " +
+                 "forward-legs and backward-legs trees): past this angle from forward (degrees, left and right " +
+                 "alike), strafing changes to the backward legs. Between the last forward-legs direction and the " +
+                 "first backward-legs one.")]
+        [SerializeField, Range(0f, 180f)] float _strafeBackwardLegsAngle =
+            DefaultAnimationClipsSettings.StrafeBackwardLegsAngle;
+
+        [Tooltip("Below this angle from forward (degrees), strafing changes back to the forward legs. Keep it below " +
+                 "Strafe Backward Legs Angle: between the two the legs stay as they are, so they don't flick between " +
+                 "the sets.")]
+        [SerializeField, Range(0f, 180f)] float _strafeForwardLegsAngle =
+            DefaultAnimationClipsSettings.StrafeForwardLegsAngle;
+
         [Header("Cycle Timing")]
         [Tooltip("Use the strafe phase shift below in place of the CycleSyncStateMachineBehaviours' own.")]
         [SerializeField] bool _overrideStrafePhaseShift;
@@ -54,6 +68,10 @@ namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings
         public float StrafeRunSpeed => _strafeRunSpeed;
 
         public float MinimumWalkPlaybackSpeed => _minimumWalkPlaybackSpeed;
+
+        public float StrafeBackwardLegsAngle => _strafeBackwardLegsAngle;
+
+        public float StrafeForwardLegsAngle => _strafeForwardLegsAngle;
 
         public float? StrafePhaseShift => _overrideStrafePhaseShift ? _strafePhaseShift : null;
 

@@ -34,9 +34,21 @@ namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
         public const string JumpingName = "Jumping";
         public const string AirborneName = "Airborne";
         public const string FallingName = "Falling";
+        public const string StrafingForwardLegsName = "Strafing Forward Legs";
+        public const string StrafingBackwardLegsName = "Strafing Backward Legs";
+
+        // The thresholds on 'Strafe Legs' (StrafeLegs.Blend) of a split Strafing tree's two trees.
+        public const float ForwardLegsThreshold = 0f;
+        public const float BackwardLegsThreshold = 1f;
 
         const float Duration = 0.25f;
+
+        // Between Locomotion and Strafing.
+        public const float StrafeSwitchDuration = Duration;
         const float QuickDuration = 0.1f;
+
+        // What Unity's own AddChild gives every child.
+        const string DirectBlendParameter = "Blend";
 
         // Adds an empty layer at the bottom, at full weight, and returns its index.
         public static int AddLayer(AnimatorController controller, string name)
@@ -111,14 +123,14 @@ namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
             AnimatorParameterContract.Ensure(controller);
 
             var locomotion = root.AddState(LocomotionName, new Vector3(300f, 0f));
-            locomotion.motion = LocomotionTree(controller, args);
+            locomotion.motion = LocomotionTree(controller, args, GaitChildCarryOver.None);
             SetStateParameters(
                 locomotion, AnimatorParameters.MoveAnimationSpeed, AnimatorParameters.LocomotionCycleOffset);
             AddCycleSync(locomotion, CycleSyncState.Locomotion);
             root.defaultState = locomotion;
 
             var strafing = root.AddState(StrafingName, new Vector3(300f, 200f));
-            strafing.motion = StrafingTree(controller, args);
+            strafing.motion = StrafingTree(controller, args, GaitChildCarryOver.None);
             SetStateParameters(
                 strafing, AnimatorParameters.StrafeAnimationSpeed, AnimatorParameters.StrafeCycleOffset);
             AddCycleSync(strafing, CycleSyncState.Strafing);
@@ -152,20 +164,6 @@ namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
             AddLeaveToStrafingOrLocomotion(falling, AnimatorParameters.Falling, strafing, locomotion);
         }
 
-        static IEnumerable<BlendTree> BlendTreesIn(Motion motion)
-        {
-            if (motion is not BlendTree tree)
-                yield break;
-
-            yield return tree;
-
-            foreach (var child in tree.children)
-            {
-                foreach (var nested in BlendTreesIn(child.motion))
-                    yield return nested;
-            }
-        }
-
         // Destroys what was stored in the controller's own asset (or made in memory with it), but never a blend
         // tree saved as an asset of its own and shared with other controllers.
         static void DestroyOwned(AnimatorController controller, Object owned)
@@ -186,61 +184,153 @@ namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
                 Object.DestroyImmediate(owned, allowDestroyingAssets: true);
         }
 
-        static BlendTree LocomotionTree(AnimatorController controller, NavigationLayerArgs args)
+        // The Locomotion state's tree: the clips at their gaits. Children keep what carryOver has for their place and
+        // clip.
+        public static BlendTree LocomotionTree(
+            AnimatorController controller,
+            NavigationLayerArgs args,
+            GaitChildCarryOver carryOver)
         {
             var tree = CreateTree(controller, LocomotionName);
             tree.blendType = BlendTreeType.Simple1D;
             tree.blendParameter = AnimatorParameters.LocomotionGait.Name;
             tree.useAutomaticThresholds = false;
 
-            tree.AddChild(args.Idle, GaitMapping.Idle);
-            tree.AddChild(args.Walk, GaitMapping.SlowestWalk);
-            tree.AddChild(args.Walk, GaitMapping.Walk);
-            tree.AddChild(args.Run, GaitMapping.Run);
-            tree.AddChild(args.Sprint, GaitMapping.Sprint);
+            var children = new List<ChildMotion>
+            {
+                LocomotionChild(args.Idle, GaitMapping.Idle, "idle", carryOver),
+                LocomotionChild(args.Walk, GaitMapping.SlowestWalk, "slowest walk", carryOver),
+                LocomotionChild(args.Walk, GaitMapping.Walk, "walk", carryOver),
+                LocomotionChild(args.Run, GaitMapping.Run, "run", carryOver),
+                LocomotionChild(args.Sprint, GaitMapping.Sprint, "sprint", carryOver)
+            };
+
+            tree.children = children.ToArray();
+            return tree;
+        }
+
+        // The Strafing state's tree: one 2D tree, or, when the legs turn round, a 1D tree on 'Strafe Legs' holding a
+        // forward-legs and a backward-legs 2D tree (StrafeLegsChildren). Children keep what carryOver has for their
+        // place and clip.
+        public static BlendTree StrafingTree(
+            AnimatorController controller,
+            NavigationLayerArgs args,
+            GaitChildCarryOver carryOver)
+        {
+            if (!args.StrafeLegsTurnRound)
+                return DirectionalTree(controller, StrafingName, args, StrafeLegsChildren.Single, carryOver);
+
+            var forwardLegs = DirectionalTree(
+                controller, StrafingForwardLegsName, args, StrafeLegsChildren.ForwardLegs, carryOver);
+            var backwardLegs = DirectionalTree(
+                controller, StrafingBackwardLegsName, args, StrafeLegsChildren.BackwardLegs, carryOver);
+
+            var tree = CreateTree(controller, StrafingName);
+            tree.blendType = BlendTreeType.Simple1D;
+            tree.blendParameter = AnimatorParameters.StrafeLegs.Name;
+            tree.useAutomaticThresholds = false;
+            tree.AddChild(forwardLegs, ForwardLegsThreshold);
+            tree.AddChild(backwardLegs, BackwardLegsThreshold);
 
             return tree;
         }
 
-        static BlendTree StrafingTree(AnimatorController controller, NavigationLayerArgs args)
+        // Every blend tree in a motion, nested ones included.
+        public static IEnumerable<BlendTree> BlendTreesIn(Motion motion)
         {
-            var tree = CreateTree(controller, StrafingName);
+            if (motion is not BlendTree tree)
+                yield break;
+
+            yield return tree;
+
+            foreach (var child in tree.children)
+            {
+                foreach (var nested in BlendTreesIn(child.motion))
+                    yield return nested;
+            }
+        }
+
+        static ChildMotion LocomotionChild(
+            Motion motion,
+            float threshold,
+            string name,
+            GaitChildCarryOver carryOver)
+        {
+            var extras = carryOver.For(new Vector2(threshold, 0f), motion, $"Locomotion's {name}");
+            return Child(motion, threshold, Vector2.zero, extras, mirror: false);
+        }
+
+        // Idle at the centre, and the clips at their places on the walk and run rings. Left-side clips are the right
+        // side's mirrored when asked.
+        static BlendTree DirectionalTree(
+            AnimatorController controller,
+            string name,
+            NavigationLayerArgs args,
+            (StrafeDirection position, StrafeDirection clipOf)[] layout,
+            GaitChildCarryOver carryOver)
+        {
+            var tree = CreateTree(controller, name);
             tree.blendType = BlendTreeType.FreeformDirectional2D;
             tree.blendParameter = AnimatorParameters.StrafeGaitX.Name;
             tree.blendParameterY = AnimatorParameters.StrafeGaitY.Name;
 
-            tree.AddChild(args.StrafeUsesLocomotionClips ? args.Idle : args.StrafeIdle, Vector2.zero);
-            AddRing(tree, args, args.StrafeWalk, args.Walk, GaitMapping.Walk);
-            AddRing(tree, args, args.StrafeRun, args.Run, GaitMapping.Run);
+            var idle = args.StrafeUsesLocomotionClips ? args.Idle : args.StrafeIdle;
+            var children = new List<ChildMotion>
+            {
+                Child(idle, 0f, Vector2.zero, carryOver.For(Vector2.zero, idle, $"{name}'s idle"), mirror: false)
+            };
 
+            AddRing(children, name, "walk", args, args.StrafeWalk, args.Walk, GaitMapping.Walk, layout, carryOver);
+            AddRing(children, name, "run", args, args.StrafeRun, args.Run, GaitMapping.Run, layout, carryOver);
+
+            tree.children = children.ToArray();
             return tree;
         }
 
-        // A clip per direction at the ring's radius. Left-side children mirror their right-side clip when asked.
         static void AddRing(
-            BlendTree tree,
+            List<ChildMotion> children,
+            string treeName,
+            string ringName,
             NavigationLayerArgs args,
             StrafeRingClips clips,
             AnimationClip locomotionClip,
-            float radius)
+            float radius,
+            (StrafeDirection position, StrafeDirection clipOf)[] layout,
+            GaitChildCarryOver carryOver)
         {
-            foreach (var direction in StrafeDirections.All)
+            foreach (var (position, clipOf) in layout)
             {
-                var mirror = args.MirrorStrafeLeft && StrafeDirections.IsLeft(direction);
-                var clip = direction == StrafeDirection.Forward && args.StrafeUsesLocomotionClips
+                var mirror = args.MirrorStrafeLeft && StrafeDirections.IsLeft(clipOf);
+                var clip = clipOf == StrafeDirection.Forward && args.StrafeUsesLocomotionClips
                     ? locomotionClip
-                    : clips.Get(mirror ? StrafeDirections.MirrorOf(direction) : direction);
+                    : clips.Get(mirror ? StrafeDirections.MirrorOf(clipOf) : clipOf);
 
-                tree.AddChild(clip, StrafeDirections.ToVector(direction) * radius);
+                // A place repeating another direction's clip takes that direction's extras, as it's the same clip
+                // in step with the same feet.
+                var place = StrafeDirections.ToVector(position) * radius;
+                var clipPlace = StrafeDirections.ToVector(clipOf) * radius;
+                var description = $"{treeName}'s {ringName} {ObjectNames.NicifyVariableName(clipOf.ToString())}";
 
-                if (!mirror)
-                    continue;
-
-                var children = tree.children;
-                children[^1].mirror = true;
-                tree.children = children;
+                children.Add(Child(clip, 0f, place, carryOver.For(clipPlace, clip, description), mirror));
             }
         }
+
+        static ChildMotion Child(
+            Motion motion,
+            float threshold,
+            Vector2 position,
+            GaitChildExtras extras,
+            bool mirror) =>
+            new()
+            {
+                motion = motion,
+                threshold = threshold,
+                position = position,
+                timeScale = extras.TimeScale,
+                cycleOffset = extras.CycleOffset,
+                mirror = mirror,
+                directBlendParameter = DirectBlendParameter
+            };
 
         // A blend tree stored in the controller's asset when the controller is saved, as Unity's own
         // CreateBlendTreeInController does, so it isn't lost.
@@ -257,7 +347,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
             return tree;
         }
 
-        static void SetStateParameters(
+        public static void SetStateParameters(
             AnimatorState state,
             AnimatorParameter speed,
             AnimatorParameter cycleOffset)
@@ -269,7 +359,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
         }
 
         // Its phase shift is left at 0: it depends on the clips (where a foot lands in each).
-        static void AddCycleSync(AnimatorState state, CycleSyncState cycleSyncState)
+        public static void AddCycleSync(AnimatorState state, CycleSyncState cycleSyncState)
         {
             var behaviour = state.AddStateMachineBehaviour<CycleSyncStateMachineBehaviour>();
 
@@ -303,7 +393,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
             AddTransition(state, locomotion, QuickDuration, IfNot(flag), IfNot(AnimatorParameters.Strafing));
         }
 
-        static void AddTransition(
+        public static void AddTransition(
             AnimatorState from,
             AnimatorState to,
             float duration,
@@ -318,10 +408,10 @@ namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
                 transition.AddCondition(mode, 0, parameter);
         }
 
-        static (AnimatorConditionMode, string) If(AnimatorParameter parameter) =>
+        public static (AnimatorConditionMode, string) If(AnimatorParameter parameter) =>
             (AnimatorConditionMode.If, parameter.Name);
 
-        static (AnimatorConditionMode, string) IfNot(AnimatorParameter parameter) =>
+        public static (AnimatorConditionMode, string) IfNot(AnimatorParameter parameter) =>
             (AnimatorConditionMode.IfNot, parameter.Name);
     }
 }

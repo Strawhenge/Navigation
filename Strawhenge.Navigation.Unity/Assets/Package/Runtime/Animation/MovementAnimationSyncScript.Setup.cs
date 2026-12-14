@@ -25,5 +25,8 @@ namespace Strawhenge.Navigation.Unity.Animation
             _movementSourceManager = movementSourceManager;
 
         internal void SetAnimator(Animator animator) => _animator = animator;
+
+        // Can be called at any time.
+        internal void SetStrafeLegsBlendTime(float blendTime) => _strafeLegsBlendTime = blendTime;
     }
 }

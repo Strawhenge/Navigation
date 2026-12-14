@@ -18,6 +18,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup
             Float(AnimatorParameters.StrafeGaitX),
             Float(AnimatorParameters.StrafeGaitY),
             Float(AnimatorParameters.StrafeAnimationSpeed, defaultValue: 1f),
+            Float(AnimatorParameters.StrafeLegs),
             Float(AnimatorParameters.LocomotionCycleOffset),
             Float(AnimatorParameters.StrafeCycleOffset),
             Bool(AnimatorParameters.Strafing),

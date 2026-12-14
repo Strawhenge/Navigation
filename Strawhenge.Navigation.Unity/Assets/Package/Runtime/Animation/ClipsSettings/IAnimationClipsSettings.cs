@@ -22,6 +22,15 @@ namespace Strawhenge.Navigation.Unity.Animation.ClipsSettings
         // controller blends the walk into idle instead.
         float MinimumWalkPlaybackSpeed { get; }
 
+        // For strafe clips that turn the legs round going backwards (the Strafing tree split into forward-legs and
+        // backward-legs trees on 'Strafe Legs'): past this angle from forward (degrees, 0 to 180, left and right
+        // alike), strafing changes to the backward legs.
+        float StrafeBackwardLegsAngle { get; }
+
+        // Below this angle from forward (degrees, no more than StrafeBackwardLegsAngle), strafing changes back to the
+        // forward legs. Between the two it keeps the legs it has, so the two sets don't blend for long.
+        float StrafeForwardLegsAngle { get; }
+
         // Where a foot lands in the strafe clips minus where it lands in the locomotion clips (-1 to 1), in place of
         // the CycleSyncStateMachineBehaviours' own phase shift. Null to use theirs.
         float? StrafePhaseShift { get; }
