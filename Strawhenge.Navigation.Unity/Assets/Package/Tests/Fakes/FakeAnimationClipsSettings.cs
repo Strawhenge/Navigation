@@ -14,6 +14,8 @@ namespace Strawhenge.Navigation.Unity.Tests.Fakes
         public float StrafeWalkSpeed { get; set; } = Defaults.StrafeWalkSpeed;
         public float StrafeRunSpeed { get; set; } = Defaults.StrafeRunSpeed;
         public float MinimumWalkPlaybackSpeed { get; set; } = Defaults.MinimumWalkPlaybackSpeed;
+        public float StrafeBackwardLegsAngle { get; set; } = Defaults.StrafeBackwardLegsAngle;
+        public float StrafeForwardLegsAngle { get; set; } = Defaults.StrafeForwardLegsAngle;
         public float? StrafePhaseShift { get; set; }
         public List<IPivotCycleOffset> PivotCycleOffsetList { get; } = new();
 
