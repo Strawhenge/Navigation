@@ -31,5 +31,9 @@ namespace Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create
         // Strafing's left, forward-left and back-left are its right, forward-right and back-right clips mirrored, in
         // place of the rings' left-side clips.
         public bool MirrorStrafeLeft { get; set; }
+
+        // For strafe clips that turn the legs round going backwards: Strafing splits into a forward-legs and a
+        // backward-legs tree on 'Strafe Legs' (StrafeLegsChildren), so their steps never blend for long.
+        public bool StrafeLegsTurnRound { get; set; }
     }
 }

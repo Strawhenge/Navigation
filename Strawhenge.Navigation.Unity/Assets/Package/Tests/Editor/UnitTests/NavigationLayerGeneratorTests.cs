@@ -1,5 +1,6 @@
 using FunctionalUtilities;
 using NUnit.Framework;
+using Strawhenge.Navigation.Unity.Animation;
 using Strawhenge.Navigation.Unity.Animation.Gait;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks;
@@ -170,6 +171,106 @@ namespace Strawhenge.Navigation.Unity.Tests.Editor
         }
 
         [Test]
+        public void The_checker_finds_nothing_wrong_with_strafing_split_by_legs()
+        {
+            var args = ArgsWithEveryClip();
+            args.StrafeLegsTurnRound = true;
+            NavigationLayerGenerator.BuildLayer(_controller, 0, args);
+
+            var findings = Check();
+
+            CollectionAssert.IsEmpty(findings, Describe(findings));
+        }
+
+        [Test]
+        public void Legs_turning_round_splits_strafing_into_forward_and_backward_legs_trees_on_Strafe_Legs()
+        {
+            var args = ArgsWithEveryClip();
+            args.StrafeLegsTurnRound = true;
+            NavigationLayerGenerator.BuildLayer(_controller, 0, args);
+
+            var tree = TreeOf(NavigationLayerGenerator.StrafingName);
+
+            Assert.AreEqual(BlendTreeType.Simple1D, tree.blendType);
+            Assert.AreEqual(AnimatorParameters.StrafeLegs.Name, tree.blendParameter);
+            Assert.IsFalse(tree.useAutomaticThresholds);
+            CollectionAssert.AreEqual(
+                new[] { NavigationLayerGenerator.ForwardLegsThreshold, NavigationLayerGenerator.BackwardLegsThreshold },
+                tree.children.Select(x => x.threshold));
+            Assert.AreEqual(NavigationLayerGenerator.StrafingForwardLegsName, tree.children[0].motion.name);
+            Assert.AreEqual(NavigationLayerGenerator.StrafingBackwardLegsName, tree.children[1].motion.name);
+        }
+
+        [Test]
+        public void The_forward_legs_tree_has_the_forward_and_side_clips_with_the_sides_again_on_the_back_diagonals()
+        {
+            var args = ArgsWithEveryClip();
+            args.StrafeLegsTurnRound = true;
+            NavigationLayerGenerator.BuildLayer(_controller, 0, args);
+
+            var children = LegsTree(NavigationLayerGenerator.ForwardLegsThreshold).children;
+
+            AssertDirections(children, args, new[]
+            {
+                (StrafeDirection.Forward, StrafeDirection.Forward),
+                (StrafeDirection.ForwardRight, StrafeDirection.ForwardRight),
+                (StrafeDirection.Right, StrafeDirection.Right),
+                (StrafeDirection.BackRight, StrafeDirection.Right),
+                (StrafeDirection.BackLeft, StrafeDirection.Left),
+                (StrafeDirection.Left, StrafeDirection.Left),
+                (StrafeDirection.ForwardLeft, StrafeDirection.ForwardLeft)
+            });
+        }
+
+        [Test]
+        public void The_backward_legs_tree_has_the_back_clips_with_the_back_diagonals_again_on_the_sides()
+        {
+            var args = ArgsWithEveryClip();
+            args.StrafeLegsTurnRound = true;
+            NavigationLayerGenerator.BuildLayer(_controller, 0, args);
+
+            var children = LegsTree(NavigationLayerGenerator.BackwardLegsThreshold).children;
+
+            AssertDirections(children, args, new[]
+            {
+                (StrafeDirection.Right, StrafeDirection.BackRight),
+                (StrafeDirection.BackRight, StrafeDirection.BackRight),
+                (StrafeDirection.Back, StrafeDirection.Back),
+                (StrafeDirection.BackLeft, StrafeDirection.BackLeft),
+                (StrafeDirection.Left, StrafeDirection.BackLeft)
+            });
+        }
+
+        [Test]
+        public void Split_by_legs_the_left_side_still_mirrors_the_right()
+        {
+            var args = ArgsWithEveryClip();
+            args.StrafeLegsTurnRound = true;
+            args.MirrorStrafeLeft = true;
+            NavigationLayerGenerator.BuildLayer(_controller, 0, args);
+
+            var backwardLegs = LegsTree(NavigationLayerGenerator.BackwardLegsThreshold).children;
+            var left = ChildAt(backwardLegs, StrafeDirections.ToVector(StrafeDirection.Left) * GaitMapping.Walk);
+
+            Assert.AreSame(args.StrafeWalk.Get(StrafeDirection.BackRight), left.motion);
+            Assert.IsTrue(left.mirror);
+        }
+
+        [Test]
+        public void The_checker_reports_strafing_split_by_legs_without_its_backward_legs()
+        {
+            var args = ArgsWithEveryClip();
+            args.StrafeLegsTurnRound = true;
+            NavigationLayerGenerator.BuildLayer(_controller, 0, args);
+            var tree = TreeOf(NavigationLayerGenerator.StrafingName);
+            tree.children = tree.children.Take(1).ToArray();
+
+            var findings = Check();
+
+            Assert.IsTrue(findings.Any(x => x.Kind == CheckFindingKind.GaitTreeMissing), Describe(findings));
+        }
+
+        [Test]
         public void Will_not_build_into_a_layer_that_has_states()
         {
             _controller.layers[0].stateMachine.AddState("Existing");
@@ -235,6 +336,31 @@ namespace Strawhenge.Navigation.Unity.Tests.Editor
             Assert.AreEqual(NavigationLayerGenerator.DefaultLayerName, _controller.layers[index].name);
             Assert.AreEqual(1f, _controller.layers[index].defaultWeight);
             Assert.AreEqual(index, NavigationAnimatorLayout.Find(_controller).LayerIndex);
+        }
+
+        BlendTree LegsTree(float threshold)
+        {
+            var tree = TreeOf(NavigationLayerGenerator.StrafingName);
+            var child = tree.children.Single(x => Mathf.Approximately(x.threshold, threshold));
+            return Track((BlendTree)child.motion);
+        }
+
+        static void AssertDirections(
+            ChildMotion[] children,
+            NavigationLayerArgs args,
+            (StrafeDirection position, StrafeDirection clipOf)[] expected)
+        {
+            Assert.AreEqual(1 + 2 * expected.Length, children.Length, "Idle, then each place on both rings.");
+            Assert.AreSame(args.StrafeIdle, ChildAt(children, Vector2.zero).motion);
+
+            foreach (var (position, clipOf) in expected)
+            {
+                var walk = ChildAt(children, StrafeDirections.ToVector(position) * GaitMapping.Walk);
+                var run = ChildAt(children, StrafeDirections.ToVector(position) * GaitMapping.Run);
+
+                Assert.AreSame(args.StrafeWalk.Get(clipOf), walk.motion, $"Walk {position}");
+                Assert.AreSame(args.StrafeRun.Get(clipOf), run.motion, $"Run {position}");
+            }
         }
 
         NavigationLayerArgs ArgsWithEveryClip()
