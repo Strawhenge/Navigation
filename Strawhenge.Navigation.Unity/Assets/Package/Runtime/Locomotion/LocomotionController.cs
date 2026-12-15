@@ -523,10 +523,11 @@ namespace Strawhenge.Navigation.Unity.Locomotion
 
         // With a matching jump profile, waits for its wind-up animation to launch the jump (TriggerJump);
         // otherwise jumps straight away. The profile is matched once, here: pressing again during the wind-up
-        // does nothing.
+        // does nothing. Ignored while inactive: nothing would launch it, so it would be left waiting, holding the
+        // character still, once activated again.
         public void Jump()
         {
-            if (IsHeld || _isJumping || _isPivoting || _isLanding || _isAwaitingJumpTrigger ||
+            if (!_isActive || IsHeld || _isJumping || _isPivoting || _isLanding || _isAwaitingJumpTrigger ||
                 _timeSinceGrounded > _settings.CoyoteTime)
                 return;
 
