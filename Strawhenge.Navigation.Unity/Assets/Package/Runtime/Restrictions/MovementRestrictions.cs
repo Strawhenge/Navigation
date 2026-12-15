@@ -21,6 +21,9 @@ namespace Strawhenge.Navigation.Unity.Restrictions
     // turned off again when the last hold that asked for it is released, and only if this turned it on: root motion
     // something else turned on (an emote that sets it itself) is left as it is.
     //
+    // DisableManeuvers: the character moves as usual, from input or on a trip, but without pivots, jumps or landings
+    // (it's grappling someone, or carrying something). It still turns, strafes and falls.
+    //
     // Locomotion, Destination and the Animator are each optional: without one, that part of a restriction does
     // nothing.
     public sealed class MovementRestrictions
@@ -33,6 +36,7 @@ namespace Strawhenge.Navigation.Unity.Restrictions
 
         int _disableCount;
         int _rootMotionCount;
+        int _maneuversDisabledCount;
         bool _turnedRootMotionOn;
         bool _warnedNoAnimator;
 
@@ -53,6 +57,8 @@ namespace Strawhenge.Navigation.Unity.Restrictions
 
         public bool IsDisabled => _disableCount > 0;
 
+        public bool AreManeuversDisabled => _maneuversDisabledCount > 0;
+
         // Locomotion off (through LocomotionToggleScript) and a trip paused, until the restriction is released.
         public MovementRestriction Disable()
         {
@@ -68,7 +74,8 @@ namespace Strawhenge.Navigation.Unity.Restrictions
                 hold: Maybe.None<LocomotionHold>(),
                 pause: _destination.Map(destination => destination.Pause()),
                 disables: true,
-                appliesRootMotion: false);
+                appliesRootMotion: false,
+                disablesManeuvers: false);
 
             _held.Add(restriction);
             return restriction;
@@ -83,7 +90,8 @@ namespace Strawhenge.Navigation.Unity.Restrictions
                 hold: _locomotion.Map(locomotion => locomotion.Hold(useGravity)),
                 pause: _destination.Map(destination => destination.Pause()),
                 disables: false,
-                appliesRootMotion: applyRootMotion);
+                appliesRootMotion: applyRootMotion,
+                disablesManeuvers: false);
 
             _held.Add(restriction);
 
@@ -94,6 +102,28 @@ namespace Strawhenge.Navigation.Unity.Restrictions
                 if (_rootMotionCount == 1)
                     TurnRootMotionOn();
             }
+
+            return restriction;
+        }
+
+        // No pivots, jumps or landings until the restriction is released; the character otherwise moves as usual. One
+        // being waited for is cancelled, and a jump or drop already under way finishes. A trip goes round jumps and
+        // drops: with no other way, it ends as one that can't reach its destination does.
+        public MovementRestriction DisableManeuvers()
+        {
+            var restriction = new MovementRestriction(
+                this,
+                hold: Maybe.None<LocomotionHold>(),
+                pause: Maybe.None<DestinationPause>(),
+                disables: false,
+                appliesRootMotion: false,
+                disablesManeuvers: true);
+
+            _held.Add(restriction);
+            _maneuversDisabledCount++;
+
+            if (_maneuversDisabledCount == 1)
+                SetManeuversDisabled(true);
 
             return restriction;
         }
@@ -121,6 +151,14 @@ namespace Strawhenge.Navigation.Unity.Restrictions
                     TurnRootMotionOff();
             }
 
+            if (restriction.DisablesManeuvers)
+            {
+                _maneuversDisabledCount--;
+
+                if (_maneuversDisabledCount == 0)
+                    SetManeuversDisabled(false);
+            }
+
             if (restriction.Hold.HasSome(out var hold))
                 hold.Release();
 
@@ -134,6 +172,15 @@ namespace Strawhenge.Navigation.Unity.Restrictions
 
             if (_disableCount == 0)
                 DisabledChanged?.Invoke(false);
+        }
+
+        void SetManeuversDisabled(bool disabled)
+        {
+            if (_locomotion.HasSome(out var locomotion))
+                locomotion.SetManeuversDisabled(disabled);
+
+            if (_destination.HasSome(out var destination))
+                destination.SetManeuversDisabled(disabled);
         }
 
         void TurnRootMotionOn()

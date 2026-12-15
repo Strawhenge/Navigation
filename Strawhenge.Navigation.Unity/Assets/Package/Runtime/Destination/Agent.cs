@@ -14,6 +14,9 @@ namespace Strawhenge.Navigation.Unity.Destination
         // Unity supports 32 NavMesh areas.
         const int AreaCount = 32;
 
+        // Unity's built-in Jump area, which the links generated with the NavMesh (jumps across and drops) are in.
+        const int JumpArea = 2;
+
         readonly INavMeshAgentModes _agentModes;
         readonly AgentPriorityManager _priorityManager;
         readonly NavMeshObstacle _obstacle;
@@ -45,15 +48,22 @@ namespace Strawhenge.Navigation.Unity.Destination
         // The mode last applied by Enable.
         public bool IsLeisurely { get; private set; }
 
+        // Set by DestinationController. While true, every mode's area mask leaves out the Jump area, so paths don't
+        // use jumps or drops, and phases don't start pivots or landings.
+        public bool ManeuversDisabled { get; set; }
+
         public void Enable(bool leisurely)
         {
             SetAgentEnabled(true);
 
             ReservePriority(leisurely);
 
-            ApplyMode(GetMode(leisurely));
+            ApplyMode(leisurely);
             IsLeisurely = leisurely;
         }
+
+        // Applies the mode in use again, after ManeuversDisabled changed. The agent must be enabled.
+        public void RefreshMode() => ApplyMode(IsLeisurely);
 
         public void Disable()
         {
@@ -99,7 +109,7 @@ namespace Strawhenge.Navigation.Unity.Destination
 
             // Area costs aren't saved with the agent, so they're applied again rather than trusted to
             // survive the disable.
-            ApplyMode(GetMode(IsLeisurely));
+            ApplyMode(IsLeisurely);
 
             if (!_hasPriority)
                 ReservePriority(IsLeisurely);
@@ -146,19 +156,27 @@ namespace Strawhenge.Navigation.Unity.Destination
         INavMeshAgentMode GetMode(bool leisurely) =>
             leisurely ? _agentModes.Leisurely : _agentModes.Default;
 
-        public int GetAreaMask(bool leisurely) =>
-            GetMode(leisurely).AreaMask;
+        public int GetAreaMask(bool leisurely)
+        {
+            var areaMask = GetMode(leisurely).AreaMask;
+
+            return ManeuversDisabled
+                ? areaMask & ~(1 << JumpArea)
+                : areaMask;
+        }
 
         // Sets every area, not only the ones the mode overrides: the agent keeps the costs it's given, so
         // an area made costly by the previous mode would otherwise stay costly. Costs only take on the
         // NavMesh (Unity logs an error for each one otherwise): an agent enabled off it (a trip restarted
         // somewhere unwalkable) gets them from Warp once it's placed, or the trip ends as Inaccessible.
-        void ApplyMode(INavMeshAgentMode mode)
+        void ApplyMode(bool leisurely)
         {
-            NavMeshAgent.areaMask = mode.AreaMask;
+            NavMeshAgent.areaMask = GetAreaMask(leisurely);
 
             if (!NavMeshAgent.isOnNavMesh)
                 return;
+
+            var mode = GetMode(leisurely);
 
             for (var area = 0; area < AreaCount; area++)
                 NavMeshAgent.SetAreaCost(area, GetAreaCost(mode, area));
@@ -235,7 +253,7 @@ namespace Strawhenge.Navigation.Unity.Destination
                     $"NavMeshAgent '{NavMeshAgent.name}' couldn't be warped to {position} - it may be too far " +
                     "from the NavMesh.");
 
-            ApplyMode(GetMode(IsLeisurely));
+            ApplyMode(IsLeisurely);
         }
 
         public Vector3 GetCurrentPosition() =>

@@ -55,15 +55,23 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
         public override bool KeptStrafe => _strafe;
 
         // Called by Preparing and Moving: true if a pivot matches, and they should hand over to this phase.
-        // turnAngle is the signed angle from the character's facing to the way the path goes.
+        // turnAngle is the signed angle from the character's facing to the way the path goes. None while maneuvers
+        // are disabled.
         internal bool TrySetUpStationary(float speed, float turnAngle) =>
             TrySetUp(_settings.StationaryPivots, speed, turnAngle);
 
         internal bool TrySetUpMoving(float speed, float turnAngle) =>
             TrySetUp(_settings.MovingPivots, speed, turnAngle);
 
+        // Maneuvers are enabled again part-way along a path: finish a turn already begun normally, rather than start
+        // a pivot for what's left of it.
+        internal void SuppressUntilTurned() => _suppressUntilTurned = true;
+
         bool TrySetUp(IPivotProfile[] pivots, float speed, float turnAngle)
         {
+            if (_agent.ManeuversDisabled)
+                return false;
+
             if (_suppressUntilTurned)
             {
                 if (IsInAnyPivotAngleRange(turnAngle))
@@ -162,7 +170,7 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
             return PhaseStep.To(_agentUnavailable ? PhaseId.Preparing : PhaseId.Moving);
         }
 
-        // Left while still waiting: abandoned because the trip was paused or warped.
+        // Left while still waiting: abandoned because the trip was paused or warped, or maneuvers disabled.
         public override void Exit()
         {
             if (_isWaiting)

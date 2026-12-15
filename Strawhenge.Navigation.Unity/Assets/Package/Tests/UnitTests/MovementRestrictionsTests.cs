@@ -16,7 +16,8 @@ namespace Strawhenge.Navigation.Unity.Tests
 {
     // MovementRestrictionsScript on a character with both Destination and Locomotion, read by its
     // LocomotionToggleScript: Disable turns Locomotion off and pauses a trip, Hold holds Locomotion and pauses a trip,
-    // optionally with root motion, and each lasts until its restriction is released.
+    // optionally with root motion, DisableManeuvers leaves both moving the character but without pivots, jumps or
+    // landings, and each lasts until its restriction is released.
     public class MovementRestrictionsTests
     {
         const float SettleTime = 0.3f;
@@ -178,18 +179,62 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [UnityTest]
+        public IEnumerator Maneuvers_are_disabled_until_the_last_restriction_is_released()
+        {
+            yield return Create();
+            var jumpBegan = false;
+            _locomotion.LocomotionController.JumpBegan += () => jumpBegan = true;
+
+            var first = _restrictions.DisableManeuvers();
+            var second = _restrictions.DisableManeuvers();
+            Assert.IsTrue(_restrictions.AreManeuversDisabled);
+            Assert.IsTrue(_destination.AreManeuversDisabled, "Destination's maneuvers should be disabled too.");
+            Assert.IsTrue(_locomotion.enabled, "Locomotion should stay on.");
+            Assert.IsFalse(_locomotion.LocomotionController.IsHeld, "Locomotion shouldn't be held.");
+
+            first.Release();
+            first.Release();
+            Assert.IsTrue(_restrictions.AreManeuversDisabled, "The other restriction should keep them disabled.");
+            _locomotion.LocomotionController.Jump();
+            yield return Wait(SettleTime);
+            Assert.IsFalse(jumpBegan, "The character shouldn't jump while maneuvers are disabled.");
+
+            second.Release();
+            Assert.IsFalse(_restrictions.AreManeuversDisabled);
+            Assert.IsFalse(_destination.AreManeuversDisabled);
+            _locomotion.LocomotionController.Jump();
+            yield return WaitUntil(() => jumpBegan);
+            Assert.IsTrue(jumpBegan, "The character should jump again once released.");
+        }
+
+        [UnityTest]
+        public IEnumerator Disabling_maneuvers_does_not_pause_a_trip()
+        {
+            yield return StartMoving();
+
+            var restriction = _restrictions.DisableManeuvers();
+            Assert.IsFalse(_destination.IsPaused, "The trip should carry on.");
+
+            yield return WaitUntil(() => _results.Count > 0);
+            CollectionAssert.AreEqual(new[] { DestinationResult.Arrived }, _results);
+            restriction.Release();
+        }
+
+        [UnityTest]
         public IEnumerator Disabling_the_script_releases_every_restriction()
         {
             yield return Create(animator: true);
             var held = _restrictions.Hold(applyRootMotion: true);
             var disabled = _restrictions.Disable();
+            var maneuversDisabled = _restrictions.DisableManeuvers();
             Assume(_locomotion.LocomotionController.IsHeld && !_locomotion.enabled, "restrictions should be in force");
 
             _restrictionsScript.enabled = false;
 
-            Assert.IsTrue(held.IsReleased && disabled.IsReleased, "Every restriction should be released.");
+            Assert.IsTrue(held.IsReleased && disabled.IsReleased && maneuversDisabled.IsReleased, "Every restriction should be released.");
             Assert.IsFalse(_locomotion.LocomotionController.IsHeld, "Locomotion should no longer be held.");
             Assert.IsFalse(_restrictions.IsDisabled, "Nothing should be disabled any more.");
+            Assert.IsFalse(_restrictions.AreManeuversDisabled, "Maneuvers should be back on.");
             Assert.IsTrue(_locomotion.enabled, "Locomotion should be back on.");
             Assert.IsFalse(_animator.applyRootMotion, "Root motion should be off.");
         }

@@ -56,6 +56,9 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
 
         public override bool CanInterrupt => false;
 
+        // Not while still waiting at the start of the link for its wind-up.
+        public override bool IsCrossingLink => _isJumpInProgress && !_isAwaitingTrigger;
+
         // Measured from how far the character moved last update, as it's moved by hand.
         public override Vector3 Velocity => _currentVelocity;
 

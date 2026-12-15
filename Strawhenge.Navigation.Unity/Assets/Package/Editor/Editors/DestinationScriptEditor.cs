@@ -73,7 +73,8 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
                 var controller = _target.DestinationController;
                 EditorGUILayout.Separator();
                 EditorGUILayout.HelpBox(
-                    $"Pauses held: {controller.PauseCount}. Paused: {controller.IsPaused}. Active: {controller.IsActive}.",
+                    $"Pauses held: {controller.PauseCount}. Paused: {controller.IsPaused}. Active: {controller.IsActive}. " +
+                    $"Maneuvers disabled: {controller.AreManeuversDisabled}.",
                     MessageType.None);
             }
 

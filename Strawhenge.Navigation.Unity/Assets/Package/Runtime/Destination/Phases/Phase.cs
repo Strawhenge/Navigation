@@ -11,6 +11,10 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
         // those always finish, and a new request is followed once they're done.
         public virtual bool CanInterrupt => true;
 
+        // Moving the character by hand along a jump or drop it has set off on, which finishes even when maneuvers are
+        // disabled: there may be no ground under it. Everything else that can't be interrupted is abandoned then.
+        public virtual bool IsCrossingLink => false;
+
         public virtual Vector3 Velocity => Vector3.zero;
 
         // In a phase that can't be interrupted, the facing it keeps, which may outlast its request (see Enter).

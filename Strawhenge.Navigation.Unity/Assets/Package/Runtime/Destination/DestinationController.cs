@@ -194,9 +194,15 @@ namespace Strawhenge.Navigation.Unity.Destination
             var transform = _agent.NavMeshAgent.transform;
             transform.SetPositionAndRotation(position, rotation ?? transform.rotation);
 
-            if (_phase == null)
-                return;
+            if (_phase != null)
+                RestartTrip();
+        }
 
+        // Leaves whatever the agent is doing, even a phase that can't be interrupted, and starts the trip again through
+        // Preparing from where the character is. One whose request was already cancelled just stops, and a paused one
+        // stays paused.
+        void RestartTrip()
+        {
             if (_current == null)
             {
                 _agent.Disable();
@@ -211,6 +217,43 @@ namespace Strawhenge.Navigation.Unity.Destination
 
             _agent.Disable();
             Enter(_pauseCount > 0 ? PhaseId.Paused : PhaseId.Preparing);
+        }
+
+        internal bool AreManeuversDisabled => _agent.ManeuversDisabled;
+
+        // While disabled (MovementRestrictions.DisableManeuvers) trips don't pivot or play landings, and their paths
+        // leave out the Jump area, so jumps and drops aren't used: a trip goes another way, or, with none, ends as a
+        // trip that can't reach its destination does. Applies to a trip under way: its path is calculated again, and
+        // a pivot, landing or jump still waiting for its wind-up is abandoned (PivotCancelled / LandingCancelled /
+        // JumpTriggerCancelled). A jump or drop already under way finishes first. IsLocationAccessible follows it too.
+        internal void SetManeuversDisabled(bool disabled)
+        {
+            if (_agent.ManeuversDisabled == disabled)
+                return;
+
+            _agent.ManeuversDisabled = disabled;
+
+            // Idle: the next trip follows it.
+            if (_phase == null)
+                return;
+
+            if (_phase == _moving)
+            {
+                if (!disabled)
+                    _pivoting.SuppressUntilTurned();
+
+                Apply(_moving.Replan());
+                return;
+            }
+
+            // Preparing (which Paused resumes through too) calculates the path anyway.
+            if (_phase.CanInterrupt)
+                return;
+
+            if (_phase.IsCrossingLink)
+                _restartWhenSettled = true;
+            else
+                RestartTrip();
         }
 
         // Holds the trip paused until the handle is released, and any other pauses too: the agent is disabled
