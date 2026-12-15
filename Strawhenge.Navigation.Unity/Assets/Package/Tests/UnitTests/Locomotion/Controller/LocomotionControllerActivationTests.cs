@@ -134,5 +134,62 @@ namespace Strawhenge.Navigation.Unity.Tests
 
             Assert.IsFalse(jumpBegan, "A trigger after reactivating shouldn't launch the cancelled jump.");
         }
+
+        // E.g. jump pressed while ragdolled. Nothing would launch it, so once activated again the character would
+        // stand still until the wait timed out.
+        [Test]
+        public void Ignores_a_jump_with_a_wind_up_while_inactive()
+        {
+            var harness = new LocomotionControllerHarness(new FakeLocomotionSettings
+            {
+                Jumps = new IJumpProfile[] { new FakeJumpProfile(1, Any) }
+            });
+            var jumpTriggerRequested = false;
+            harness.Controller.JumpTriggerRequested += _ => jumpTriggerRequested = true;
+            harness.Controller.Deactivate();
+
+            harness.Controller.Jump();
+            harness.Controller.Activate();
+            harness.Controller.Move(Vector3.forward);
+            harness.StepFor(1f);
+
+            Assert.IsFalse(jumpTriggerRequested, "An inactive controller shouldn't request a jump wind-up.");
+            Assert.Greater(harness.LastRequestedSpeed, 0f, "The character should move straight away once activated.");
+
+            harness.StepFor(LocomotionControllerHarness.AnimatorWaitTimeout);
+
+            Assert.IsEmpty(harness.Logger.Warnings, "No jump should have been left to time out.");
+        }
+
+        [Test]
+        public void Does_not_make_a_jump_asked_for_while_inactive_once_activated()
+        {
+            var harness = new LocomotionControllerHarness();
+            var jumpBegan = false;
+            harness.Controller.JumpBegan += () => jumpBegan = true;
+            harness.Controller.Deactivate();
+
+            harness.Controller.Jump();
+            harness.Controller.Activate();
+            harness.StepFor(0.5f);
+
+            Assert.IsFalse(jumpBegan, "A jump asked for while inactive shouldn't be made after activating.");
+        }
+
+        // Baseline for the two tests above: ignoring jumps while inactive mustn't stop them afterwards.
+        [Test]
+        public void Can_jump_after_being_activated_again()
+        {
+            var harness = new LocomotionControllerHarness();
+            var jumpBegan = false;
+            harness.Controller.JumpBegan += () => jumpBegan = true;
+            harness.Controller.Deactivate();
+            harness.Controller.Activate();
+
+            harness.Controller.Jump();
+            harness.Step();
+
+            Assert.IsTrue(jumpBegan, "The character should jump once active.");
+        }
     }
 }
