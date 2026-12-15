@@ -43,9 +43,12 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
         public override bool KeptStrafe => _strafe;
 
         // Called by Jumping or Falling as they land. True if a landing matches, and they should hand over
-        // to this phase; next is where to go once it's done.
+        // to this phase; next is where to go once it's done. None while maneuvers are disabled.
         internal bool TrySetUp(ILandingProfile[] landings, float speed, float fallDistance, PhaseId next)
         {
+            if (_agent.ManeuversDisabled)
+                return false;
+
             foreach (var landing in landings)
             {
                 if (landing.Matches(speed, fallDistance) && landing.Id is int landingId)
@@ -106,7 +109,7 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
             return Done();
         }
 
-        // Left while still waiting: abandoned because the trip was paused or warped.
+        // Left while still waiting: abandoned because the trip was paused or warped, or maneuvers disabled.
         public override void Exit()
         {
             if (_isWaiting)

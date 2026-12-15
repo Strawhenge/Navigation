@@ -44,6 +44,8 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
 
         public override bool CanInterrupt => false;
 
+        public override bool IsCrossingLink => _isFallInProgress;
+
         public override Vector3 Velocity => _currentVelocity;
 
         // Keeps the facing of the request it started with, even if the request changes mid-drop.

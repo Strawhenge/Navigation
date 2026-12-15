@@ -73,6 +73,16 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
                 : PhaseStep.Finish(DestinationResult.Inaccessible);
         }
 
+        // Maneuvers were disabled or enabled, which changes the areas paths can use: calculates the path again, keeping
+        // the agent moving. While the agent is disabled, OnAgentReactivated does it.
+        internal PhaseStep Replan()
+        {
+            if (!IsAgentUnavailable())
+                _agent.RefreshMode();
+
+            return Redirect(_args);
+        }
+
         // Same request: Preparing re-enables the agent, warps it to where it is, reserves its slot and
         // calculates the path again.
         public override PhaseStep OnAgentReactivated() => PhaseStep.To(PhaseId.Preparing);
@@ -91,6 +101,14 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
 
             if (_agent.NavMeshAgent.isOnOffMeshLink)
             {
+                // Reached a jump or drop before the path without it was ready. Disabled, the agent lets go of the
+                // link, and Preparing starts again from where the character is.
+                if (_agent.ManeuversDisabled && IsOnJumpOrDrop())
+                {
+                    _agent.Disable();
+                    return PhaseStep.To(PhaseId.Preparing);
+                }
+
                 switch (_agent.NavMeshAgent.currentOffMeshLinkData.linkType)
                 {
                     case OffMeshLinkType.LinkTypeJumpAcross:
@@ -114,6 +132,11 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
 
             return PhaseStep.Finish(DestinationResult.Arrived);
         }
+
+        bool IsOnJumpOrDrop() =>
+            _agent.NavMeshAgent.currentOffMeshLinkData.linkType is
+                OffMeshLinkType.LinkTypeJumpAcross or
+                OffMeshLinkType.LinkTypeDropDown;
 
         // With a stopping distance of 0, remainingDistance can stay just above 0, so arrival allows at
         // least MinArrivalDistance. Applied here rather than to the agent, so its settings are left alone.

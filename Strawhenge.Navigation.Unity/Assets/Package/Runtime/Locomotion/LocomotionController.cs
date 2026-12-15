@@ -122,6 +122,9 @@ namespace Strawhenge.Navigation.Unity.Locomotion
         bool _isFacingTurn;
         float _facingTurnDelayTime;
 
+        // See SetManeuversDisabled.
+        bool _maneuversDisabled;
+
         // settings: pass a CachedLocomotionSettings; the profile arrays are read every step.
         internal LocomotionController(
             ICharacterMotor motor,
@@ -138,8 +141,8 @@ namespace Strawhenge.Navigation.Unity.Locomotion
         // A jump profile matched: its wind-up animation should play, and launch the jump (TriggerJump).
         internal event Action<FootVariantId> JumpTriggerRequested;
 
-        // A requested jump wind-up timed out, or the character was warped, and the jump was cancelled, so nothing
-        // should launch it.
+        // A requested jump wind-up timed out, or the character was warped or held or had its maneuvers disabled, and
+        // the jump was cancelled, so nothing should launch it.
         internal event Action JumpTriggerCancelled;
 
         public event Action JumpBegan;
@@ -149,7 +152,8 @@ namespace Strawhenge.Navigation.Unity.Locomotion
         internal event Action<FootVariantId> PivotRequested;
 
         // A requested pivot was given up before it was completed, as it carried the character off the ground (its
-        // root motion over a ledge) or the character was warped, so whatever plays it should drop it.
+        // root motion over a ledge) or the character was warped or held or had its maneuvers disabled, so whatever
+        // plays it should drop it.
         internal event Action PivotCancelled;
 
         public event Action FallBegan;
@@ -158,8 +162,8 @@ namespace Strawhenge.Navigation.Unity.Locomotion
 
         internal event Action<int> LandingRequested;
 
-        // A requested landing was given up before it was completed, as the character was warped or held, so
-        // whatever plays it should drop it. Landings that time out are completed instead.
+        // A requested landing was given up before it was completed, as the character was warped or held or had its
+        // maneuvers disabled, so whatever plays it should drop it. Landings that time out are completed instead.
         internal event Action LandingCancelled;
 
         // IsHeld changed.
@@ -391,6 +395,46 @@ namespace Strawhenge.Navigation.Unity.Locomotion
             return hold;
         }
 
+        // While disabled (MovementRestrictions.DisableManeuvers) the character moves, turns, strafes and falls as
+        // usual, but doesn't pivot, jump or play landings. Disabling cancels a pivot, landing or jump wind-up being
+        // waited for (PivotCancelled / LandingCancelled / JumpTriggerCancelled); a jump already in the air carries
+        // on. Outlasts turning locomotion off.
+        internal void SetManeuversDisabled(bool disabled)
+        {
+            if (_maneuversDisabled == disabled)
+                return;
+
+            _maneuversDisabled = disabled;
+
+            if (!disabled)
+            {
+                // Part-way through a turn, finish it normally rather than start a pivot for what's left of it.
+                _suppressPivotsUntilTurned |= IsInAnyPivotAngleRange();
+                return;
+            }
+
+            var wasPivoting = _isPivoting;
+            var wasLanding = _isLanding;
+            var wasAwaitingJumpTrigger = _isAwaitingJumpTrigger;
+
+            _isPivoting = false;
+            _isDecidingStationaryPivot = false;
+            _isSharpTurning = false;
+            _isLanding = false;
+            _isAwaitingJumpTrigger = false;
+            _jump = false;
+
+            // Raised last, so a handler finds maneuvers already disabled.
+            if (wasPivoting)
+                PivotCancelled?.Invoke();
+
+            if (wasLanding)
+                LandingCancelled?.Invoke();
+
+            if (wasAwaitingJumpTrigger)
+                JumpTriggerCancelled?.Invoke();
+        }
+
         internal void Release(LocomotionHold hold)
         {
             _holdCount--;
@@ -524,10 +568,11 @@ namespace Strawhenge.Navigation.Unity.Locomotion
         // With a matching jump profile, waits for its wind-up animation to launch the jump (TriggerJump);
         // otherwise jumps straight away. The profile is matched once, here: pressing again during the wind-up
         // does nothing. Ignored while inactive: nothing would launch it, so it would be left waiting, holding the
-        // character still, once activated again.
+        // character still, once activated again. Ignored while maneuvers are disabled too.
         public void Jump()
         {
-            if (!_isActive || IsHeld || _isJumping || _isPivoting || _isLanding || _isAwaitingJumpTrigger ||
+            if (!_isActive || IsHeld || _maneuversDisabled ||
+                _isJumping || _isPivoting || _isLanding || _isAwaitingJumpTrigger ||
                 _timeSinceGrounded > _settings.CoyoteTime)
                 return;
 
@@ -831,7 +876,8 @@ namespace Strawhenge.Navigation.Unity.Locomotion
                 _turnAngle = 0;
                 _isSharpTurning = false;
 
-                if (!_suppressPivotsUntilTurned && TryPivot(_settings.StationaryPivots, _horizontalSpeed, angle))
+                if (!_maneuversDisabled && !_suppressPivotsUntilTurned &&
+                    TryPivot(_settings.StationaryPivots, _horizontalSpeed, angle))
                     return true;
             }
 
@@ -860,6 +906,9 @@ namespace Strawhenge.Navigation.Unity.Locomotion
         // a pivot started, or a stationary pivot is being decided.
         bool HandlePivots(Quaternion rotation, bool hadInput, float deltaTime)
         {
+            if (_maneuversDisabled)
+                return false;
+
             if (_suppressPivotsUntilTurned)
             {
                 _isDecidingStationaryPivot = false;
@@ -973,11 +1022,12 @@ namespace Strawhenge.Navigation.Unity.Locomotion
         }
 
         // Called before the step's speed is worked out, so _horizontalSpeed is still the speed coming into the turn.
-        // Not in the air (no pivots there), nor while pivots are suppressed, which would match the same pivot again
-        // once the suppression ends.
+        // Not in the air or while maneuvers are disabled (no pivots then), nor while pivots are suppressed, which
+        // would match the same pivot again once the suppression ends.
         void TrackSharpTurn(Quaternion rotation, bool isAirborne)
         {
-            if (isAirborne || _suppressPivotsUntilTurned || Mathf.Abs(_turnAngle) < _settings.SharpTurnAngle)
+            if (isAirborne || _maneuversDisabled || _suppressPivotsUntilTurned ||
+                Mathf.Abs(_turnAngle) < _settings.SharpTurnAngle)
             {
                 _isSharpTurning = false;
                 return;
@@ -1283,8 +1333,8 @@ namespace Strawhenge.Navigation.Unity.Locomotion
 
         void Land(int landId)
         {
-            // Whatever holds locomotion is playing its own animation.
-            if (IsHeld)
+            // Whatever holds locomotion, or disabled its maneuvers, is playing its own animation.
+            if (IsHeld || _maneuversDisabled)
                 return;
 
             _isLanding = true;
