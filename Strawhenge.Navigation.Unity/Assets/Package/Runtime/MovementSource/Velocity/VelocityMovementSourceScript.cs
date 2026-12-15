@@ -10,10 +10,16 @@ namespace Strawhenge.Navigation.Unity.MovementSource.Velocity
 
         public sealed override IMovementSource MovementSource => Source;
 
-        // Read while active, as often as the velocity is: it mustn't allocate or throw.
+        // In world space. Read while active, as often as the velocity is: it mustn't allocate or throw.
         protected abstract Vector3 Velocity { get; }
 
-        VelocityMovementSource Source => _movementSource ??= new VelocityMovementSource(() => Velocity);
+        // Whether the character can move in a direction it isn't facing (being pushed backwards, say), so its
+        // animation follows the velocity's direction relative to its facing. Otherwise only the speed counts, and it
+        // walks or runs forwards. Read while active, so it can change: it mustn't allocate or throw.
+        protected virtual bool IsStrafing => false;
+
+        VelocityMovementSource Source => _movementSource ??=
+            new VelocityMovementSource(() => Velocity, () => IsStrafing);
 
         protected void Activate() => Source.Activate();
 

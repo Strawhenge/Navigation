@@ -50,6 +50,51 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [Test]
+        public void Does_not_strafe_by_default()
+        {
+            var source = new VelocityMovementSource(() => Velocity);
+
+            source.Activate();
+
+            Assert.IsFalse(source.IsStrafing);
+        }
+
+        [Test]
+        public void Reports_strafing_only_while_active()
+        {
+            var source = new VelocityMovementSource(() => Velocity, () => true);
+            Assert.IsFalse(source.IsStrafing, "An inactive source shouldn't report strafing.");
+
+            source.Activate();
+            Assert.IsTrue(source.IsStrafing);
+
+            source.Deactivate();
+            Assert.IsFalse(source.IsStrafing, "A deactivated source shouldn't report strafing.");
+        }
+
+        [Test]
+        public void Manager_follows_the_scripts_strafing_as_it_changes()
+        {
+            var character = new GameObject("Character");
+            character.SetActive(false);
+            _created.Add(character);
+
+            var velocitySource = character.AddComponent<FakeVelocityMovementSourceScript>();
+            var manager = character.AddComponent<MovementSourceManagerScript>();
+            manager.SetMovementSources(velocitySource);
+            character.SetActive(true);
+
+            velocitySource.Begin();
+            Assert.IsFalse(manager.Strafe, "Setup failed: the source shouldn't be strafing yet.");
+
+            velocitySource.Strafe = true;
+            Assert.IsTrue(manager.Strafe, "The manager should follow the script's strafing.");
+
+            velocitySource.Strafe = false;
+            Assert.IsFalse(manager.Strafe, "The manager should follow the script's strafing back.");
+        }
+
+        [Test]
         public void Raises_IsActiveChanged_only_when_it_changes()
         {
             var source = new VelocityMovementSource(() => Velocity);
