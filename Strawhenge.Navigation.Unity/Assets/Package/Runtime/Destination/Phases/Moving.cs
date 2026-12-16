@@ -12,6 +12,7 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
         readonly Agent _agent;
         readonly TargetResolver _targets;
         readonly Pivoting _pivoting;
+        readonly NavMeshPath _replannedPath = new();
 
         // The request it was entered for, or redirected to.
         DestinationArgs.DestinationArgs _args;
@@ -75,12 +76,28 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
 
         // Maneuvers were disabled or enabled, which changes the areas paths can use: calculates the path again, keeping
         // the agent moving. While the agent is disabled, OnAgentReactivated does it.
+        // Calculated straight away, as Preparing does, rather than with SetDestination: when the new areas leave no way
+        // there, the agent can briefly report a complete path with no distance remaining, which would end the trip as
+        // Arrived (and warp an exact request to its destination).
         internal PhaseStep Replan()
         {
-            if (!IsAgentUnavailable())
-                _agent.RefreshMode();
+            if (IsAgentUnavailable())
+                return PhaseStep.Continue;
 
-            return Redirect(_args);
+            _agent.RefreshMode();
+
+            // On a link, the agent may not be over the NavMesh to calculate from. Update deals with the link.
+            if (_agent.NavMeshAgent.isOnOffMeshLink)
+                return Redirect(_args);
+
+            if (!_targets.TryResolve(_args, out var target))
+                return PhaseStep.Finish(DestinationResult.Inaccessible);
+
+            _agent.NavMeshAgent.CalculatePath(target, _replannedPath);
+
+            return IsAccessible(_replannedPath.status, _args) && _agent.NavMeshAgent.SetPath(_replannedPath)
+                ? PhaseStep.Continue
+                : PhaseStep.Finish(DestinationResult.Inaccessible);
         }
 
         // Same request: Preparing re-enables the agent, warps it to where it is, reserves its slot and
@@ -172,7 +189,10 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
 
         // pathStatus, not path.status: the path getter allocates a new NavMeshPath on every read.
         bool IsPathAccessible(DestinationArgs.DestinationArgs args) =>
-            _agent.NavMeshAgent.pathStatus == NavMeshPathStatus.PathComplete ||
-            (!args.LocationMustBeExact && _agent.NavMeshAgent.pathStatus == NavMeshPathStatus.PathPartial);
+            IsAccessible(_agent.NavMeshAgent.pathStatus, args);
+
+        static bool IsAccessible(NavMeshPathStatus status, DestinationArgs.DestinationArgs args) =>
+            status == NavMeshPathStatus.PathComplete ||
+            (!args.LocationMustBeExact && status == NavMeshPathStatus.PathPartial);
     }
 }
