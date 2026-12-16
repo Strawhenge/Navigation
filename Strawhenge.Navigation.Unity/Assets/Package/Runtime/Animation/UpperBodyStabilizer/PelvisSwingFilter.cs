@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Strawhenge.Navigation.Unity.Animation
+namespace Strawhenge.Navigation.Unity.Animation.UpperBodyStabilizer
 {
     // Tells a pelvis' swing (the rocking and twisting of each stride) from the way it's held (the lean of a run, say),
     // by keeping a running average of its rotation relative to the character. Nothing allocates.

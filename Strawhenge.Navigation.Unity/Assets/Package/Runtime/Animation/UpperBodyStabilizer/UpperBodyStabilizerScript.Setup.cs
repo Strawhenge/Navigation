@@ -2,7 +2,7 @@ using Strawhenge.Common.Unity.Serialization;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity.Animation
+namespace Strawhenge.Navigation.Unity.Animation.UpperBodyStabilizer
 {
     // Test hooks. Call them before Awake (while the GameObject is inactive); Awake keeps what was set.
     public sealed partial class UpperBodyStabilizerScript

@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Animation.UpperBodyStabilizer;
 using Strawhenge.Navigation.Unity.Tests.Fakes;
 using Strawhenge.Navigation.Unity.Tests.Helpers;
 using System.Collections;

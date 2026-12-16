@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Strawhenge.Navigation.Unity.Animation;
+using Strawhenge.Navigation.Unity.Animation.UpperBodyStabilizer;
 using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity.Tests

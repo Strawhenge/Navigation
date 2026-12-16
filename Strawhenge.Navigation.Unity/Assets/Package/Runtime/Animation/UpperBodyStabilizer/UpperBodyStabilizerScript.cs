@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 
-namespace Strawhenge.Navigation.Unity.Animation
+namespace Strawhenge.Navigation.Unity.Animation.UpperBodyStabilizer
 {
     // Steadies the upper body while a masked layer (an upper body emote, carrying something) plays over the movement.
     // In a run the spine twists against the pelvis, which keeps the chest and head steady. A layer whose mask has the
