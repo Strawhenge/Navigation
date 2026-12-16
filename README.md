@@ -29,7 +29,25 @@ Unity can't resolve Git dependencies of a Git package by itself, so add all thre
 }
 ```
 
-You can also add them one at a time from **Window > Package Manager > + > Add package from git URL…**, in the order shown above.
+Or add them one at a time from **Window > Package Manager > + > Add package from git URL…**, in this order:
+
+1. FunctionalUtilities
+
+   ```
+   https://github.com/Strawhenge/FunctionalUtilities.git?path=/Package#release
+   ```
+
+2. Common
+
+   ```
+   https://github.com/Strawhenge/Common.git?path=/Strawhenge.Common.Unity/Assets/Package#release
+   ```
+
+3. Navigation
+
+   ```
+   https://github.com/Strawhenge/Navigation.git?path=/Strawhenge.Navigation.Unity/Assets/Package#release
+   ```
 
 The `#release` suffix tracks the latest release. To pin a version, replace it with a specific commit hash.
 
