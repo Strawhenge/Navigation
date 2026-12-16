@@ -18,9 +18,10 @@ Part of the Strawhenge family of packages (Common, FunctionalUtilities, Inventor
 
 ```
 Navigation/                              <- git root
+├── README.md                            <- for the package's consumers: keep it up to date with the public API, menus
+│                                           and Animator contract
 └── Strawhenge.Navigation.Unity/         <- Unity project (Unity 2021.3.17f1)
-    ├── Assets/Package/                  <- THE PACKAGE (what ships), with its README.md for consumers: keep it up to
-    │   │                                   date with the public API, menus and Animator contract
+    ├── Assets/Package/                  <- THE PACKAGE (what ships)
     │   ├── Runtime/                     <- asmdef: Strawhenge.Navigation.Unity
     │   │   ├── Destination/             <- NavMesh-driven movement: DestinationScript, DestinationController, Agent
     │   │   │   ├── Phases/              <- Preparing, Moving, Jumping, Falling, Landing, Pivoting, Paused (+ Phase, PhaseId, PhaseStep)
