@@ -19,6 +19,12 @@ namespace Strawhenge.Navigation.Unity.Tests.Helpers
         public const string PivotTag = "Pivot";
         public const string LandingTag = "Landing";
 
+        // CreateWithUpperBodyLayer's layer and its states.
+        public const string UpperBodyLayer = "Upper Body";
+        public const int UpperBodyLayerIndex = 1;
+        public const string UpperBodyDefaultState = "Default";
+        public const string UpperBodyState = "Emote";
+
         // How long the pivot and landing states play before they exit.
         public const float ClipLength = 0.2f;
 
@@ -67,6 +73,31 @@ namespace Strawhenge.Navigation.Unity.Tests.Helpers
                 TransitionDuration = 0f,
                 ExitTime = 1f,
                 StopDuration = 0f
+            });
+
+            return controller;
+#else
+            return null;
+#endif
+        }
+
+        // Create's, with a layer above it like a game's upper body layer: an empty default state, and a state with a
+        // clip. There are no transitions; tests play the states themselves.
+        public static RuntimeAnimatorController CreateWithUpperBodyLayer()
+        {
+#if UNITY_EDITOR
+            var controller = (AnimatorController)Create();
+
+            // Added whole rather than by name, as that gives it a weight of 0.
+            var stateMachine = new AnimatorStateMachine { name = UpperBodyLayer };
+            stateMachine.defaultState = stateMachine.AddState(UpperBodyDefaultState);
+            stateMachine.AddState(UpperBodyState).motion = GetClip();
+
+            controller.AddLayer(new AnimatorControllerLayer
+            {
+                name = UpperBodyLayer,
+                defaultWeight = 1f,
+                stateMachine = stateMachine
             });
 
             return controller;
