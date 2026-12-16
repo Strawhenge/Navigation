@@ -95,6 +95,7 @@ GameObject:
   - component: {fileID: 4935970884777060791}
   - component: {fileID: 5096920423320809092}
   - component: {fileID: 195310374484902229}
+  - component: {fileID: 3368540030933612542}
   m_Layer: 0
   m_Name: Navigation
   m_TagString: Untagged
@@ -182,6 +183,7 @@ MonoBehaviour:
   _dampeningTime: 0.1
   _animationStartTimeout: 0.3
   _plantedFootMargin: 0.1
+  _strafeLegsBlendTime: 0.15
   _logger: {fileID: 0}
 --- !u!114 &195310374484902229
 MonoBehaviour:
@@ -198,6 +200,28 @@ MonoBehaviour:
   _locomotion: {fileID: 7114310296195534543}
   _destination: {fileID: 5265719948308351193}
   _animator: {fileID: 6023960939549155067}
+  _logger: {fileID: 0}
+--- !u!114 &3368540030933612542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 849976154698630742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2ce72fd0b0713f4aa14d88bff9597c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _animator: {fileID: 6023960939549155067}
+  _layers:
+    _serialized:
+      _animatorController: {fileID: 0}
+      _layerNames: []
+    _scriptableObject: {fileID: 11400000, guid: 70506e3a8e4a0034eb096a6958f8179e, type: 2}
+    _type: 2
+  _strength: 0.8
+  _smoothingTime: 0.5
   _logger: {fileID: 0}
 --- !u!1 &1479055561081764100
 GameObject:
