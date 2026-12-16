@@ -18,6 +18,8 @@ Part of the Strawhenge family of packages (Common, FunctionalUtilities, Inventor
 
 ```
 Navigation/                              <- git root
+├── README.md                            <- for the package's consumers: keep it up to date with the public API, menus
+│                                           and Animator contract
 └── Strawhenge.Navigation.Unity/         <- Unity project (Unity 2021.3.17f1)
     ├── Assets/Package/                  <- THE PACKAGE (what ships)
     │   ├── Runtime/                     <- asmdef: Strawhenge.Navigation.Unity
@@ -273,5 +275,4 @@ PlayMode tests live in `Assets/Package/Tests/` (asmdef `Strawhenge.Navigation.Un
 
 ## Known gaps / TODOs
 
-- **No README in `Assets/Package` yet.** `package.json` is in place, so projects can reference the package by a `file:` path or a git URL (`?path=/Strawhenge.Navigation.Unity/Assets/Package#release`). The README is written just before the first release, once the Strawhenge game integration works.
 - The Rigidbody motor's settings are serialized fields on its script, with no shareable asset (`SerializedSource`) yet. Its step-up teleports the body up, so a step can show a small pop with interpolation.
