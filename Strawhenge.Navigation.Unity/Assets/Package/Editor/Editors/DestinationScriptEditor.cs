@@ -1,4 +1,5 @@
 ﻿using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Destination.DestinationArgs;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -14,6 +15,9 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
         float _speed = 1;
         bool _leisurely;
         bool _strafe;
+        Transform _movingTarget;
+        float _withinDistance = 2;
+        bool _requireCompletePath;
         string _info;
 
         void OnEnable()
@@ -56,6 +60,8 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
                 _target.DestinationController.GoToApproximately(_location, _speed, Callback, _leisurely, _strafe);
             }
 
+            DrawMovingTarget();
+
             if (GUILayout.Button(nameof(DestinationController.IsLocationAccessible)))
             {
                 _info = _target.DestinationController.IsLocationAccessible(_location, _leisurely).ToString();
@@ -83,6 +89,43 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
                 EditorGUILayout.Separator();
                 EditorGUILayout.HelpBox(_info, MessageType.Info);
             }
+        }
+
+        // Uses the speed, leisurely and strafe fields above too.
+        void DrawMovingTarget()
+        {
+            EditorGUILayout.Separator();
+            _movingTarget = (Transform)EditorGUILayout.ObjectField(
+                "Moving Target", _movingTarget, typeof(Transform), allowSceneObjects: true);
+            _withinDistance = EditorGUILayout.FloatField("Within Distance", _withinDistance);
+            _requireCompletePath = EditorGUILayout.Toggle("Require Complete Path", _requireCompletePath);
+
+            EditorGUI.BeginDisabledGroup(_movingTarget == null);
+
+            if (GUILayout.Button("Go To Moving Target"))
+            {
+                _info = null;
+
+                var args = DestinationArgs
+                    .GoToApproximately(_movingTarget)
+                    .WithSpeed(_speed)
+                    .WithinDistance(_withinDistance)
+                    .Callback(Callback);
+
+                if (_requireCompletePath)
+                    args.RequireCompletePath();
+
+                if (_leisurely)
+                    args.Leisurely();
+
+                if (_strafe)
+                    args.Strafe();
+
+                _target.DestinationController.GoTo(args.Build());
+            }
+
+            EditorGUI.EndDisabledGroup();
+            EditorGUILayout.Separator();
         }
 
         // The obstacle stands in for the agent while it's off, so it mustn't carve: the character would stand in its
@@ -122,6 +165,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
 
             stringBuilder.AppendLine($"{nameof(result.IsAtDestination)}: {result.IsAtDestination}");
             stringBuilder.AppendLine($"{nameof(result.IsDestinationInaccessible)}: {result.IsDestinationInaccessible}");
+            stringBuilder.AppendLine($"{nameof(result.IsTargetLost)}: {result.IsTargetLost}");
             stringBuilder.AppendLine($"{nameof(result.IsCancelled)}: {result.IsCancelled}");
             stringBuilder.AppendLine($"{nameof(result.HasNewDestination)}: {result.HasNewDestination}");
 

@@ -172,12 +172,25 @@ using Strawhenge.Navigation.Unity.Destination.DestinationArgs;
 controller.GoTo(DestinationArgs
     .GoToApproximately(location)
     .WithSpeed(1.5f)
-    .WithinDistance(2f) // how close counts as arrived
-    .Leisurely()        // the leisurely area mask and costs, giving way to other characters
-    .Strafe()           // keep facing the same way, or the facing target
+    .WithinDistance(2f)    // how close counts as arrived
+    .RequireCompletePath() // end as inaccessible rather than going as near as it can
+    .Leisurely()           // the leisurely area mask and costs, giving way to other characters
+    .Strafe()              // keep facing the same way, or the facing target
     .Callback(result => { })
     .Build());
 ```
+
+To go to something that moves, give `GoToApproximately` a `Transform`, or a `Func<Vector3?>` for any other moving point:
+
+```csharp
+controller.GoTo(DestinationArgs
+    .GoToApproximately(player.transform)
+    .WithSpeed(5f)
+    .WithinDistance(2f)
+    .Build());
+```
+
+The character goes to wherever the target is now, and the trip ends once it's within `WithinDistance` of it, measured along the path. Always set a distance: without one, the character has to reach the target's exact position. If the target leaves the NavMesh, the character carries on to where it could last be reached. The `Func` is read every update, so it mustn't allocate or throw.
 
 Every request gets exactly one callback:
 
@@ -185,6 +198,7 @@ Every request gets exactly one callback:
 |---|---|
 | `IsAtDestination` | It arrived. |
 | `IsDestinationInaccessible` | There's no way there. |
+| `IsTargetLost` | Its moving target was destroyed, or its `Func` returned null. |
 | `IsCancelled` | `Cancel()` was called, or, if `HasNewDestination` is also true, another request replaced it. |
 
 It's safe to call `GoTo` or `Cancel` from a callback, so a patrol can ask for its next point there.
