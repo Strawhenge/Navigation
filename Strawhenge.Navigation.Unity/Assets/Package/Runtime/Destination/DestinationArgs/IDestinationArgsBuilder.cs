@@ -10,6 +10,10 @@ namespace Strawhenge.Navigation.Unity.Destination.DestinationArgs
 
         IDestinationArgsBuilder WithinDistance(float distance);
 
+        // Ends an approximate trip as Inaccessible when there's no way all the way there, at the start or later on,
+        // rather than going as near as it can. Exact trips always do.
+        IDestinationArgsBuilder RequireCompletePath();
+
         IDestinationArgsBuilder Leisurely();
         
         IDestinationArgsBuilder Strafe();
