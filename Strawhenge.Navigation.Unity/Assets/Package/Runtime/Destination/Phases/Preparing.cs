@@ -61,8 +61,8 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
             _agent.NavMeshAgent.updatePosition = true;
             _agent.NavMeshAgent.updateRotation = !args.Strafe;
 
-            if (!_targets.TryResolve(args, out var target))
-                return PhaseStep.Finish(DestinationResult.Inaccessible);
+            if (!_targets.TryResolve(args, out var target, out var failure))
+                return PhaseStep.Finish(failure);
 
             _agent.NavMeshAgent.CalculatePath(target, _path);
 

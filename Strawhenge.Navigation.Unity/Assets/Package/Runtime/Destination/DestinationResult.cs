@@ -24,6 +24,12 @@
             HasNewDestination = true
         };
 
+        // The request's moving target was destroyed, or gave no position.
+        public static DestinationResult TargetLost { get; } = new()
+        {
+            IsTargetLost = true
+        };
+
         DestinationResult()
         {
         }
@@ -31,6 +37,8 @@
         public bool IsAtDestination { get; private set; }
 
         public bool IsDestinationInaccessible { get; private set; }
+
+        public bool IsTargetLost { get; private set; }
 
         public bool IsCancelled { get; private set; }
 

@@ -1,5 +1,4 @@
 ﻿using System;
-using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity.Destination.DestinationArgs
 {
@@ -7,7 +6,7 @@ namespace Strawhenge.Navigation.Unity.Destination.DestinationArgs
     {
         class ArgsBuilder : IDestinationArgsBuilder
         {
-            readonly Vector3 _location;
+            readonly DestinationTarget _target;
             readonly bool _exact;
 
             float? _distance;
@@ -16,9 +15,9 @@ namespace Strawhenge.Navigation.Unity.Destination.DestinationArgs
             float _speed = 1;
             Action<DestinationResult> _callback = _ => { };
 
-            public ArgsBuilder(Vector3 location, bool exact)
+            public ArgsBuilder(DestinationTarget target, bool exact)
             {
-                _location = location;
+                _target = target;
                 _exact = exact;
             }
 
@@ -62,7 +61,7 @@ namespace Strawhenge.Navigation.Unity.Destination.DestinationArgs
             {
                 return new DestinationArgs
                 {
-                    Location = _location,
+                    Target = _target,
                     Speed = _speed,
                     LocationMustBeExact = _exact,
                     Leisurely = _leisurely,

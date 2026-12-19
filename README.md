@@ -161,7 +161,7 @@ To use another character controller, implement `ICharacterMotor` and expose it f
 
 There are two kinds of request:
 
-- **`GoToExactly`** ends at the location itself. If the character can't get all the way there, the trip ends as inaccessible.
+- **`GoToExactly`** has to be able to get all the way to the location. If it can't, the trip ends as inaccessible.
 - **`GoToApproximately`** goes to the nearest point it can reach.
 
 For more options, build the request:
@@ -179,12 +179,27 @@ controller.GoTo(DestinationArgs
     .Build());
 ```
 
+To go to something that moves, give either of them a `Transform`, or a `Func<Vector3?>` for any other moving point (it's read every update, so it mustn't allocate or throw):
+
+```csharp
+controller.GoTo(DestinationArgs
+    .GoToApproximately(player.transform)
+    .WithSpeed(5f)
+    .WithinDistance(2f)
+    .Build());
+```
+
+The character goes to wherever the target is now, and the trip ends once it's within `WithinDistance` of it, measured along the path. Always set a distance: without one, the character has to reach the target's exact position.
+
+If the target goes somewhere the character can't reach, `GoToExactly` ends the trip as inaccessible, and `GoToApproximately` goes as near as it can.
+
 Every request gets exactly one callback:
 
 | Result | Meaning |
 |---|---|
 | `IsAtDestination` | It arrived. |
 | `IsDestinationInaccessible` | There's no way there. |
+| `IsTargetLost` | Its moving target was destroyed, or its `Func` returned null. |
 | `IsCancelled` | `Cancel()` was called, or, if `HasNewDestination` is also true, another request replaced it. |
 
 It's safe to call `GoTo` or `Cancel` from a callback, so a patrol can ask for its next point there.

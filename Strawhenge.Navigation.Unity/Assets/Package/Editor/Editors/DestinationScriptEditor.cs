@@ -1,4 +1,5 @@
 ﻿using Strawhenge.Navigation.Unity.Destination;
+using Strawhenge.Navigation.Unity.Destination.DestinationArgs;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -12,8 +13,10 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
         DestinationScript _target;
         Vector3 _location;
         float _speed = 1;
+        float _withinDistance;
         bool _leisurely;
         bool _strafe;
+        Transform _movingTarget;
         string _info;
 
         void OnEnable()
@@ -31,35 +34,20 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
             EditorGUILayout.Separator();
             EditorGUILayout.LabelField("Destination Controller", EditorStyles.boldLabel);
 
-            _location = EditorGUILayout.Vector3Field("Location", _location);
-            if (GUILayout.Button("Set Current Location"))
-            {
-                _location = _target.transform.position;
-            }
-
+            // Used by every Go To button below.
             _speed = EditorGUILayout.FloatField("Speed", _speed);
+            _withinDistance = EditorGUILayout.FloatField("Within Distance", _withinDistance);
             _leisurely = EditorGUILayout.Toggle("Leisurely", _leisurely);
             _strafe = EditorGUILayout.Toggle("Strafe", _strafe);
 
-            EditorGUI.BeginDisabledGroup(!Application.isPlaying);
             EditorGUILayout.Separator();
+            DrawFixedLocation();
 
-            if (GUILayout.Button(nameof(DestinationControllerExtensions.GoToExactly)))
-            {
-                _info = null;
-                _target.DestinationController.GoToExactly(_location, _speed, Callback, _leisurely, _strafe);
-            }
+            EditorGUILayout.Separator();
+            DrawMovingTarget();
 
-            if (GUILayout.Button(nameof(DestinationControllerExtensions.GoToApproximately)))
-            {
-                _info = null;
-                _target.DestinationController.GoToApproximately(_location, _speed, Callback, _leisurely, _strafe);
-            }
-
-            if (GUILayout.Button(nameof(DestinationController.IsLocationAccessible)))
-            {
-                _info = _target.DestinationController.IsLocationAccessible(_location, _leisurely).ToString();
-            }
+            EditorGUILayout.Separator();
+            EditorGUI.BeginDisabledGroup(!Application.isPlaying);
 
             if (GUILayout.Button(nameof(DestinationController.Cancel)))
             {
@@ -83,6 +71,61 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
                 EditorGUILayout.Separator();
                 EditorGUILayout.HelpBox(_info, MessageType.Info);
             }
+        }
+
+        void DrawFixedLocation()
+        {
+            _location = EditorGUILayout.Vector3Field("Location", _location);
+            if (GUILayout.Button("Set Current Location"))
+            {
+                _location = _target.transform.position;
+            }
+
+            EditorGUI.BeginDisabledGroup(!Application.isPlaying);
+
+            if (GUILayout.Button(ObjectNames.NicifyVariableName(nameof(DestinationArgs.GoToExactly))))
+                GoTo(DestinationArgs.GoToExactly(_location));
+
+            if (GUILayout.Button(ObjectNames.NicifyVariableName(nameof(DestinationArgs.GoToApproximately))))
+                GoTo(DestinationArgs.GoToApproximately(_location));
+
+            if (GUILayout.Button(ObjectNames.NicifyVariableName(nameof(DestinationController.IsLocationAccessible))))
+            {
+                _info = _target.DestinationController.IsLocationAccessible(_location, _leisurely).ToString();
+            }
+
+            EditorGUI.EndDisabledGroup();
+        }
+
+        void DrawMovingTarget()
+        {
+            _movingTarget = (Transform)EditorGUILayout.ObjectField(
+                "Moving Target", _movingTarget, typeof(Transform), allowSceneObjects: true);
+
+            EditorGUI.BeginDisabledGroup(!Application.isPlaying || _movingTarget == null);
+
+            if (GUILayout.Button(ObjectNames.NicifyVariableName(nameof(DestinationArgs.GoToExactly))))
+                GoTo(DestinationArgs.GoToExactly(_movingTarget));
+
+            if (GUILayout.Button(ObjectNames.NicifyVariableName(nameof(DestinationArgs.GoToApproximately))))
+                GoTo(DestinationArgs.GoToApproximately(_movingTarget));
+
+            EditorGUI.EndDisabledGroup();
+        }
+
+        void GoTo(IDestinationArgsBuilder args)
+        {
+            _info = null;
+
+            args.WithSpeed(_speed).WithinDistance(_withinDistance).Callback(Callback);
+
+            if (_leisurely)
+                args.Leisurely();
+
+            if (_strafe)
+                args.Strafe();
+
+            _target.DestinationController.GoTo(args.Build());
         }
 
         // The obstacle stands in for the agent while it's off, so it mustn't carve: the character would stand in its
@@ -122,6 +165,7 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
 
             stringBuilder.AppendLine($"{nameof(result.IsAtDestination)}: {result.IsAtDestination}");
             stringBuilder.AppendLine($"{nameof(result.IsDestinationInaccessible)}: {result.IsDestinationInaccessible}");
+            stringBuilder.AppendLine($"{nameof(result.IsTargetLost)}: {result.IsTargetLost}");
             stringBuilder.AppendLine($"{nameof(result.IsCancelled)}: {result.IsCancelled}");
             stringBuilder.AppendLine($"{nameof(result.HasNewDestination)}: {result.HasNewDestination}");
 
