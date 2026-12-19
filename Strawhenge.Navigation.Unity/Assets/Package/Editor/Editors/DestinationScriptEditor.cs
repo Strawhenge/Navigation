@@ -34,32 +34,20 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
             EditorGUILayout.Separator();
             EditorGUILayout.LabelField("Destination Controller", EditorStyles.boldLabel);
 
-            _location = EditorGUILayout.Vector3Field("Location", _location);
-            if (GUILayout.Button("Set Current Location"))
-            {
-                _location = _target.transform.position;
-            }
-
+            // Used by every Go To button below.
             _speed = EditorGUILayout.FloatField("Speed", _speed);
             _withinDistance = EditorGUILayout.FloatField("Within Distance", _withinDistance);
             _leisurely = EditorGUILayout.Toggle("Leisurely", _leisurely);
             _strafe = EditorGUILayout.Toggle("Strafe", _strafe);
 
-            EditorGUI.BeginDisabledGroup(!Application.isPlaying);
             EditorGUILayout.Separator();
+            DrawFixedLocation();
 
-            if (GUILayout.Button(nameof(DestinationArgs.GoToExactly)))
-                GoTo(DestinationArgs.GoToExactly(_location));
-
-            if (GUILayout.Button(nameof(DestinationArgs.GoToApproximately)))
-                GoTo(DestinationArgs.GoToApproximately(_location));
-
+            EditorGUILayout.Separator();
             DrawMovingTarget();
 
-            if (GUILayout.Button(nameof(DestinationController.IsLocationAccessible)))
-            {
-                _info = _target.DestinationController.IsLocationAccessible(_location, _leisurely).ToString();
-            }
+            EditorGUILayout.Separator();
+            EditorGUI.BeginDisabledGroup(!Application.isPlaying);
 
             if (GUILayout.Button(nameof(DestinationController.Cancel)))
             {
@@ -85,14 +73,36 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
             }
         }
 
-        // Uses the speed, distance, leisurely and strafe fields above too.
+        void DrawFixedLocation()
+        {
+            _location = EditorGUILayout.Vector3Field("Location", _location);
+            if (GUILayout.Button("Set Current Location"))
+            {
+                _location = _target.transform.position;
+            }
+
+            EditorGUI.BeginDisabledGroup(!Application.isPlaying);
+
+            if (GUILayout.Button(nameof(DestinationArgs.GoToExactly)))
+                GoTo(DestinationArgs.GoToExactly(_location));
+
+            if (GUILayout.Button(nameof(DestinationArgs.GoToApproximately)))
+                GoTo(DestinationArgs.GoToApproximately(_location));
+
+            if (GUILayout.Button(nameof(DestinationController.IsLocationAccessible)))
+            {
+                _info = _target.DestinationController.IsLocationAccessible(_location, _leisurely).ToString();
+            }
+
+            EditorGUI.EndDisabledGroup();
+        }
+
         void DrawMovingTarget()
         {
-            EditorGUILayout.Separator();
             _movingTarget = (Transform)EditorGUILayout.ObjectField(
                 "Moving Target", _movingTarget, typeof(Transform), allowSceneObjects: true);
 
-            EditorGUI.BeginDisabledGroup(_movingTarget == null);
+            EditorGUI.BeginDisabledGroup(!Application.isPlaying || _movingTarget == null);
 
             if (GUILayout.Button("Go To Moving Target Exactly"))
                 GoTo(DestinationArgs.GoToExactly(_movingTarget));
@@ -101,7 +111,6 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
                 GoTo(DestinationArgs.GoToApproximately(_movingTarget));
 
             EditorGUI.EndDisabledGroup();
-            EditorGUILayout.Separator();
         }
 
         void GoTo(IDestinationArgsBuilder args)
