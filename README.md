@@ -161,7 +161,7 @@ To use another character controller, implement `ICharacterMotor` and expose it f
 
 There are two kinds of request:
 
-- **`GoToExactly`** ends at the location itself. If the character can't get all the way there, the trip ends as inaccessible.
+- **`GoToExactly`** has to be able to get all the way to the location. If it can't, the trip ends as inaccessible.
 - **`GoToApproximately`** goes to the nearest point it can reach.
 
 For more options, build the request:
@@ -172,15 +172,14 @@ using Strawhenge.Navigation.Unity.Destination.DestinationArgs;
 controller.GoTo(DestinationArgs
     .GoToApproximately(location)
     .WithSpeed(1.5f)
-    .WithinDistance(2f)    // how close counts as arrived
-    .RequireCompletePath() // end as inaccessible rather than going as near as it can
-    .Leisurely()           // the leisurely area mask and costs, giving way to other characters
-    .Strafe()              // keep facing the same way, or the facing target
+    .WithinDistance(2f) // how close counts as arrived
+    .Leisurely()        // the leisurely area mask and costs, giving way to other characters
+    .Strafe()           // keep facing the same way, or the facing target
     .Callback(result => { })
     .Build());
 ```
 
-To go to something that moves, give `GoToApproximately` a `Transform`, or a `Func<Vector3?>` for any other moving point:
+To go to something that moves, give either of them a `Transform`, or a `Func<Vector3?>` for any other moving point (it's read every update, so it mustn't allocate or throw):
 
 ```csharp
 controller.GoTo(DestinationArgs
@@ -190,7 +189,9 @@ controller.GoTo(DestinationArgs
     .Build());
 ```
 
-The character goes to wherever the target is now, and the trip ends once it's within `WithinDistance` of it, measured along the path. Always set a distance: without one, the character has to reach the target's exact position. If the target leaves the NavMesh, the character carries on to where it could last be reached. The `Func` is read every update, so it mustn't allocate or throw.
+The character goes to wherever the target is now, and the trip ends once it's within `WithinDistance` of it, measured along the path. Always set a distance: without one, the character has to reach the target's exact position.
+
+If the target goes somewhere the character can't reach, `GoToExactly` ends the trip as inaccessible, and `GoToApproximately` goes as near as it can.
 
 Every request gets exactly one callback:
 

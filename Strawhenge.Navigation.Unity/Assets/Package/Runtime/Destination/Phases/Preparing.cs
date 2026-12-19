@@ -108,6 +108,6 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
 
         bool IsAccessible(DestinationArgs.DestinationArgs args) =>
             _path.status == NavMeshPathStatus.PathComplete ||
-            (!args.MustHaveCompletePath && _path.status == NavMeshPathStatus.PathPartial);
+            (!args.LocationMustBeExact && _path.status == NavMeshPathStatus.PathPartial);
     }
 }

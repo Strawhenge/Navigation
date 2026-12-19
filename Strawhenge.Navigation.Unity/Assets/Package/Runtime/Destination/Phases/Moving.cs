@@ -108,7 +108,7 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
 
         // Keeps the agent moving. Calculated straight away, as Preparing does, rather than with SetDestination: when
         // there's no way there, the agent can briefly report a complete path with no distance remaining, which would
-        // end the trip as Arrived (and warp an exact request to its destination).
+        // end the trip as Arrived.
         PhaseStep CalculatePathTo(Vector3 target)
         {
             _timeSincePath = 0f;
@@ -166,12 +166,7 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
             var isNearTarget = IsNearTarget(args, location);
 
             if (isAtPathEnd && isNearTarget)
-            {
-                if (args.LocationMustBeExact)
-                    _agent.Warp(location);
-
                 return PhaseStep.Finish(DestinationResult.Arrived);
-            }
 
             if (args.Target.IsMoving && ShouldRepath(location, isAtPathEnd, isNearTarget))
             {
@@ -205,8 +200,8 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
             return movement >= Mathf.Max(MinTargetMovement, distance * TargetMovementPerDistance);
         }
 
-        // A target that has left the NavMesh (climbed onto something, say) may come back, so the agent carries on to
-        // where it last could be reached, and the trip ends there if it hasn't.
+        // A target that has left the NavMesh (climbed onto something, say) may come back, so on an approximate trip the
+        // agent carries on to where it last could be reached, and the trip ends there if it hasn't.
         PhaseStep Repath(DestinationArgs.DestinationArgs args, bool isAtPathEnd)
         {
             if (_targets.TryResolve(args, out var target, out var failure))
@@ -214,7 +209,7 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
 
             _timeSincePath = 0f;
 
-            return isAtPathEnd || args.MustHaveCompletePath
+            return isAtPathEnd || args.LocationMustBeExact
                 ? PhaseStep.Finish(failure)
                 : PhaseStep.Continue;
         }
@@ -281,6 +276,6 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
 
         static bool IsAccessible(NavMeshPathStatus status, DestinationArgs.DestinationArgs args) =>
             status == NavMeshPathStatus.PathComplete ||
-            (!args.MustHaveCompletePath && status == NavMeshPathStatus.PathPartial);
+            (!args.LocationMustBeExact && status == NavMeshPathStatus.PathPartial);
     }
 }

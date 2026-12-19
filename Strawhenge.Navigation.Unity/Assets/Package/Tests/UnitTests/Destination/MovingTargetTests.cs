@@ -217,9 +217,9 @@ namespace Strawhenge.Navigation.Unity.Tests
             Assert.Less(Vector3.Distance(_character.position, movedTo), WithinDistance + DistanceTolerance);
         }
 
-        // Baseline for the two tests below: without requiring a complete path, it goes as near as it can.
+        // Baseline for the exact trips below: an approximate one goes as near as it can.
         [UnityTest]
-        public IEnumerator Trip_to_a_target_out_of_reach_goes_as_near_as_it_can()
+        public IEnumerator Approximate_trip_to_a_target_out_of_reach_goes_as_near_as_it_can()
         {
             SetUp();
             _target.position = Island;
@@ -233,22 +233,22 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [UnityTest]
-        public IEnumerator Trip_requiring_a_complete_path_is_inaccessible_to_a_target_out_of_reach()
+        public IEnumerator Exact_trip_to_a_target_out_of_reach_is_inaccessible()
         {
             SetUp();
             _target.position = Island;
             yield return null;
 
-            _controller.GoTo(ToTarget().RequireCompletePath().Build());
+            _controller.GoTo(ExactlyToTarget().Build());
             yield return WaitForResult(timeout: 0.5f);
 
             AssertResult(DestinationResult.Inaccessible);
         }
 
         [UnityTest]
-        public IEnumerator Trip_requiring_a_complete_path_ends_when_the_target_goes_out_of_reach()
+        public IEnumerator Exact_trip_ends_when_the_target_goes_out_of_reach()
         {
-            yield return StartMoving(() => ToTarget().RequireCompletePath());
+            yield return StartMoving(() => ExactlyToTarget());
 
             _target.position = Island;
             yield return WaitForResult(timeout: 1f);
@@ -257,7 +257,54 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [UnityTest]
-        public IEnumerator Trip_carries_on_while_the_target_is_off_the_NavMesh_for_a_while()
+        public IEnumerator Exact_trip_follows_the_target_and_ends_within_the_distance()
+        {
+            yield return StartMoving(() => ExactlyToTarget());
+
+            var movedTo = new Vector3(0, 0, 10);
+            _target.position = movedTo;
+            yield return WaitForResult();
+
+            AssertResult(DestinationResult.Arrived);
+            AssertStoppedShortOf(movedTo);
+        }
+
+        // It used to be put on the location when it arrived, however far away it was.
+        [UnityTest]
+        public IEnumerator Exact_trip_to_a_fixed_location_ends_within_the_distance()
+        {
+            yield return StartMoving(() => Trip(DestinationArgs.GoToExactly(TargetStart)));
+
+            yield return WaitForResult();
+
+            AssertResult(DestinationResult.Arrived);
+            AssertStoppedShortOf(TargetStart);
+        }
+
+        [UnityTest]
+        public IEnumerator Exact_trip_carries_on_while_the_target_jumps()
+        {
+            yield return StartMoving(() => ExactlyToTarget());
+
+            _target.position += new Vector3(0, 1.2f, 0);
+            yield return Wait(RepathTime);
+
+            Assert.IsEmpty(_results, "A target in mid-jump can still be reached.");
+        }
+
+        [UnityTest]
+        public IEnumerator Exact_trip_ends_when_the_target_leaves_the_NavMesh()
+        {
+            yield return StartMoving(() => ExactlyToTarget());
+
+            _target.position = OffTheNavMesh;
+            yield return WaitForResult(timeout: 1f);
+
+            AssertResult(DestinationResult.Inaccessible);
+        }
+
+        [UnityTest]
+        public IEnumerator Approximate_trip_carries_on_while_the_target_is_off_the_NavMesh_for_a_while()
         {
             yield return StartMoving(() => ToTarget());
 
@@ -274,7 +321,7 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [UnityTest]
-        public IEnumerator Trip_is_inaccessible_when_the_target_stays_off_the_NavMesh()
+        public IEnumerator Approximate_trip_is_inaccessible_when_the_target_stays_off_the_NavMesh()
         {
             yield return StartMoving(() => ToTarget());
 
@@ -285,13 +332,17 @@ namespace Strawhenge.Navigation.Unity.Tests
         }
 
         [Test]
-        public void GoToApproximately_should_throw_when_the_target_is_null()
+        public void Null_targets_should_throw()
         {
+            Assert.Throws<ArgumentNullException>(() => DestinationArgs.GoToExactly((Transform)null));
+            Assert.Throws<ArgumentNullException>(() => DestinationArgs.GoToExactly((Func<Vector3?>)null));
             Assert.Throws<ArgumentNullException>(() => DestinationArgs.GoToApproximately((Transform)null));
             Assert.Throws<ArgumentNullException>(() => DestinationArgs.GoToApproximately((Func<Vector3?>)null));
         }
 
         IDestinationArgsBuilder ToTarget() => Trip(DestinationArgs.GoToApproximately(_target));
+
+        IDestinationArgsBuilder ExactlyToTarget() => Trip(DestinationArgs.GoToExactly(_target));
 
         IDestinationArgsBuilder Trip(IDestinationArgsBuilder trip) =>
             trip.WithSpeed(Speed).WithinDistance(WithinDistance).Callback(_results.Add);
@@ -330,6 +381,13 @@ namespace Strawhenge.Navigation.Unity.Tests
         {
             Assert.AreEqual(1, _results.Count, "The request should be called back exactly once.");
             Assert.AreSame(expected, _results[0]);
+        }
+
+        void AssertStoppedShortOf(Vector3 location)
+        {
+            var distance = Vector3.Distance(_character.position, location);
+            Assert.Less(distance, WithinDistance + DistanceTolerance);
+            Assert.Greater(distance, WithinDistance / 2f, "The character should stop within the distance, not on it.");
         }
 
         float DistanceToTarget() => Vector3.Distance(_character.position, _target.position);

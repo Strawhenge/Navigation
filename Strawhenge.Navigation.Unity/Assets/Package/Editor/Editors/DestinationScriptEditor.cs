@@ -17,7 +17,6 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
         bool _strafe;
         Transform _movingTarget;
         float _withinDistance = 2;
-        bool _requireCompletePath;
         string _info;
 
         void OnEnable()
@@ -98,34 +97,32 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
             _movingTarget = (Transform)EditorGUILayout.ObjectField(
                 "Moving Target", _movingTarget, typeof(Transform), allowSceneObjects: true);
             _withinDistance = EditorGUILayout.FloatField("Within Distance", _withinDistance);
-            _requireCompletePath = EditorGUILayout.Toggle("Require Complete Path", _requireCompletePath);
 
             EditorGUI.BeginDisabledGroup(_movingTarget == null);
 
-            if (GUILayout.Button("Go To Moving Target"))
-            {
-                _info = null;
+            if (GUILayout.Button("Go To Moving Target Exactly"))
+                GoTo(DestinationArgs.GoToExactly(_movingTarget));
 
-                var args = DestinationArgs
-                    .GoToApproximately(_movingTarget)
-                    .WithSpeed(_speed)
-                    .WithinDistance(_withinDistance)
-                    .Callback(Callback);
-
-                if (_requireCompletePath)
-                    args.RequireCompletePath();
-
-                if (_leisurely)
-                    args.Leisurely();
-
-                if (_strafe)
-                    args.Strafe();
-
-                _target.DestinationController.GoTo(args.Build());
-            }
+            if (GUILayout.Button("Go To Moving Target Approximately"))
+                GoTo(DestinationArgs.GoToApproximately(_movingTarget));
 
             EditorGUI.EndDisabledGroup();
             EditorGUILayout.Separator();
+        }
+
+        void GoTo(IDestinationArgsBuilder args)
+        {
+            _info = null;
+
+            args.WithSpeed(_speed).WithinDistance(_withinDistance).Callback(Callback);
+
+            if (_leisurely)
+                args.Leisurely();
+
+            if (_strafe)
+                args.Strafe();
+
+            _target.DestinationController.GoTo(args.Build());
         }
 
         // The obstacle stands in for the agent while it's off, so it mustn't carve: the character would stand in its

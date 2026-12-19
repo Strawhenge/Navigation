@@ -10,7 +10,6 @@ namespace Strawhenge.Navigation.Unity.Destination.DestinationArgs
             readonly bool _exact;
 
             float? _distance;
-            bool _completePath;
             bool _leisurely;
             bool _strafe;
             float _speed = 1;
@@ -31,12 +30,6 @@ namespace Strawhenge.Navigation.Unity.Destination.DestinationArgs
             public IDestinationArgsBuilder WithinDistance(float distance)
             {
                 _distance = distance;
-                return this;
-            }
-
-            public IDestinationArgsBuilder RequireCompletePath()
-            {
-                _completePath = true;
                 return this;
             }
 
@@ -71,7 +64,6 @@ namespace Strawhenge.Navigation.Unity.Destination.DestinationArgs
                     Target = _target,
                     Speed = _speed,
                     LocationMustBeExact = _exact,
-                    MustHaveCompletePath = _exact || _completePath,
                     Leisurely = _leisurely,
                     Strafe = _strafe,
                     TargetDistance = _distance,
