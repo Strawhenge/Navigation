@@ -13,10 +13,10 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
         DestinationScript _target;
         Vector3 _location;
         float _speed = 1;
+        float _withinDistance;
         bool _leisurely;
         bool _strafe;
         Transform _movingTarget;
-        float _withinDistance = 2;
         string _info;
 
         void OnEnable()
@@ -41,23 +41,18 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
             }
 
             _speed = EditorGUILayout.FloatField("Speed", _speed);
+            _withinDistance = EditorGUILayout.FloatField("Within Distance", _withinDistance);
             _leisurely = EditorGUILayout.Toggle("Leisurely", _leisurely);
             _strafe = EditorGUILayout.Toggle("Strafe", _strafe);
 
             EditorGUI.BeginDisabledGroup(!Application.isPlaying);
             EditorGUILayout.Separator();
 
-            if (GUILayout.Button(nameof(DestinationControllerExtensions.GoToExactly)))
-            {
-                _info = null;
-                _target.DestinationController.GoToExactly(_location, _speed, Callback, _leisurely, _strafe);
-            }
+            if (GUILayout.Button(nameof(DestinationArgs.GoToExactly)))
+                GoTo(DestinationArgs.GoToExactly(_location));
 
-            if (GUILayout.Button(nameof(DestinationControllerExtensions.GoToApproximately)))
-            {
-                _info = null;
-                _target.DestinationController.GoToApproximately(_location, _speed, Callback, _leisurely, _strafe);
-            }
+            if (GUILayout.Button(nameof(DestinationArgs.GoToApproximately)))
+                GoTo(DestinationArgs.GoToApproximately(_location));
 
             DrawMovingTarget();
 
@@ -90,13 +85,12 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
             }
         }
 
-        // Uses the speed, leisurely and strafe fields above too.
+        // Uses the speed, distance, leisurely and strafe fields above too.
         void DrawMovingTarget()
         {
             EditorGUILayout.Separator();
             _movingTarget = (Transform)EditorGUILayout.ObjectField(
                 "Moving Target", _movingTarget, typeof(Transform), allowSceneObjects: true);
-            _withinDistance = EditorGUILayout.FloatField("Within Distance", _withinDistance);
 
             EditorGUI.BeginDisabledGroup(_movingTarget == null);
 

@@ -219,14 +219,17 @@ namespace Strawhenge.Navigation.Unity.Destination.Phases
                 OffMeshLinkType.LinkTypeJumpAcross or
                 OffMeshLinkType.LinkTypeDropDown;
 
-        // With a stopping distance of 0, remainingDistance can stay just above 0, so arrival allows at
-        // least MinArrivalDistance. Applied here rather than to the agent, so its settings are left alone.
         bool IsAtPathEnd(DestinationArgs.DestinationArgs args) =>
             !_agent.NavMeshAgent.pathPending &&
             _agent.NavMeshAgent.remainingDistance <= GetArrivalDistance(args);
 
+        // The request's distance, but never nearer than the agent gets: it stops at its stopping distance, and with
+        // one of 0, remainingDistance can stay just above 0. Applied here rather than to the agent, so its settings
+        // are left alone.
         float GetArrivalDistance(DestinationArgs.DestinationArgs args) =>
-            args.TargetDistance ?? Mathf.Max(_agent.NavMeshAgent.stoppingDistance, MinArrivalDistance);
+            Mathf.Max(
+                args.TargetDistance ?? 0f,
+                Mathf.Max(_agent.NavMeshAgent.stoppingDistance, MinArrivalDistance));
 
         // Whether the agent is near enough, in a straight line, to where the path would end now. A moving target has
         // usually moved a little since the path was calculated, so its movement is added to the end of the path, rather

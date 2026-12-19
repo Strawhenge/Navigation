@@ -84,7 +84,7 @@ namespace Strawhenge.Navigation.Unity.Tests
             yield return WaitForResult();
 
             AssertResult(DestinationResult.Arrived);
-            Assert.Less(Vector3.Distance(_character.position, TargetStart), WithinDistance + DistanceTolerance);
+            AssertStoppedShortOf(TargetStart);
         }
 
         [UnityTest]
@@ -274,6 +274,30 @@ namespace Strawhenge.Navigation.Unity.Tests
         public IEnumerator Exact_trip_to_a_fixed_location_ends_within_the_distance()
         {
             yield return StartMoving(() => Trip(DestinationArgs.GoToExactly(TargetStart)));
+
+            yield return WaitForResult();
+
+            AssertResult(DestinationResult.Arrived);
+            AssertStoppedShortOf(TargetStart);
+        }
+
+        // The agent can't get nearer than these, so waiting for it to would never end the trip.
+        [UnityTest]
+        public IEnumerator Trip_within_no_distance_ends_as_near_as_the_agent_gets()
+        {
+            yield return StartMoving(() => Trip(DestinationArgs.GoToExactly(TargetStart)).WithinDistance(0f));
+
+            yield return WaitForResult();
+
+            AssertResult(DestinationResult.Arrived);
+            Assert.Less(Vector3.Distance(_character.position, TargetStart), DistanceTolerance);
+        }
+
+        [UnityTest]
+        public IEnumerator Trip_within_less_than_the_stopping_distance_ends_where_the_agent_stops()
+        {
+            yield return StartMoving(() => Trip(DestinationArgs.GoToExactly(TargetStart)).WithinDistance(0.5f));
+            _navMeshAgent.stoppingDistance = WithinDistance;
 
             yield return WaitForResult();
 
