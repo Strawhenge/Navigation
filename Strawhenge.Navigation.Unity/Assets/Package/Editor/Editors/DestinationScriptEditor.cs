@@ -83,13 +83,13 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
 
             EditorGUI.BeginDisabledGroup(!Application.isPlaying);
 
-            if (GUILayout.Button(nameof(DestinationArgs.GoToExactly)))
+            if (GUILayout.Button(ObjectNames.NicifyVariableName(nameof(DestinationArgs.GoToExactly))))
                 GoTo(DestinationArgs.GoToExactly(_location));
 
-            if (GUILayout.Button(nameof(DestinationArgs.GoToApproximately)))
+            if (GUILayout.Button(ObjectNames.NicifyVariableName(nameof(DestinationArgs.GoToApproximately))))
                 GoTo(DestinationArgs.GoToApproximately(_location));
 
-            if (GUILayout.Button(nameof(DestinationController.IsLocationAccessible)))
+            if (GUILayout.Button(ObjectNames.NicifyVariableName(nameof(DestinationController.IsLocationAccessible))))
             {
                 _info = _target.DestinationController.IsLocationAccessible(_location, _leisurely).ToString();
             }
@@ -104,10 +104,10 @@ namespace Strawhenge.Navigation.Unity.Editor.Editors
 
             EditorGUI.BeginDisabledGroup(!Application.isPlaying || _movingTarget == null);
 
-            if (GUILayout.Button("Go To Moving Target Exactly"))
+            if (GUILayout.Button(ObjectNames.NicifyVariableName(nameof(DestinationArgs.GoToExactly))))
                 GoTo(DestinationArgs.GoToExactly(_movingTarget));
 
-            if (GUILayout.Button("Go To Moving Target Approximately"))
+            if (GUILayout.Button(ObjectNames.NicifyVariableName(nameof(DestinationArgs.GoToApproximately))))
                 GoTo(DestinationArgs.GoToApproximately(_movingTarget));
 
             EditorGUI.EndDisabledGroup();
