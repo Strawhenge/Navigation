@@ -29,6 +29,12 @@ namespace Strawhenge.Navigation.Unity.Locomotion.Motors.CharacterController
         // As the last step said: locomotion is held (LocomotionStep.IsHeld), with gravity.
         bool _isHeldWithGravity;
 
+        // The ground probe's mask, for the layer it was worked out for (-1 for none yet). Worked out again only when
+        // the character's layer changes, as the probe runs every frame while root motion moves the character (holds,
+        // pivots). A change to the physics collision matrix while running isn't picked up.
+        int _collisionMaskLayer = -1;
+        int _collisionMask;
+
         public CharacterControllerMotor(
             UnityEngine.CharacterController characterController,
             ICharacterControllerMotorSettings settings)
@@ -206,6 +212,10 @@ namespace Strawhenge.Navigation.Unity.Locomotion.Motors.CharacterController
         int GetCollisionMask()
         {
             var layer = _transform.gameObject.layer;
+
+            if (layer == _collisionMaskLayer)
+                return _collisionMask;
+
             var mask = 0;
 
             for (var other = 0; other < 32; other++)
@@ -214,6 +224,8 @@ namespace Strawhenge.Navigation.Unity.Locomotion.Motors.CharacterController
                     mask |= 1 << other;
             }
 
+            _collisionMaskLayer = layer;
+            _collisionMask = mask;
             return mask;
         }
     }
