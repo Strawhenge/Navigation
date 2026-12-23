@@ -1,7 +1,7 @@
 {
   "name": "com.strawhenge.navigation",
-  "version": "1.0.0",
-  "displayName": "Strawhenge Navigation", 
+  "version": "1.0.3",
+  "displayName": "Strawhenge Navigation",
   "unity": "2021.3",
   "author": {
     "name": "Matt Bristow"
