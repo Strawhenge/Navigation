@@ -68,6 +68,47 @@ namespace Strawhenge.Navigation.Unity.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
+        // DestinationController doesn't disable the agent on every idle update, so one left enabled in a prefab
+        // must be turned off as DestinationScript is enabled, before any update.
+        [UnityTest]
+        public IEnumerator Agent_that_starts_enabled_is_off_with_the_obstacle_on_before_the_first_update()
+        {
+            _destination = DestinationTestCharacter.Create(Vector3.zero, _created, obstacle: true, agentEnabled: true);
+            _agent = _destination.GetComponent<NavMeshAgent>();
+            _obstacle = _destination.GetComponent<NavMeshObstacle>();
+
+            Assert.IsFalse(_agent.enabled, "The agent should be off as soon as the character is enabled.");
+            Assert.IsTrue(_obstacle.enabled, "The obstacle should be on as soon as the character is enabled.");
+
+            yield return null;
+
+            Assert.IsFalse(_agent.enabled, "The agent should stay off while idle.");
+            Assert.IsTrue(_obstacle.enabled, "The obstacle should stay on while idle.");
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        // Nothing turns the agent off again each update while idle, so it must stay off after a trip by itself.
+        [UnityTest]
+        public IEnumerator Agent_stays_off_while_idle_after_arriving()
+        {
+            yield return StartMoving();
+            yield return WaitUntil(() => _results.Count > 0);
+
+            Assert.IsTrue(
+                _results.Count == 1 && _results[0].IsAtDestination,
+                "Setup failed: the trip should arrive.");
+
+            for (var frame = 0; frame < 10; frame++)
+            {
+                yield return null;
+
+                Assert.IsFalse(_agent.enabled, $"The agent should stay off while idle (frame {frame}).");
+                Assert.IsTrue(_obstacle.enabled, $"The obstacle should stay on while idle (frame {frame}).");
+            }
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
         [UnityTest]
         public IEnumerator Obstacle_is_off_while_on_a_trip()
         {
