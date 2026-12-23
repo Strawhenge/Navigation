@@ -286,13 +286,12 @@ namespace Strawhenge.Navigation.Unity.Destination
                 Enter(PhaseId.Preparing);
         }
 
+        // Idle, the agent is already off: every way a trip ends disables it, and an agent left enabled in a
+        // prefab is turned off by Resume when DestinationScript is first enabled.
         internal void Update(float deltaTime)
         {
             if (_phase == null)
-            {
-                _agent.Disable();
                 return;
-            }
 
             Apply(_phase.Update(deltaTime));
             TurnTowardsFacingTarget(deltaTime);
