@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Common.Unity.Serialization.SerializedFloatRange;
 using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
 using Strawhenge.Navigation.Unity.Maneuvers.Pivots;
 using Strawhenge.Navigation.Unity.Tests.Fakes;

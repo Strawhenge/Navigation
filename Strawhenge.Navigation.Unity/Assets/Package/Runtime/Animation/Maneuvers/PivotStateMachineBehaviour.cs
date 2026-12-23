@@ -1,4 +1,4 @@
-using Strawhenge.Common.Unity.AnimatorBehaviours;
+using Strawhenge.Common.Unity.Animation;
 using UnityEngine;
 
 namespace Strawhenge.Navigation.Unity.Animation.Maneuvers

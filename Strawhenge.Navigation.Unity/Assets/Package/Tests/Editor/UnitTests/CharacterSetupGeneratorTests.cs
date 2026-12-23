@@ -2,6 +2,7 @@
 using NUnit.Framework;
 using Strawhenge.Common.Unity;
 using Strawhenge.Common.Unity.Editor.Helpers;
+using Strawhenge.Common.Unity.Logging;
 using Strawhenge.Navigation.Unity.Animation;
 using Strawhenge.Navigation.Unity.Animation.RootMotion;
 using Strawhenge.Navigation.Unity.Destination;

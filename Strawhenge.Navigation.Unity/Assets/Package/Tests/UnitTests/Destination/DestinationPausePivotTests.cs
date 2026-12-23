@@ -7,6 +7,7 @@ using UnityEngine.AI;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Common.Unity.Serialization.SerializedFloatRange;
 using Strawhenge.Navigation.Unity.Destination;
 using Strawhenge.Navigation.Unity.Destination.DestinationArgs;
 using Strawhenge.Navigation.Unity.Destination.PriorityManager;

@@ -1,4 +1,5 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Animation;
 
 namespace Strawhenge.Navigation.Unity.Animation
 {

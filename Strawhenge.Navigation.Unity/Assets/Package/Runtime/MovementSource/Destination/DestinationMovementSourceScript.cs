@@ -1,5 +1,6 @@
 using Strawhenge.Common.Unity;
 using Strawhenge.Common.Unity.Helpers;
+using Strawhenge.Common.Unity.Logging;
 using Strawhenge.Navigation.Unity.Destination;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;

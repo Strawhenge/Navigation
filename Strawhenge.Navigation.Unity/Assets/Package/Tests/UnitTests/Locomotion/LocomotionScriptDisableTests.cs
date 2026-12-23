@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Common.Unity.Serialization.SerializedFloatRange;
 using Strawhenge.Navigation.Unity.Locomotion;
 using Strawhenge.Navigation.Unity.Locomotion.Settings;
 using Strawhenge.Navigation.Unity.Maneuvers.Jumps;

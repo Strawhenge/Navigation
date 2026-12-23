@@ -1,5 +1,6 @@
 using FunctionalUtilities;
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Logging;
 using Strawhenge.Navigation.Unity.Destination;
 using Strawhenge.Navigation.Unity.Locomotion;
 using UnityEngine;

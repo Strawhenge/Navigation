@@ -112,9 +112,9 @@ namespace Strawhenge.Navigation.Unity.Tests
 
         void Update() => _behaviour.OnStateUpdate(_animator, default, 0);
 
-        void SetFloat(Strawhenge.Common.Unity.AnimatorParameter parameter, float value) =>
+        void SetFloat(Strawhenge.Common.Unity.Animation.AnimatorParameter parameter, float value) =>
             _animator.SetFloat(parameter.Id, value);
 
-        float GetFloat(Strawhenge.Common.Unity.AnimatorParameter parameter) => _animator.GetFloat(parameter.Id);
+        float GetFloat(Strawhenge.Common.Unity.Animation.AnimatorParameter parameter) => _animator.GetFloat(parameter.Id);
     }
 }

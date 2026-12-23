@@ -27,6 +27,8 @@ namespace Strawhenge.Navigation.Unity.Tests.Fakes
 
         public IReadOnlyList<string> Errors => _errors;
 
+        public bool IsEnabled(LogLevel level) => true;
+
         public void LogInformation(string message)
         {
             Record("Information", message);

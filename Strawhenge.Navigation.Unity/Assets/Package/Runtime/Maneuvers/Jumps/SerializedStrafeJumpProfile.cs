@@ -1,4 +1,5 @@
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Common.Unity.Serialization.SerializedFloatRange;
 using System;
 using System.Collections.Generic;
 using UnityEngine;

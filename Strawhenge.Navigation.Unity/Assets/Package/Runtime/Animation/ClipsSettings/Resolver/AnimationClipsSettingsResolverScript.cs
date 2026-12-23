@@ -1,5 +1,6 @@
 using FunctionalUtilities;
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Logging;
 using System.Collections.Generic;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;

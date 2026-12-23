@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Common.Unity.Serialization.SerializedFloatRange;
 using Strawhenge.Navigation.Unity.Destination;
 using Strawhenge.Navigation.Unity.Destination.DestinationArgs;
 using Strawhenge.Navigation.Unity.Destination.PriorityManager;

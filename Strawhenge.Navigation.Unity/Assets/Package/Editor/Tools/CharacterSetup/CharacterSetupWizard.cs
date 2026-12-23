@@ -1,5 +1,6 @@
 ﻿using FunctionalUtilities;
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Logging;
 using Strawhenge.Navigation.Unity.Destination.Modes;
 using Strawhenge.Navigation.Unity.Destination.Settings;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Checks;

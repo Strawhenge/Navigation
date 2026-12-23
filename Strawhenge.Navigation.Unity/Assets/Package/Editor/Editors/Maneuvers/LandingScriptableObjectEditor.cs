@@ -1,4 +1,5 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Animation;
 using Strawhenge.Navigation.Unity.Animation;
 using Strawhenge.Navigation.Unity.Editor.Ids;
 using Strawhenge.Navigation.Unity.Maneuvers.Landings;

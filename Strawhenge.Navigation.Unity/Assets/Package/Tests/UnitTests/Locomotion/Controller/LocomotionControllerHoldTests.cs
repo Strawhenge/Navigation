@@ -2,6 +2,7 @@ using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Common.Unity.Serialization.SerializedFloatRange;
 using Strawhenge.Navigation.Unity.Facing;
 using Strawhenge.Navigation.Unity.Maneuvers.Jumps;
 using Strawhenge.Navigation.Unity.Maneuvers.Landings;

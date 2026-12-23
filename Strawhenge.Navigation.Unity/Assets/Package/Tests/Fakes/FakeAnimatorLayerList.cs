@@ -1,4 +1,5 @@
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Common.Unity.Serialization.AnimatorLayers;
 using System.Collections.Generic;
 
 namespace Strawhenge.Navigation.Unity.Tests.Fakes

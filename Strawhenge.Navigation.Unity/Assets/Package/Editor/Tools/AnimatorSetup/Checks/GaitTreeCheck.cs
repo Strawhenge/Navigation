@@ -1,4 +1,5 @@
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Animation;
 using Strawhenge.Navigation.Unity.Animation;
 using Strawhenge.Navigation.Unity.Animation.Gait;
 using Strawhenge.Navigation.Unity.Editor.Tools.AnimatorSetup.Create;

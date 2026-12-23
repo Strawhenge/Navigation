@@ -1,5 +1,6 @@
 using Strawhenge.Common.Unity;
 using Strawhenge.Common.Unity.Helpers;
+using Strawhenge.Common.Unity.Logging;
 using Strawhenge.Navigation.Unity.Destination;
 using Strawhenge.Navigation.Unity.Restrictions;
 using UnityEngine;

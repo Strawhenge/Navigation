@@ -1,4 +1,5 @@
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Common.Unity.Serialization.SerializedSource;
 using System;
 using System.Collections.Generic;
 using UnityEngine;

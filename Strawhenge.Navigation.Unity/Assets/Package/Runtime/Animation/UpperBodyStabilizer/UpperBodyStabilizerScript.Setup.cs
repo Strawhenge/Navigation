@@ -1,4 +1,5 @@
 using Strawhenge.Common.Unity.Serialization;
+using Strawhenge.Common.Unity.Serialization.AnimatorLayers;
 using UnityEngine;
 using ILogger = Strawhenge.Common.Logging.ILogger;
 

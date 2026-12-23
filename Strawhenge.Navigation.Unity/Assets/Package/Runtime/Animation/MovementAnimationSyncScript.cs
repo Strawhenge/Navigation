@@ -1,5 +1,7 @@
 using FunctionalUtilities;
 using Strawhenge.Common.Unity;
+using Strawhenge.Common.Unity.Extensions;
+using Strawhenge.Common.Unity.Logging;
 using Strawhenge.Navigation.Unity.Animation.ClipsSettings;
 using Strawhenge.Navigation.Unity.Animation.ClipsSettings.Resolver;
 using Strawhenge.Navigation.Unity.Animation.Gait;
